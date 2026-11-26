@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-FqJ109/IcDgAParFrWcMPt06b+0Gu1KyMRZmmT0sUWc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-rjb+fnAOavRyc+a7ETttbQydRhZBzsldTehxMRwnGmg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -337,6 +337,11 @@ tr.rc-resalte td{background:var(--ambar2)!important;transition:background .4s}
 #ranking2 .item{grid-template-columns:minmax(0,1fr) auto;row-gap:5px} #ranking2 .item .barra{grid-column:1/-1;grid-row:2}
 @media (max-width:760px){#ranking .item{grid-template-columns:minmax(0,1fr) auto;row-gap:5px} #ranking .item .barra{grid-column:1/-1;grid-row:2}}
 #mapa,#mapaInv{position:relative;z-index:0} #mapa{height:560px;border-radius:var(--r);border:1px solid var(--linea);background:var(--suave)}
+#panelMapa:fullscreen,#panelMapa.completo{position:fixed;inset:0;z-index:1200;border-radius:0;border:0;margin:0}
+#panelMapa:fullscreen>.cuerpo,#panelMapa.completo>.cuerpo{flex:1;min-height:0;display:flex;flex-direction:column}
+#panelMapa:fullscreen #mapa,#panelMapa.completo #mapa{flex:1;height:auto;min-height:0}
+body.mapa-completo{overflow:hidden}
+.boton-completa a{display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:#111;background:#fff}.boton-completa a:hover{background:#f4f4f4}
 .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--texto2)}
 .punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 /* En el teléfono el menú va arriba, en pocas filas (antes ocupaba media pantalla en cada vista): el logo y las entradas;
@@ -586,7 +591,7 @@ tr.rc-resalte td{background:var(--ambar2)!important;transition:background .4s}
     <div id="v-mapa" class="oculto">
       <p id="subMapa" class="bajada-mapa"></p>
       <div class="dos mapa-dos">
-        <div class="panel"><div class="cuerpo">
+        <div class="panel" id="panelMapa"><div class="cuerpo">
           <div id="mapa"></div>
           <div class="leyenda" id="leyendaMapa"><span><i class="punto m-est"></i>punteado = estimado con la planilla</span><span><i class="punto m-lei"></i>lleno = leído</span><span><i class="punto m-ctrl">✓</i>con tilde = controlado</span><span>El color dice el resultado: <b class="c-v">verde</b> elegible · <b class="c-a">ocre</b> en el borde · <b class="c-g">gris</b> no elegible o no se cuenta · <b class="c-r">rojo</b> sin fecha</span><span id="leyendaDep"></span></div>
         </div></div>
@@ -1630,6 +1635,7 @@ function ir(v){
   // Expedientes con el mapa (la dirección vieja sigue andando). En el menú queda marcado Expedientes.
   const seccion = v === 'mapa' ? 'expedientes' : v;
   VISTAS.forEach(x => { if(x !== 'mapa') $('v-' + x).classList.toggle('oculto', x !== seccion); });
+  if(v !== 'mapa') salirPantallaCompleta();   // abrir un expediente desde el globo, por ejemplo, vuelve a la pantalla normal
   $('v-lista').classList.toggle('oculto', v !== 'expedientes'); $('v-mapa').classList.toggle('oculto', v !== 'mapa');
   document.querySelectorAll('.interruptor a').forEach(a => { if(a.dataset.irVista === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.querySelectorAll('nav a.item').forEach(a => a.classList.toggle('on', a.dataset.vista === seccion));
@@ -3878,11 +3884,42 @@ function pintarDepartamentos(locs){
   }).addTo(capaDep);
   } catch(err) { console.error('No se pudieron dibujar los departamentos:', err); }
 }
+/** ¿El mapa está en pantalla completa? La del navegador, o la de respaldo (el iPhone no deja poner un mapa en pantalla completa). */
+const enPantallaCompleta = () => document.fullscreenElement === $('panelMapa') || $('panelMapa').classList.contains('completo');
+function marcarPantallaCompleta(){
+  const b = $('btnMapaCompleto'); if(!b) return;
+  const si = enPantallaCompleta(), t = si ? 'Salir de pantalla completa' : 'Ver el mapa en pantalla completa';
+  b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', si ? 'true' : 'false');
+  b.innerHTML = si
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+}
+function salirPantallaCompleta(){
+  if(document.fullscreenElement === $('panelMapa')) document.exitFullscreen().catch(() => {});
+  if($('panelMapa').classList.contains('completo')){ $('panelMapa').classList.remove('completo'); document.body.classList.remove('mapa-completo'); alCambiarPantallaCompleta(); }
+}
+function pantallaCompleta(){
+  if(enPantallaCompleta()) return salirPantallaCompleta();
+  const panel = $('panelMapa');
+  const respaldo = () => { panel.classList.add('completo'); document.body.classList.add('mapa-completo'); alCambiarPantallaCompleta(); };
+  if(panel.requestFullscreen) panel.requestFullscreen().catch(respaldo); else respaldo();
+}
+function alCambiarPantallaCompleta(){ marcarPantallaCompleta(); if(mapa) setTimeout(() => mapa.invalidateSize(), 80); }
+document.addEventListener('fullscreenchange', alCambiarPantallaCompleta);
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('panelMapa').classList.contains('completo')) salirPantallaCompleta(); });
 function iniciarMapa(){
   // Con la planilla de la UEST son decenas de miles de puntos: se dibujan en un lienzo (canvas), no uno por uno.
   mapa = L.map('mapa', { scrollWheelZoom: true, preferCanvas: true, zoomControl: false }).setView([-31.4, -64.2], 7);
   // Los controles del mapa en castellano (Leaflet los trae en inglés).
   L.control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
+  // Pantalla completa: el mapa con su leyenda ocupa toda la pantalla; Esc o el mismo botón vuelven.
+  const Completa = L.Control.extend({ options: { position: 'topleft' }, onAdd(){
+    const caja = L.DomUtil.create('div', 'leaflet-bar leaflet-control boton-completa'), a = L.DomUtil.create('a', '', caja);
+    a.href = '#'; a.setAttribute('role', 'button'); a.id = 'btnMapaCompleto';
+    L.DomEvent.disableClickPropagation(caja);
+    L.DomEvent.on(a, 'click', e => { L.DomEvent.preventDefault(e); pantallaCompleta(); });
+    return caja; } });
+  new Completa().addTo(mapa); marcarPantallaCompleta();
   try{ mapa.attributionControl.setPrefix('<a href="https://leafletjs.com" title="Biblioteca de mapas">Leaflet</a>'); }catch(e){}
   const calles = L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG:3857@png/{z}/{x}/{y}.png', { maxZoom: 18, tms: true, attribution: '© IGN Argentina' });
   const gris = L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG:3857@png/{z}/{x}/{y}.png', { maxZoom: 18, tms: true, attribution: '© IGN Argentina' });
