@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-rjb+fnAOavRyc+a7ETttbQydRhZBzsldTehxMRwnGmg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-LgTQDHmAiJKj0obNwDIQ10Ayu0OW6TXPWYEtCPoVBgM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,6 +56,11 @@ input,select{font:inherit;font-size:13.5px;padding:9px 11px;border:1px solid var
 input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--marca);outline-offset:1px}
 input:disabled,select:disabled{background:var(--suave);color:var(--texto2);cursor:not-allowed;opacity:1}
 .oculto{display:none!important}
+.cargando-datos{display:flex;align-items:center;gap:14px;margin:48px auto;max-width:520px;padding:22px 24px;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r)}
+.cargando-datos>div{display:flex;flex-direction:column;gap:4px} .cargando-datos b{font-size:16px} #cargandoPaso:empty{display:none}
+.rueda{width:28px;height:28px;flex:none;border-radius:50%;border:3px solid var(--linea);border-top-color:var(--marca);animation:girar 1s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}} @media (prefers-reduced-motion:reduce){.rueda{animation-duration:3s}}
+body.trayendo main>.vista{display:none!important}
 
 .app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
 nav{background:var(--nav);color:#fff;display:flex;flex-direction:column;padding:22px 14px;gap:4px;position:sticky;top:0;height:100vh}
@@ -425,6 +430,7 @@ body.mapa-completo{overflow:hidden}
 
 <main>
   <div id="aviso"></div>
+  <div id="cargandoDatos" class="cargando-datos oculto" role="status" aria-live="polite"><span class="rueda" aria-hidden="true"></span><div><b>Cargando los datos…</b><span class="mini" id="cargandoPaso"></span><span class="mini">Con la planilla de trámites tarda unos segundos.</span></div></div>
 
   <section class="vista" id="v-cargar">
     <div class="cab"><div><h1>Cargar y cruzar</h1><p>Las tres fuentes que se cargan de vez en cuando, cada una con su último archivo. Las resoluciones dicen desde cuándo posee cada uno; el Padrón del Registro y el inventario de digitalizados se cruzan con lo cargado.</p></div></div>
@@ -1579,7 +1585,7 @@ body.mapa-completo{overflow:hidden}
 <script src="pierri_tomos.js?v=hkhmjgjhdeok"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
-<script src="pierri_web.js?v=hepeadbjenin"></script>
+<script src="pierri_web.js?v=gfhklpgmdopf"></script>
 <script>
 (function(){
 'use strict';
@@ -1662,6 +1668,17 @@ async function api(ruta, opciones){ if(WEB) return window.PIERRI_WEB.api(ruta, o
  * y el foco donde estaba (al terminar Catastro o una carga larga no se pierde una corrección a medio escribir). fresca:
  * después de guardar, la ficha la abre quien guardó, con lo guardado.
  */
+/**
+ * Al entrar, y al volver a traer los datos, se dice que se están cargando: con la planilla tarda unos segundos y, si no,
+ * la pantalla queda vacía y parece que no anda. Aparece recién a los 250 ms, para que no parpadee cuando es rápido.
+ */
+let cartelTimer = null;
+function cartelCargando(si){
+  clearTimeout(cartelTimer);
+  if(si) cartelTimer = setTimeout(() => { document.body.classList.add('trayendo'); $('cargandoDatos').classList.remove('oculto'); }, 250);
+  else { document.body.classList.remove('trayendo'); $('cargandoDatos').classList.add('oculto'); $('cargandoPaso').textContent = ''; }
+}
+window.addEventListener('pierri-web-cargando', e => { const t = String(e.detail || ''); if(t) $('cargandoPaso').textContent = t; });
 async function cargarDesdeServidor(volverATraer, fresca){
   // En la web lo descifrado queda en la pestaña; "Volver a traer los datos" lo pide de nuevo (lo que cargaron otros).
   const d = await api(WEB && volverATraer === true ? '/api/web/recargar' : '/api/datos');
@@ -1936,7 +1953,8 @@ function aplicarPerfil(){
   $('btnTraer').addEventListener('click', async () => {
     if(cargando || (WEB && window.PIERRI_WEB.ocupado())){ avisar('Esperá a que termine lo que está en curso.', true); return; }
     const b = $('btnTraer'); b.disabled = true;
-    try{ await cargarDesdeServidor(true); if(!resumenSrv.aviso_datos) avisar('Datos actualizados.'); }catch(err){ avisar('No se pudieron traer los datos: ' + err.message, true); } b.disabled = false; });
+    cartelCargando(true);
+    try{ await cargarDesdeServidor(true); if(!resumenSrv.aviso_datos) avisar('Datos actualizados.'); }catch(err){ avisar('No se pudieron traer los datos: ' + err.message, true); } cartelCargando(false); b.disabled = false; });
   $('btnSalir').addEventListener('click', async () => {
     if(WEB && window.PIERRI_WEB.ocupado()){ avisar('Esperá a que termine la carga que está en curso antes de cerrar la sesión.', true); return; }
     if(WEB && window.PIERRI_WEB.pendientes() && !(await guardarPendienteWeb()) && !confirm('Hay lectura que no se pudo guardar en GitHub (PDF leídos o lo leído con IA). Si salís, se pierde (los PDF siguen en tu computadora). ¿Salir igual?')) return;
@@ -2195,7 +2213,9 @@ if(SERVIDOR){
     await cargarDesdeServidor(); }catch(err){ avisar('Error: ' + err.message, true); } });
   window.__arrancar = () => arrancarConSesion().then(ok => {
     if(!ok) return;                                   // hay que ingresar primero
-    cargarDesdeServidor().then(() => ir(location.hash.slice(1) || vistaInicial())).catch(err => { avisar((WEB ? 'No se pudieron abrir los datos: ' : 'No se pudo conectar con el programa: ') + err.message, true); ir('cargar'); });
+    cartelCargando(true);
+    cargarDesdeServidor().then(() => ir(location.hash.slice(1) || vistaInicial())).catch(err => { avisar((WEB ? 'No se pudieron abrir los datos: ' : 'No se pudo conectar con el programa: ') + err.message, true); ir('cargar'); })
+      .finally(() => cartelCargando(false));
     if(YO && (YO.permisos || {}).administrar) api('/api/usuarios').then(r => pintarUsuarios(r.usuarios)).catch(() => {});
   });
   window.__arrancar();

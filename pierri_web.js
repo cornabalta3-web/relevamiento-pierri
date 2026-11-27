@@ -672,6 +672,7 @@
         RUTAS.instrucciones, RUTAS.completadas, RUTAS.sia, RUTAS.criterio, RUTAS.controles].map(leer));
       const indice = leerIndice(txtIndice);
       const textos = await Promise.all(indice.lecturas.map(leer));
+      pasoCarga('Descifrando los datos en esta computadora…');
       const lecturas = {};
       for (let i = 0; i < textos.length; i++) if (textos[i]) lecturas[indice.lecturas[i]] = limpiar(await abrirJSON(dek, textos[i]));
       const [revisiones, padron, inventario, catastro, instrucciones, completadas, sia, criterio, controles] = await Promise.all(extras.map(t => abrirJSON(dek, t)));
@@ -685,8 +686,10 @@
       throw cortarSesion('Los datos se volvieron a cifrar. Volvé a ingresar con tu usuario.', 'La página se recargó sola porque los datos se volvieron a cifrar (pasa cuando el administrador desactiva a alguien o cambia una contraseña). Volvé a ingresar con tu usuario: lo que ya estaba guardado no se perdió.');
     }
   }
+  // Mientras se traen y se descifran los datos, el Tablero dice en qué paso va (con la planilla son unos segundos).
+  const pasoCarga = t => { try { window.dispatchEvent(new CustomEvent('pierri-web-cargando', { detail: t })); } catch (e) { /* sin pantalla */ } };
   async function cacheDatos(s) {
-    if (!CACHE || CACHE.dek !== s.dek) CACHE = await cargarTodo(s);
+    if (!CACHE || CACHE.dek !== s.dek) { pasoCarga('Trayendo los datos cifrados de GitHub…'); CACHE = await cargarTodo(s); }
     return CACHE;
   }
   /**
@@ -936,7 +939,10 @@
   }
   async function datos() {
     const s = exigir('ver');
+    const nueva = !CACHE || CACHE.dek !== s.dek;
     const c = await cacheDatos(s);
+    // Armar las cifras de 50.000 expedientes lleva un momento: se avisa y se deja que la pantalla lo muestre antes.
+    if (nueva) { pasoCarga('Armando las cifras…'); await dormir(30); }
     return vista(c, s, await localidades());
   }
 
