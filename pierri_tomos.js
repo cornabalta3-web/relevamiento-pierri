@@ -23,7 +23,8 @@
     const m = String(nombre || '').match(/(\d{4})-(\d{5,7})-(\d{4})/);
     return m ? `${m[1]}-${m[2]}/${m[3]}` : null;
   }
-  function cortarTomo(pags, expArchivo) {
+  function cortarTomo(pags, expArchivo, opciones) {
+    if (opciones && opciones.modo === 'expediente') return cortarExpediente(pags, expArchivo);
     const unidades = [], sueltas = [];
     let abierta = null;
     const cerrar = () => { if (abierta) { unidades.push(abierta); abierta = null; } };
@@ -64,18 +65,19 @@
     }
     return { unidades, sueltas, paginasCuerpo: 0, bloquesDescartados: 0 };
   }
-  function mejorDe(lista, texto) {
-    let mejor = lista[0], mejorPuntaje = puntajeResolucion(texto(lista[0]));
+  function mejorDe(lista, texto, puntaje) {
+    const pj = puntaje || puntajeResolucion;   // el modo expediente pasa el suyo (ORDENAR en mayúsculas)
+    let mejor = lista[0], mejorPuntaje = pj(texto(lista[0]));
     for (const u of lista.slice(1)) {
-      const p = puntajeResolucion(texto(u));
+      const p = pj(texto(u));
       if (p > mejorPuntaje || (p === mejorPuntaje && u.desde > mejor.desde)) { mejor = u; mejorPuntaje = p; }
     }
     mejor.descartadasDelExpediente = lista.length - 1;
     return mejor;
   }
-  function unaPorExpediente(unidades, texto, expArchivo) {
+  function unaPorExpediente(unidades, texto, expArchivo, puntaje) {
     if (expArchivo) {
-      const elegida = mejorDe(unidades, texto);
+      const elegida = mejorDe(unidades, texto, puntaje);
       if (!elegida.expediente) elegida.expediente = expArchivo;
       return [elegida];
     }
@@ -87,13 +89,217 @@
     }
     if (porExp.size === 1) {
       const [exp, lista] = [...porExp][0];
-      const elegida = mejorDe(lista.concat(sinExp), texto);
+      const elegida = mejorDe(lista.concat(sinExp), texto, puntaje);
       if (!elegida.expediente) elegida.expediente = exp;
       return [elegida];
     }
     const elegidas = [];
-    for (const [, lista] of porExp) elegidas.push(lista.length === 1 ? lista[0] : mejorDe(lista, texto));
+    for (const [, lista] of porExp) elegidas.push(lista.length === 1 ? lista[0] : mejorDe(lista, texto, puntaje));
     return elegidas.concat(sinExp).sort((a, b) => a.desde - b.desde);
+  }
+
+
+  const TEXTO_UTIL_MIN_CARACTERES = 200;
+  const TEXTO_UTIL_MIN_PROPORCION = 0.6;   // de las palabras, cuántas tienen dos letras seguidas o más
+  function esTextoUtil(t) {
+    const s = String(t || '').replace(/\s+/g, ' ').trim();
+    if (s.length < TEXTO_UTIL_MIN_CARACTERES) return false;
+    let palabras = 0, buenas = 0;
+    for (const p of s.split(' ')) {
+      if (!/\p{L}/u.test(p)) continue;
+      palabras++;
+      if (/\p{L}\p{L}/u.test(p)) buenas++;
+    }
+    return palabras > 0 && buenas / palabras >= TEXTO_UTIL_MIN_PROPORCION;
+  }
+  function calidadTexto(t) {
+    if (!/[\p{L}\p{N}]/u.test(String(t || ''))) return 0;
+    return esTextoUtil(t) ? 2 : 1;
+  }
+
+  const MARCAS = Object.freeze({ INICIO: 1, DISPOSITIVA: 2, FIN: 4, ORDENA: 8, CEDULA: 16, DDJJ: 32, DOC_FECHA: 64 });
+  function nombresMarcas(bits) { return Object.keys(MARCAS).filter(k => bits & MARCAS[k]); }
+
+  const N_DE = '(?:N\\s*[°ºoO]\\.?|N[Rr][Oo]\\.?|N\\.|N[UuÚú][Mm][Ee][Rr][Oo])';
+  const RE_RESOLUCION_NRO = new RegExp(`(?:RESOLUCI[OÓ]N\\s*${N_DE}?|(?<![a-záéíóúñü,;]\\s{0,2})Resoluci[oó]n\\s*${N_DE})\\s*:?\\s*(\\d[\\d.]*)`);
+  const INICIO_RESOLUCION_CARACTERES = 400;
+  const numeroTitulo = t => { const m = String(t || '').slice(0, INICIO_RESOLUCION_CARACTERES).match(RE_RESOLUCION_NRO); return m ? m[1].replace(/\./g, '') : null; };
+  const RE_TITULO_SIN_NUMERO = new RegExp(`R\\s?E\\s?S\\s?[O0]\\s?L\\s?U\\s?C\\s?[IÍ1l]\\s?[OÓ0]\\s?N\\s*${N_DE}(?![A-Za-zÁÉÍÓÚÑáéíóúñ])`);
+  const tituloResolucion = t => !!numeroTitulo(t) || RE_TITULO_SIN_NUMERO.test(String(t || '').slice(0, INICIO_RESOLUCION_CARACTERES));
+  const RE_INICIO_VISTO = /\b(?:VISTO\s*:?|[Vv]isto\s*:)\s*[Ee][Ll]\s+[Ee][Xx][Pp](?:[Ee][Dd][Ii][Ee][Nn][Tt][Ee]|[Tt][Ee]\b)|\bY\s+VISTOS\s*:/;
+  const RE_INICIO_VISTO_MINUSCULAS = new RegExp(`(?<![a-záéíóúñü,;]\\s{0,2})\\bVisto\\s+el\\s+Exp(?:ediente|te\\b\\.?)\\s*${N_DE}\\s*\\d`);
+  function posicionVisto(s) {
+    const i = s.search(RE_INICIO_VISTO), j = s.slice(0, INICIO_RESOLUCION_CARACTERES).search(RE_INICIO_VISTO_MINUSCULAS);
+    return i < 0 ? j : j < 0 ? i : Math.min(i, j);
+  }
+  const RE_DISPOSITIVA_FUERTE = /RESUELVE\s*:|PROTOCOL[IÍ]CESE/i;
+  const RE_VERBO_MAYUSCULAS = /\b(?:ORDENAR|DESESTIMAR)\b/;
+  const RE_ARTICULO_PRIMERO = /\bART(?:[IÍ]CULO|\.)\s*(?:1(?!\d)|PRIMERO\b)/gi;
+  const RE_VERBO_DISPOSITIVO = /\b(?:ORDENAR|DESESTIMAR|RECHAZAR|HACER\s+LUGAR|DISPONER)\b/i;
+  const ART_VERBO_CARACTERES = 80;
+  const RE_ART_DE_NORMA = /^\s*[°ºo]?\s*\.?\s*(?:[,)\-–]\s*)?(?:inc(?:iso|\.)?\s*\w+\)?\s*,?\s*)?(?:de\s+la\s+(?:Ley|Resoluci[oó]n|Constituci[oó]n)|del?\s+(?:Decreto|C[oó]digo|Reglamento))/i;
+  function articuloPrimeroDispositivo(t) {
+    for (const m of String(t).matchAll(RE_ARTICULO_PRIMERO)) {
+      const fin = m.index + m[0].length, despues = t.slice(fin, fin + ART_VERBO_CARACTERES);
+      if (RE_ART_DE_NORMA.test(despues)) continue;
+      if (/RESUELVE/i.test(t.slice(0, m.index)) || RE_VERBO_DISPOSITIVO.test(despues)) return true;
+    }
+    return false;
+  }
+  function esDispositiva(t) { const s = String(t || ''); return RE_DISPOSITIVA_FUERTE.test(s) || RE_VERBO_MAYUSCULAS.test(s) || articuloPrimeroDispositivo(s); }
+  const RE_CEDULA_TITULO = /C[EÉ]DULA\s+DE\s+NOTIFICACI[OÓ]N|OFICIO\s+DE\s+NOTIFICACI[OÓ]N/i;
+  const CEDULA_TITULO_CARACTERES = 300;
+  const RE_CEDULA_FORMULA = /en\s+su\s+parte\s+(?:pertinente|resolutiva|dispositiva)\s+(?:dice|reza|expresa|establece|dispone)|qued(?:a|an)\s+(?:(?:Ud|Uds|Vd|usted|ustedes)\.?\s+)?(?:debidamente\s+)?notificad[oa]s?|se\s+(?:le|les)\s+(?:hace\s+saber|notifica)\b|hago\s+saber\s+a\s+(?:Ud|Uds|Vd|usted|ustedes)\b/i;
+  const RE_NOTIFICADO = /notificad[oa]s?\b/i;
+  const tituloCedula = s => RE_CEDULA_TITULO.test(String(s || '').slice(0, CEDULA_TITULO_CARACTERES));
+  function inicioOCedula(t) {
+    const s = String(t || '');
+    const visto = posicionVisto(s);
+    const arriba = s.slice(0, INICIO_RESOLUCION_CARACTERES);
+    const pos = [visto, arriba.search(RE_RESOLUCION_NRO), arriba.search(RE_TITULO_SIN_NUMERO)].filter(i => i >= 0);
+    const inicio = pos.length ? Math.min(...pos) : -1;
+    const titulo = s.slice(0, CEDULA_TITULO_CARACTERES).search(RE_CEDULA_TITULO);
+    const formula = s.search(RE_CEDULA_FORMULA);
+    const cedula = titulo >= 0 ? (inicio < 0 || titulo < inicio) : (formula >= 0 && (inicio < 0 || formula < inicio));
+    return { inicio: !cedula && inicio >= 0, cedula, soloNumero: !cedula && inicio >= 0 && visto < 0 };
+  }
+  function esCedula(t) { return inicioOCedula(t).cedula; }
+  const RE_ORDENAR_MAYUSCULAS = /\bORDENAR\b/g;
+  const RE_INSCRIPCION_DESPUES = /^[\s\S]{0,1200}?(?:Registro\s+Personal\s+de\s+Poseedores|\bR\.?\s?P\.?\s?P\b|inscripci[oó]n[\s\S]{0,200}?Registro|\btom[ae]n?\s+raz[oó]n[\s\S]{0,80}?(?:\bRegistro\b|\bR\.?\s?P\.?\s?P\b))/i;
+  const RE_VERBO_DE_ARTICULO = /(?:RESUELVE\s*:|\bART(?:[IÍ]CULO|\.)\s*(?:\d+\s*[°ºo]?|PRIMERO|SEGUNDO|TERCERO|CUARTO)\s*[.\-–—:]*)\s*(ORDENAR|DESESTIMAR)\b/gi;
+  function verbosDeArticulos(s) {
+    const i = s.search(/RESUELVE\s*:/i);
+    if (i < 0) return [];
+    return [...s.slice(i).matchAll(RE_VERBO_DE_ARTICULO)].map(m => ({ verbo: m[1].toUpperCase(), fin: i + m.index + m[0].length }));
+  }
+  function ordenaInscripcion(t) {
+    const s = String(t || '');
+    const finales = [...s.matchAll(RE_ORDENAR_MAYUSCULAS)].map(m => m.index + m[0].length)
+      .concat(verbosDeArticulos(s).filter(v => v.verbo === 'ORDENAR').map(v => v.fin));
+    return finales.some(fin => RE_INSCRIPCION_DESPUES.test(s.slice(fin, fin + 1500)));
+  }
+  const puntajeExpediente = t => (ordenaInscripcion(t) ? 3 : /\b(?:ORDENAR|DESESTIMAR)\b/.test(t) || verbosDeArticulos(String(t || '')).length ? 2 : 1);
+  const esFinExpediente = s => RE_DISPOSITIVA_FUERTE.test(s) || RE_VERBO_MAYUSCULAS.test(s);
+  const RESOLUCION_FOJAS_TEXTO = 6, RESOLUCION_FOJAS = 10, BLOQUE_FOJAS_TEXTO = 4, BLOQUE_FOJAS = 8;
+  const RE_DDJJ = /DECLARACI[OÓ]N\s+JURADA/gi;
+  const RE_DDJJ_CERCA = /posesi[oó]n|\bpose[oe]\b|antig[üuú]edad|9150/i;
+  const DDJJ_CERCA_CARACTERES = 300;
+  function hayDDJJ(t) {
+    for (const m of String(t).matchAll(RE_DDJJ)) {
+      const zona = t.slice(Math.max(0, m.index - DDJJ_CERCA_CARACTERES), m.index + m[0].length + DDJJ_CERCA_CARACTERES);
+      if (RE_DDJJ_CERCA.test(zona)) return true;
+    }
+    return false;
+  }
+  const RE_DOCUMENTO = /\b(?:boletos?|cesi[oó]n(?:es)?|recibos?|boletas?|facturas?)\b/gi;
+  const RE_FECHA_DOC = /\b\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*(?:19|20)\d{2}\b|\b(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre)\s+(?:del?\s+)?(?:a[nñ]o\s+)?(?:19|20)\d{2}\b/i;
+  const DOC_FECHA_CARACTERES = 200;
+  function hayDocumentoConFecha(t) {
+    for (const m of String(t).matchAll(RE_DOCUMENTO)) {
+      if (RE_FECHA_DOC.test(t.slice(Math.max(0, m.index - DOC_FECHA_CARACTERES), m.index + m[0].length + DOC_FECHA_CARACTERES))) return true;
+    }
+    return false;
+  }
+  function marcasPagina(t) {
+    const s = String(t || '').replace(/\s+/g, ' ').trim();
+    if (!s) return 0;
+    let m = 0;
+    const ic = inicioOCedula(s);
+    if (ic.inicio) m |= MARCAS.INICIO;
+    if (esDispositiva(s)) m |= MARCAS.DISPOSITIVA;
+    if (RE_FIN_FUERTE.test(s)) m |= MARCAS.FIN;
+    if (ordenaInscripcion(s)) m |= MARCAS.ORDENA;
+    if (ic.cedula) m |= MARCAS.CEDULA;
+    if (hayDDJJ(s)) m |= MARCAS.DDJJ;
+    if (!(m & (MARCAS.INICIO | MARCAS.DISPOSITIVA | MARCAS.CEDULA)) && hayDocumentoConFecha(s)) m |= MARCAS.DOC_FECHA;
+    return m;
+  }
+  function cortarExpediente(pags, expArchivo) {
+    const n = pags.length;
+    const txt = pags.map(t => esTextoUtil(t) ? String(t).replace(/\s+/g, ' ').trim() : '');
+    const marcas = txt.map(marcasPagina);
+    const sinTexto = [];
+    txt.forEach((t, p) => { if (!t) sinTexto.push(p); });
+    const expDe = t => { const m = t.match(RE_EXP); return m ? `${m[1]}-${m[2]}/${m[3]}` : null; };
+    const bloques = [], sueltas = [];
+    let abierta = null;
+    const cerrar = () => { if (abierta) { bloques.push(abierta); abierta = null; } };
+    const repiteTitulo = (a, q) => !!a && !a.cedula && !!a.titulo && q < n && !!txt[q] && inicioOCedula(txt[q]).soloNumero
+      && (!a.numero || numeroTitulo(txt[q]) === a.numero);
+    const cerrarConCola = p => {
+      const sig = p + 1 < n && !txt[p + 1] && p + 2 < n && txt[p + 2] ? p + 2 : p + 1;
+      if (!(marcas[p] & MARCAS.FIN) && repiteTitulo(abierta, sig)) { abierta.hasta = sig - 1; return sig - 1; }
+      const tomar = !abierta.cedula && !(marcas[p] & MARCAS.FIN) && sig < n
+        && (marcas[sig] & MARCAS.FIN) && !(marcas[sig] & (MARCAS.INICIO | MARCAS.CEDULA));
+      if (tomar) abierta.hasta = sig;
+      cerrar();
+      return tomar ? sig : p;
+    };
+    const largoCumplido = a => (a.titulo && !a.dispositiva
+      ? a.conTexto >= RESOLUCION_FOJAS_TEXTO || a.hasta - a.desde + 1 >= RESOLUCION_FOJAS
+      : a.conTexto >= BLOQUE_FOJAS_TEXTO || a.hasta - a.desde + 1 >= BLOQUE_FOJAS);
+    const cerrarPorLargo = p => {
+      let q = p;
+      while (q > abierta.desde && !txt[q]) q--;
+      if (q <= abierta.desde) return cerrar();
+      abierta.hasta = q - 1;
+      cerrar();
+      for (let i = q; i <= p; i++) sueltas.push(i);
+    };
+    for (let p = 0; p < n; p++) {
+      const t = txt[p], mk = marcas[p], esFin = esFinExpediente(t);
+      if ((mk & MARCAS.CEDULA) && !(abierta && !abierta.cedula && !tituloCedula(t))) {
+        cerrar();
+        abierta = { desde: p, hasta: p, expediente: expDe(t), cedula: true };
+        if (esFin || RE_NOTIFICADO.test(t)) cerrar();
+        continue;
+      }
+      const sigue = repiteTitulo(abierta, p);
+      if ((mk & MARCAS.INICIO) && !sigue) {
+        cerrar();
+        abierta = { desde: p, hasta: p, expediente: expDe(t), conTexto: 1, dispositiva: !!(mk & MARCAS.DISPOSITIVA),
+          numero: numeroTitulo(t), titulo: tituloResolucion(t) };
+        if (mk & MARCAS.FIN) cerrar();
+        continue;
+      }
+      if (abierta) {
+        abierta.hasta = p;
+        if (t) abierta.conTexto = (abierta.conTexto || 0) + 1;
+        if (mk & MARCAS.DISPOSITIVA) abierta.dispositiva = true;
+        if (!abierta.expediente) abierta.expediente = expDe(t);
+        if (abierta.cedula) { if (esFin || RE_NOTIFICADO.test(t) || abierta.hasta - abierta.desde >= 3) cerrar(); }
+        else if (esFin) p = cerrarConCola(p);
+        else if (!sigue && largoCumplido(abierta)) cerrarPorLargo(p);
+        continue;
+      }
+      if (RE_DISPOSITIVA_FUERTE.test(t) && sueltas.length && sueltas[sueltas.length - 1] === p - 1) {
+        let desde = p - 1;
+        if (!txt[desde] && sueltas[sueltas.length - 2] === p - 2 && txt[p - 2]) desde = p - 2;
+        while (sueltas.length && sueltas[sueltas.length - 1] >= desde) sueltas.pop();
+        abierta = { desde, hasta: p, expediente: expDe(t) || expDe(txt[desde]), dudosa: true };
+        p = cerrarConCola(p);
+        continue;
+      }
+      sueltas.push(p);
+    }
+    cerrar();
+    const texto = u => txt.slice(u.desde, u.hasta + 1).join(' ');
+    const cedulas = [], candidatas = [], cuerpo = [];
+    for (const b of bloques) {
+      if (b.cedula) cedulas.push({ desde: b.desde, hasta: b.hasta, expediente: b.expediente, transcribe: esDispositiva(texto(b)) });
+      else (esDispositiva(texto(b)) ? candidatas : cuerpo).push(b);
+    }
+    const paginasCuerpo = cuerpo.reduce((a, u) => a + (u.hasta - u.desde + 1), 0);
+    const elegidas = candidatas.length ? unaPorExpediente(candidatas, texto, expArchivo, puntajeExpediente) : [];
+    for (const u of elegidas) u.ordena = ordenaInscripcion(texto(u));
+    const tramite = candidatas.filter(u => !elegidas.includes(u))
+      .map(u => ({ desde: u.desde, hasta: u.hasta, expediente: u.expediente, ordena: ordenaInscripcion(texto(u)) }));
+    const enElegida = new Set();
+    for (const u of elegidas) for (let p = u.desde; p <= u.hasta; p++) enElegida.add(p);
+    const resto = [];
+    for (let p = 0; p < n; p++) if (!enElegida.has(p)) resto.push(p);
+    return { modo: 'expediente', unidades: elegidas, sueltas, paginasCuerpo, bloquesDescartados: cuerpo.length,
+      resolucionesTramite: tramite.length, tramite, cedulas, resto, sinTexto, marcas };
   }
 
   function unidadesDe(pags, nombre, h) {
@@ -152,6 +358,7 @@
     extraido._fuente = 'modelo';
     return { extraido, tokens: tokensDe(data) };
   }
+  const RE_LIMITE_GASTO = /reached your specified (?:workspace )?API usage limits|enforced_spend_limit_reached|monthly API usage threshold/i;
   function motivoModelo(err) {
     const m = String((err && err.message) || err || '');
     const api = (m.match(/la API respondió (\d{3})/) || [])[1], pdf = (m.match(/GitHub no devolvió el PDF \(respuesta (\d{3})\)/) || [])[1];
@@ -162,6 +369,7 @@
     if (api) {
       const st = Number(api);
       if (st === 401) return { texto: 'la clave de API no es válida', grave: true };
+      if ((st === 400 || st === 429) && RE_LIMITE_GASTO.test(m)) return { texto: 'se llegó al límite de gasto de la cuenta de Anthropic', grave: true };
       if (st === 402 || (st === 400 && /credit balance|billing/i.test(m))) return { texto: 'la cuenta de Anthropic no tiene crédito', grave: true };
       if (st === 403) return { texto: 'la clave no tiene permiso para usar la IA', grave: true };
       if (st === 429) return { texto: 'demasiados pedidos seguidos; reintentar en unos minutos', grave: false };
@@ -172,6 +380,7 @@
     }
     if (/invalid x-api-key|API key is invalid|authentication_error/i.test(m)) return { texto: 'la clave de API no es válida', grave: true };
     if (/credit balance|billing/i.test(m)) return { texto: 'la cuenta de Anthropic no tiene crédito', grave: true };
+    if (RE_LIMITE_GASTO.test(m)) return { texto: 'se llegó al límite de gasto de la cuenta de Anthropic', grave: true };
     if (/no devolvió JSON/i.test(m)) return { texto: 'la IA contestó, pero no pudo leerla', grave: false, documento: true };
     if (/fetch failed|ENOTFOUND|ECONN|network|No hay conexión|error de red/i.test(m)) return { texto: 'no hay conexión a internet', grave: false };
     return { texto: 'la IA no respondió (' + m.slice(0, 120) + ')', grave: false };
@@ -200,5 +409,8 @@
     RE_INICIO, RE_EXP, RE_EXP_TEMPRANO, RE_FIN, RE_FIN_FUERTE, RE_RESOLUTIVA, RE_ORDEN_INSCRIPCION, RE_ORDENAR,
     puntajeResolucion, esTomo, expedienteDelNombre, cortarTomo, mejorDe, unaPorExpediente,
     unidadesDe, leerTexto, registroBase, registroPorTexto, registroIncompleto,
+    MARCAS, nombresMarcas, marcasPagina, esTextoUtil, calidadTexto, esDispositiva, esCedula,
+    TEXTO_UTIL_MIN_CARACTERES,
+    TEXTO_UTIL_MIN_PROPORCION,
   };
 });

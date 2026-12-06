@@ -1,0 +1,91 @@
+/*
+ * Relevamiento Ley Pierri — versión web
+ * Ley 24.374 / Ley 8932 · Escribanía General de Gobierno de Córdoba
+ * Diseño y desarrollo: Baltasar Corna Fantin, 2026.
+ */
+/**
+ * pierri_disco_worker.js — el diagnóstico del disco (pierri_disco.js) en un proceso aparte de la página: un PDF por vez,
+ * con pdf.js y pdf-lib, sin mandar nada a ningún lado. La página abre uno o varios (Despacio: uno; Rápido: núcleos menos
+ * uno) y le pasa cada archivo del disco como File; el proceso lo lee, lo mide y devuelve el registro, sin el texto.
+ * Corre aparte por tres razones: la página sigue respondiendo, la pestaña oculta frena menos a un proceso así, y si un PDF
+ * traba a pdf.js, la página termina el proceso y abre otro.
+ *
+ * Mensajes de la página (todos con de: 'pagina'). Las respuestas van con de: 'disco': pdf.js, que acá corre con su
+ * «worker falso», le manda a la página un mensaje propio («ready») que no es nuestro y hay que ignorar.
+ *   { tipo: 'preparar', planilla, listado, limiteMs }   planilla: Map expediente → {grupo, borde, sin_fecha, numero_res,
+ *                                                        fecha_res} o null (sin planilla cargada); listado: lo que
+ *                                                        devolvió leerListadoSipo, o null
+ *   { tipo: 'archivo', id, archivo, ruta, tamano, fechaMod }
+ *        → { tipo: 'leido', id } al terminar de leerlo del disco, y después
+ *          { tipo: 'registro', id, registro }  o  { tipo: 'lectura', id, error }   (error: solo el nombre: NotFoundError…)
+ *   { tipo: 'listado', id, bytes }       → { tipo: 'listado', id, listado }       el listado de SIPO, leído acá y no en la
+ *                                                                                  página (como las planillas de Excel)
+ *   { tipo: 'resumen', id, registros, extra } → { tipo: 'resumen', id, texto }
+ *   Si algo falla fuera del PDF: { tipo: 'error', id, error }. Si falla 'preparar' (no se pudo bajar pdf.js), con
+ *   id: 'preparar': la página lo trata como un proceso que no arrancó.
+ */
+'use strict';
+// pierri_sia.js toma PierriCore al cargarse (en la página vive adentro del Tablero). El diagnóstico usa de pierri_sia.js
+// solo canonExpediente y enMuestra, que no lo necesitan.
+self.PierriCore = self.PierriCore || {};
+// armar_web.js les agrega la huella de su versión (?v=...): el navegador no puede mezclar un proceso nuevo con reglas viejas.
+const MODULOS_DISCO = ["pierri_texto.js?v=lbkppphnbjfm","pierri_tomos.js?v=pljinofcnhfh","pierri_sia.js?v=hngimbdfalil","pierri_disco.js?v=dngmljnghaen"];
+importScripts('vendor/pdflib/pdf-lib.min.js', ...MODULOS_DISCO);
+
+let PDFJS = null, PLANILLA = null, LISTADO = null, LIMITE = null;
+/** pdf.js es un módulo: se carga con import(), la primera vez que hace falta. */
+async function pdfjs() {
+  if (!PDFJS) {
+    const lib = await import(new URL('vendor/pdfjs/pdf.min.js', self.location.href).href);
+    lib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.js', self.location.href).href;
+    PDFJS = lib;
+  }
+  return PDFJS;
+}
+const nombreError = e => { const n = String((e && e.name) || 'Error'); return /^[A-Za-z]{1,40}$/.test(n) ? n : 'Error'; };
+const responder = m => self.postMessage(Object.assign({ de: 'disco' }, m));
+
+async function diagnosticar(m) {
+  const t = performance.now();
+  let bytes;
+  // Un error al leer el archivo es del disco (desconectado, sin permiso), no del PDF: la página decide qué hacer.
+  try { bytes = new Uint8Array(await m.archivo.arrayBuffer()); }
+  catch (e) { return responder({ tipo: 'lectura', id: m.id, error: nombreError(e) }); }
+  const msLeer = performance.now() - t;
+  // Leído: desde acá corre el minuto de pdf.js. Leer uno grande de un disco lento puede tardar más que eso, y no es «lento».
+  responder({ tipo: 'leido', id: m.id });
+  const deps = { pdfjsLib: await pdfjs(), PDFLib: self.PDFLib, T: self.PierriTomos, X: self.PierriTexto, S: self.PierriSIA };
+  // Sin la planilla cargada, la función no va: el registro queda sin cruce (y el resumen lo dice).
+  if (PLANILLA) deps.planilla = e => PLANILLA.get(e) || null;
+  if (LISTADO) deps.listado = self.PierriDisco.buscadorListado(LISTADO);
+  if (LIMITE) deps.limiteMs = LIMITE;
+  // leerDesde, en la hora de todos los procesos (timeOrigin): el resumen mira qué lecturas se pisaron.
+  const registro = await self.PierriDisco.diagnosticarPdf({ bytes, ruta: m.ruta, tamano: m.tamano, fechaMod: m.fechaMod, msLeer, leerDesde: performance.timeOrigin + t }, deps);
+  responder({ tipo: 'registro', id: m.id, registro });
+}
+
+self.addEventListener('message', async e => {
+  const m = e.data;
+  if (!m || m.de !== 'pagina') return;
+  try {
+    if (m.tipo === 'preparar') {
+      PLANILLA = m.planilla instanceof Map ? m.planilla : null;
+      LISTADO = m.listado && Array.isArray(m.listado.filas) ? m.listado : null;
+      LIMITE = Number(m.limiteMs) || null;
+      // También el worker de pdf.js, que pdf.js cargaría al abrir el primer PDF: si esa descarga falla una vez, pdf.js se
+      // la guarda y todo lo que mire este proceso saldría «dañado». Cargado acá, un corte de red es un arranque fallido.
+      const lib = await pdfjs();
+      if (!self.pdfjsWorker) self.pdfjsWorker = await import(lib.GlobalWorkerOptions.workerSrc);
+      responder({ tipo: 'listo' });
+    } else if (m.tipo === 'archivo') await diagnosticar(m);
+    else if (m.tipo === 'listado') {
+      if (!self.XLSX) importScripts('vendor/xlsx/xlsx.full.min.js');
+      responder({ tipo: 'listado', id: m.id, listado: self.PierriDisco.leerListadoSipo(m.bytes, self.XLSX) });
+    } else if (m.tipo === 'resumen') {
+      responder({ tipo: 'resumen', id: m.id, texto: self.PierriDisco.resumenDiagnostico(m.registros, m.extra) });
+    }
+  } catch (err) {
+    // Solo el nombre del error: el mensaje podría traer un pedazo del archivo.
+    responder({ tipo: 'error', id: m.tipo === 'preparar' ? 'preparar' : m.id, error: nombreError(err) });
+  }
+});

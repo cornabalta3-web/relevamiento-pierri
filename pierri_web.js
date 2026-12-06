@@ -44,7 +44,9 @@
  *     commit sobre ese estado; si alguien escribió en el medio, se vuelve a armar.
  *   - Desactivar a alguien, cambiarle la contraseña o cambiar la del administrador cambia la DEK y vuelve a cifrar
  *     todo lo cifrado con ella: las contraseñas viejas no abren nada de lo que se guarde después. Lo anterior queda en
- *     el historial.
+ *     el historial. La excepción es la llave del disco (LLD, ver «El disco»): no cambia, para que lo mirado en la
+ *     computadora del disco se siga abriendo, así que la contraseña vieja del administrador, con su bóveda del historial,
+ *     abre también lo que esa computadora guarde después del cambio.
  *
  * La sesión vive solo en la memoria de la página: no se guarda en el navegador. Al recargar o cerrar, hay que volver a
  * ingresar. La llave privada se importa como no extraíble. El token de GitHub se guarda en esta computadora pero
@@ -1265,7 +1267,12 @@
         resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
           headers: Object.assign({ 'content-type': 'application/json' }, ENCABEZADOS_API(k)), body: JSON.stringify(cuerpo) });
       } catch (err) { ultimo = 'error de red: ' + err.message; await dormir(1500 * 2 ** intento); continue; }
-      if (resp.status === 429 || resp.status >= 500) { ultimo = 'la API respondió ' + resp.status; await dormir(1500 * 2 ** intento); continue; }
+      if (resp.status === 429 || resp.status >= 500) {
+        // Con el cuerpo: un 429 puede ser el tope de gasto de la cuenta, que no se arregla esperando (motivoModelo).
+        ultimo = 'la API respondió ' + resp.status + ': ' + (await resp.text().catch(() => '')).slice(0, 300);
+        if (resp.status === 429 && T.motivoModelo(new Error(ultimo)).grave) { const e = new Error(ultimo); e.tokens = cobrados; throw e; }
+        await dormir(1500 * 2 ** intento); continue;
+      }
       if (!resp.ok) { const e = new Error('la API respondió ' + resp.status + ': ' + (await resp.text()).slice(0, 300)); e.tokens = cobrados; throw e; }
       const data = await resp.json(), leido = T.respuestaModelo(data);
       if (!leido) { cobrados += T.tokensDe(data); ultimo = 'el modelo no devolvió JSON válido'; if (++sinDatos >= 2) break; continue; }
@@ -1766,8 +1773,1063 @@
     return { ok: true, token: true };
   }
 
-  // Cerrar la pestaña con PDF leídos sin guardar, o mientras se lee o se sube una tanda: el navegador pregunta antes.
-  window.addEventListener('beforeunload', e => { if (SESION && (hayPendiente() || OCUPADO > 0)) { e.preventDefault(); e.returnValue = ''; } });
+  // ───────────── El disco: el diagnóstico gratis (docs/DISENO_embudo_disco.md §6) ─────────────
+  /*
+   * Solo el administrador, y en la computadora del disco. Recorre los PDF de una carpeta de esta computadora con pdf.js y
+   * pdf-lib, en procesos aparte (pierri_disco_worker.js), sin IA, sin subir nada y sin escribir nada en el disco: lo
+   * único que escribe en GitHub es la llave del disco (LLD), una vez, adentro de la bóveda del administrador.
+   *
+   * Lo que mira de cada archivo queda en IndexedDB («pierri_disco»), cifrado con la LLD: todos los sitios de GitHub Pages
+   * de la cuenta comparten el almacenamiento del navegador (§2). No se cifra con la DEK porque la DEK cambia al desactivar
+   * a alguien o cambiar una contraseña, y lo guardado no se podría abrir más; la LLD viaja en la bóveda, que se vuelve a
+   * sellar entera en cada cambio. La clave de cada archivo en IndexedDB no es su ruta sino una huella HMAC de la ruta: las
+   * rutas no quedan a la vista. La referencia a la carpeta (el permiso de Chrome) no se puede cifrar y va aparte.
+   *
+   * El avance no depende de temporizadores, que la pestaña oculta frena (§2): lo mueve el fin de cada archivo. El único
+   * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
+   */
+  // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=mgnlfgkpkemk';
+  const BASE_DISCO = 'pierri_disco';
+  const MUESTRA_DISCO = 200;            // «Muestra rápida»
+  const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
+  const SEGUIDOS_DESCONEXION = 3;       // errores de lectura seguidos: se desconectó el disco
+  const PROCESOS_MAXIMOS = 8;           // «Rápido»: núcleos menos uno, hasta 8 (cada proceso usa 200 a 280 MB [C])
+  const MEDIR_A_LA_VEZ = 16;            // al listar, cuántos archivos se miden (tamaño y fecha) a la vez
+  const MOSTRAR_PROBLEMAS = 300;        // la lista de problemas en pantalla
+  const LECTURA_MAXIMA_MS = 5 * 60 * 1000;   // leer un archivo del disco, antes de que empiece a contar el minuto de pdf.js
+  const PLAZO_DISCO_MS = 20000;         // pedirle un archivo a Chrome (getFile), o sondear el disco: un disco cortado puede no contestar nunca
+  const ERRORES_LECTURA = ['NotFoundError', 'NotReadableError'];
+  const ERRORES_PERMISO = ['NotAllowedError', 'SecurityError'];
+  // Carpetas del sistema que Windows pone en la raíz de un disco y que no se pueden leer: ni se intenta.
+  const CARPETAS_DEL_SISTEMA = /^(\$RECYCLE\.BIN|System Volume Information|\$Recycle\.Bin|RECYCLER|Config\.Msi)$/i;
+  const OTRA_LLAVE = 'Lo guardado en esta computadora no se puede abrir. Tocá «Borrar el diagnóstico de esta computadora» y volvé a mirar el disco: es gratis.';
+  const PROBLEMAS_DISCO = {
+    danado: 'está dañado o incompleto: no se pudo abrir',
+    con_contrasena: 'tiene contraseña: no se puede abrir sin ella',
+    vacio: 'está vacío',
+    no_pdf: 'no es un PDF, aunque el nombre termine en .pdf',
+    lento: 'tardó más de un minuto y se dejó de mirar',
+    caida: 'hizo caer la página dos veces al mirarlo (¿demasiado grande para la memoria?): se dejó de mirar',
+    falla: 'no se pudo mirar: se vuelve a probar cuando toques «Seguir»',
+    lectura: 'no se pudo leer del disco: se vuelve a probar cuando toques «Seguir»',
+    pendiente: 'no se pudo leer del disco: se vuelve a probar al final',
+  };
+  const ordenRutas = new Intl.Collator('es', { numeric: true, sensitivity: 'base' }).compare;   // el de pierri_disco.js
+  const esPdf = x => /\.pdf$/i.test(x.ruta);
+  const nombreDeError = e => { const n = String((e && e.name) || 'Error'); return /^[A-Za-z]{1,40}$/.test(n) ? n : 'Error'; };
+  /**
+   * Con plazo: si el disco no contesta en PLAZO_DISCO_MS, es un NotReadableError (como un archivo que no se deja leer),
+   * con e.plazo para distinguirlo de un error que el disco sí contestó.
+   */
+  function conPlazoDisco(promesa) {
+    let t;
+    const vencido = new Promise((ok, mal) => { t = setTimeout(() => { const e = new Error('el disco no contestó'); e.name = 'NotReadableError'; e.plazo = true; mal(e); }, PLAZO_DISCO_MS); });
+    return Promise.race([promesa, vencido]).finally(() => clearTimeout(t));
+  }
+
+  const DISCO = {
+    estado: 'cerrado',   // cerrado · abriendo · sin_llave · otra_llave · listo · listando · trabajando · pausando
+    usuario: null, llaves: null, db: null, abriendo: null,
+    registros: new Map(),   // ruta → registro de diagnosticarPdf
+    ajustes: {},            // carpeta, archivos, listado, resumen, preferencias (todo cifrado en el almacén «ajustes»)
+    handle: null,           // la carpeta guardada (FileSystemDirectoryHandle), para «Seguir» en otra visita
+    fuente: null,           // la carpeta de esta visita: { tipo: 'carpeta' | 'lista', nombre, handle?, archivos? }
+    lista: null,            // lo listado en esta visita: [{ ruta, tamano, fechaMod, obtener }]
+    corrida: null, avance: null, mensaje: '', error: '', alternativa: false, arrancando: false,
+    wake: null, wakeOk: null, persistente: null, ultimoAviso: 0, muestra: null,
+    sello: null,            // el último sello que esta pestaña leyó o escribió (ver nuevoSello)
+  };
+  const discoTrabajando = () => !!DISCO.corrida || DISCO.estado === 'listando';
+
+  /** Le cuenta al Tablero cómo va. Durante la corrida, como mucho cuatro veces por segundo; los cambios de estado, siempre. */
+  function avisarDisco(forzar) {
+    const t = performance.now();
+    if (!forzar && t - DISCO.ultimoAviso < 250) return;
+    DISCO.ultimoAviso = t;
+    try { window.dispatchEvent(new CustomEvent('pierri-disco', { detail: fotoDisco() })); } catch (e) { /* sin pantalla */ }
+  }
+  /** La muestra rápida de lo listado (se calcula una vez por listado). */
+  function muestraDe(pdfs) {
+    if (!DISCO.muestra || DISCO.muestra.de !== pdfs) DISCO.muestra = { de: pdfs, rutas: new Set(window.PierriDisco.elegirMuestra(pdfs.map(x => x.ruta), MUESTRA_DISCO)) };
+    return DISCO.muestra.rutas;
+  }
+  function pdfsListados() {
+    const a = DISCO.ajustes.archivos;
+    if (!a) return null;
+    if (!DISCO._pdfs || DISCO._pdfs.de !== a) DISCO._pdfs = { de: a, pdfs: a.filter(esPdf) };
+    return DISCO._pdfs.pdfs;
+  }
+  /** La entrada de lo listado (ajustes.archivos) de una ruta: su tamaño y su fecha son contra los que se compara al retomar. */
+  function entradaListada(ruta) {
+    const a = DISCO.ajustes.archivos;
+    if (!a) return null;
+    if (!DISCO._porRuta || DISCO._porRuta.de !== a) DISCO._porRuta = { de: a, mapa: new Map(a.map(x => [x.ruta, x])) };
+    return DISCO._porRuta.mapa.get(ruta) || null;
+  }
+  /** Los PDF del modo elegido, en el orden del recorrido. */
+  function objetivoDisco(modo) {
+    const pdfs = pdfsListados();
+    if (!pdfs) return null;
+    if (modo !== 'muestra') return pdfs;
+    const m = muestraDe(pdfs);
+    return pdfs.filter(x => m.has(x.ruta));
+  }
+  /** Si el archivo ya se intentó con estas reglas: mirado, o anotado como que no se pudo mirar. */
+  const intentadoDisco = x => { const r = DISCO.registros.get(x.ruta); return window.PierriDisco.yaMirado(r, x) || !!(r && r.estado === 'falla' && r.v === window.PierriDisco.VERSION_REGLAS); };
+  const procesosRapido = () => Math.max(1, Math.min((Number(navigator.hardwareConcurrency) || 2) - 1, PROCESOS_MAXIMOS));
+  /** Lo que el Tablero necesita para dibujar el panel. Las rutas van solo en la lista de problemas. */
+  function fotoDisco() {
+    const a = DISCO.ajustes, c = DISCO.corrida, pref = a.preferencias || {}, modo = pref.modo === 'todo' ? 'todo' : 'muestra';
+    const objetivo = objetivoDisco(modo), pdfs = pdfsListados();
+    let hechos = 0;
+    if (objetivo) for (const x of objetivo) if (window.PierriDisco.yaMirado(DISCO.registros.get(x.ruta), x)) hechos++;
+    const lista = [];
+    let problemas = 0;
+    const medidos = [];
+    for (const r of DISCO.registros.values()) {
+      if (r.estado === 'ok') { if (r.ms && r.ms.total > 0) medidos.push(r); continue; }
+      problemas++;
+      if (lista.length < MOSTRAR_PROBLEMAS) lista.push({ ruta: r.ruta, que: PROBLEMAS_DISCO[r.estado === 'falla' && r.lectura ? 'lectura' : r.estado] || PROBLEMAS_DISCO.falla });
+    }
+    if (c) for (const it of c.reintentos.concat(c.leerAlFinal)) {
+      if (it.lectura) { problemas++; if (lista.length < MOSTRAR_PROBLEMAS) lista.push({ ruta: it.ruta, que: PROBLEMAS_DISCO.pendiente }); }
+    }
+    lista.sort((x, y) => ordenRutas(x.ruta, y.ruta));
+    // Lo que tarda cada archivo, con los procesos con que se midió (con «Rápido», cada uno tarda más pero van varios a la vez).
+    // Con la muestra rápida mirada entera, con ella sola: es al azar. Si no, con lo mirado, que en el orden de las carpetas
+    // no es una muestra (alAzar false): el panel lo dice, como el resumen.
+    let tp = null, alAzar = false;
+    if (pdfs && pdfs.length) {
+      const m = muestraDe(pdfs), enMuestra = pdfs.filter(x => m.has(x.ruta));
+      if (enMuestra.length && enMuestra.every(intentadoDisco)) {
+        const t = window.PierriDisco.tiempoPorArchivo(medidos.filter(r => m.has(r.ruta)), 1);
+        if (t.cuantos >= 20) { tp = t; alAzar = true; }
+      }
+    }
+    if (!tp) tp = window.PierriDisco.tiempoPorArchivo(medidos, 1);
+    let faltaMs = null;
+    // Lo que falta, a la velocidad de esta corrida (con todos sus procesos): desde el tercer archivo.
+    if (c && c.hechos >= 3 && objetivo) faltaMs = (performance.now() - c.inicio) / c.hechos * Math.max(0, objetivo.length - hechos);
+    return {
+      estado: DISCO.estado, mensaje: DISCO.mensaje, error: DISCO.error, alternativa: DISCO.alternativa,
+      carpeta: a.carpeta ? { nombre: a.carpeta.nombre || '', tipo: a.carpeta.tipo } : null,
+      enEstaVisita: !!DISCO.fuente, guardada: !!DISCO.handle,
+      modo, velocidad: pref.velocidad === 'rapido' ? 'rapido' : 'despacio', procesosRapido: procesosRapido(),
+      archivos: a.archivos ? a.archivos.length : null, pdfs: pdfs ? pdfs.length : null,
+      total: objetivo ? objetivo.length : null, hechos, faltaMs, mirados: DISCO.registros.size,
+      // Lo que lleva en promedio cada archivo ya mirado, con los procesos con que se midió (procesosMedidos): con eso el
+      // panel dice cuánto lleva todo el disco.
+      msArchivo: tp.cuantos >= 20 ? tp.ms / tp.procesos : null, procesosMedidos: tp.procesos, alAzar,
+      problemas, listaProblemas: lista, avance: DISCO.avance,
+      procesos: c ? c.procesos.length : 0, conPlanilla: c ? c.conPlanilla : hayPlanilla(),
+      listado: a.listado ? { filas: a.listado.filas.length, total: a.listado.total, sin_expediente: a.listado.sin_expediente } : null,
+      resumen: a.resumen || null, firma: firmaDisco(), persistente: DISCO.persistente,
+    };
+  }
+  const hayPlanilla = () => !!(CACHE && CACHE.sia && (CACHE.sia.filas || []).length);
+
+  // ── La llave del disco (LLD), en la bóveda del administrador ──
+  /**
+   * La LLD: 32 bytes al azar, guardados en la bóveda (boveda.lld) la primera vez que se usa el panel. Se crea en una
+   * transacción, como los cambios de usuarios, y queda anotada. Si otra pestaña la creó en el medio, vale esa.
+   * Sin crear, devuelve null si todavía no existe.
+   */
+  async function llaveDelDisco(s, crear) {
+    if (s.lld) return s.lld;
+    let lld = (await verUsuarios(s)).lld || null;
+    if (!lld && crear) {
+      exigirToken();
+      const YA = { ya: true };
+      try {
+        await ocupado(() => transaccion(async estado => {
+          const ab = await abrirEstado(estado, s);
+          if (ab.boveda.lld) { lld = ab.boveda.lld; throw YA; }
+          lld = { k: b64(azar(32)), creada: ahora() };
+          ab.boveda.lld = lld;
+          anotar(ab.boveda, s, 'llave_disco', 'se creó la llave del disco');
+          return { [RUTAS.admin]: await sellarBovedaDe(ab, s) };
+        }, 'Llave del disco'));
+      } catch (e) { if (e !== YA) throw e; }
+    }
+    if (lld) s.lld = lld;
+    return lld;
+  }
+  /** De la LLD salen dos llaves no extraíbles: una para cifrar (AES-GCM) y otra para la clave de cada archivo (HMAC). */
+  async function llavesDelDisco(lld) {
+    const base = await S.importKey('raw', desb64(lld.k), 'HKDF', false, ['deriveKey']);
+    const hk = info => ({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: te.encode('relevamiento-pierri:disco:' + info) });
+    return { aes: await S.deriveKey(hk('datos'), base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']),
+      hmac: await S.deriveKey(hk('claves'), base, { name: 'HMAC', hash: 'SHA-256', length: 256 }, false, ['sign']) };
+  }
+  // El almacén y la clave van como datos adicionales: un sobre no se puede pasar a otra clave sin que se note.
+  const aadDisco = (almacen, clave) => te.encode(almacen + '/' + clave);
+  async function sellarDisco(almacen, clave, valor) {
+    const iv = azar(12);
+    return { iv, datos: new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv, additionalData: aadDisco(almacen, clave) }, DISCO.llaves.aes, te.encode(JSON.stringify(valor)))) };
+  }
+  async function abrirSobreDisco(almacen, clave, sobre) {
+    return JSON.parse(td.decode(await S.decrypt({ name: 'AES-GCM', iv: sobre.iv, additionalData: aadDisco(almacen, clave) }, DISCO.llaves.aes, sobre.datos)));
+  }
+  const claveDeRuta = async ruta => hex(new Uint8Array(await S.sign('HMAC', DISCO.llaves.hmac, te.encode(ruta))));
+
+  // ── IndexedDB ──
+  function abrirBaseDisco() {
+    return new Promise((ok, mal) => {
+      const r = indexedDB.open(BASE_DISCO, 1);
+      r.onupgradeneeded = () => { for (const n of ['archivos', 'ajustes', 'carpeta']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
+      r.onsuccess = () => {
+        const db = r.result;
+        // Otra pestaña borra el diagnóstico: esta suelta la base para no trabarla.
+        db.onversionchange = () => { db.close(); if (DISCO.db === db) { DISCO.db = null; DISCO.estado = 'cerrado'; DISCO.registros = new Map(); DISCO.ajustes = {}; avisarDisco(true); } };
+        ok(db);
+      };
+      r.onerror = () => mal(r.error);
+      r.onblocked = () => mal(new Error('Hay otra pestaña de la web con el disco abierto: cerrala y volvé a tocar.'));
+    });
+  }
+  /** Una transacción: hacer(almacen) devuelve un pedido (o nada); al completarse, su resultado. */
+  function txDisco(almacen, modo, hacer) {
+    return new Promise((ok, mal) => {
+      const t = DISCO.db.transaction(almacen, modo);
+      let res;
+      const p = hacer(t.objectStore(almacen));
+      if (p) p.onsuccess = () => { res = p.result; };
+      t.oncomplete = () => ok(res);
+      t.onerror = () => mal(t.error);
+      t.onabort = () => mal(t.error || new Error('el navegador no lo guardó'));
+    });
+  }
+  function leerAlmacen(almacen) {
+    return new Promise((ok, mal) => {
+      const t = DISCO.db.transaction(almacen, 'readonly'), st = t.objectStore(almacen), k = st.getAllKeys(), v = st.getAll();
+      t.oncomplete = () => ok([k.result, v.result]);
+      t.onerror = () => mal(t.error);
+    });
+  }
+  async function guardarAjuste(nombre, valor) {
+    const sobre = await sellarDisco('ajustes', nombre, valor);
+    await txDisco('ajustes', 'readwrite', st => st.put(sobre, nombre));
+    DISCO.ajustes[nombre] = valor;
+  }
+  async function guardarRegistro(reg) {
+    const k = await claveDeRuta(reg.ruta), sobre = await sellarDisco('archivos', k, reg);
+    await txDisco('archivos', 'readwrite', st => st.put(sobre, k));   // cada archivo, en su propia transacción
+    DISCO.registros.set(reg.ruta, reg);
+  }
+  /**
+   * Abre la base con la LLD y trae a la memoria lo guardado. Un control conocido, cifrado con la LLD, dice si lo
+   * guardado es de esta llave; si no lo es, solo queda borrarlo.
+   */
+  async function prepararBaseDisco(s, lld) {
+    DISCO.estado = 'abriendo'; DISCO.error = ''; DISCO.avance = null; avisarDisco(true);
+    DISCO.llaves = await llavesDelDisco(lld);
+    DISCO.db = await abrirBaseDisco();
+    DISCO.usuario = s.usuario; DISCO.registros = new Map(); DISCO.ajustes = {};
+    const [nombres, sobres] = await leerAlmacen('ajustes');
+    const ix = nombres.indexOf('control');
+    let control = null;
+    if (ix >= 0) { try { control = await abrirSobreDisco('ajustes', 'control', sobres[ix]); } catch (e) { control = null; } }
+    if (!control || control.k !== 'relevamiento-pierri:disco') {
+      const hay = nombres.length > 0 || (await txDisco('archivos', 'readonly', st => st.count())) > 0;
+      if (hay) { DISCO.estado = 'otra_llave'; DISCO.error = OTRA_LLAVE; avisarDisco(true); return; }
+      await guardarAjuste('control', { k: 'relevamiento-pierri:disco', creado: ahora() });
+    }
+    await cargarDeLaBase(nombres, sobres);
+    DISCO.avance = null; DISCO.estado = 'listo'; avisarDisco(true);
+  }
+  /** Trae a la memoria los ajustes, los registros y la carpeta guardados (al abrir, y al retomar si otra pestaña cambió algo). */
+  async function cargarDeLaBase(nombres, sobres) {
+    if (!nombres) [nombres, sobres] = await leerAlmacen('ajustes');
+    const ajustes = {}, registros = new Map();
+    for (let i = 0; i < nombres.length; i++) {
+      if (nombres[i] === 'control') continue;
+      try { ajustes[nombres[i]] = await abrirSobreDisco('ajustes', nombres[i], sobres[i]); } catch (e) { /* uno roto no traba el resto */ }
+    }
+    const [claves, regs] = await leerAlmacen('archivos');
+    for (let i = 0; i < regs.length; i += 500) {
+      const parte = await Promise.all(regs.slice(i, i + 500).map((sobre, j) => abrirSobreDisco('archivos', claves[i + j], sobre).catch(() => null)));
+      for (const r of parte) if (r && r.ruta) registros.set(r.ruta, r);
+      DISCO.avance = { que: 'abriendo', n: Math.min(i + 500, regs.length), de: regs.length }; avisarDisco();
+    }
+    DISCO.ajustes = ajustes; DISCO.registros = registros;
+    DISCO.handle = (await txDisco('carpeta', 'readonly', st => st.get('carpeta'))) || null;
+    const sello = (await txDisco('carpeta', 'readonly', st => st.get('sello'))) || null;
+    // Una corrida que quedó a medias en otra pestaña (se cerró o se cayó): lo guardado puede seguir cambiando, así que
+    // al retomar se vuelve a leer siempre.
+    DISCO.sello = sello && !/^en_curso/.test(sello) ? sello : null;
+    DISCO.avance = null;
+  }
+  // ── El sello: si otra pestaña cambió lo guardado ──
+  // Cada vez que una pestaña termina de escribir (listar, una corrida, el listado, el resumen) deja un sello nuevo, sin
+  // cifrar (es un número al azar), junto a la carpeta. Al tomar el candado, una pestaña con otro sello vuelve a leer todo:
+  // si no, «Seguir» volvería a mirar lo que miró la otra, y «Armar el resumen» pisaría el bueno con uno viejo.
+  async function nuevoSello(enCurso) {
+    const v = (enCurso ? 'en_curso:' : '') + hex(azar(8));
+    await txDisco('carpeta', 'readwrite', st => st.put(v, 'sello'));
+    DISCO.sello = enCurso ? null : v;
+  }
+  async function alDiaDisco() {
+    const sello = (await txDisco('carpeta', 'readonly', st => st.get('sello'))) || null;
+    if (sello && sello === DISCO.sello) return;
+    const antes = DISCO.estado;
+    DISCO.estado = 'abriendo'; avisarDisco(true);
+    try { await cargarDeLaBase(); } finally { DISCO.estado = antes; avisarDisco(true); }
+  }
+  /** La base abierta para este administrador. Con crear, hace la LLD si todavía no existe. false: falta la LLD. */
+  async function asegurarBaseDisco(s, crear) {
+    if (DISCO.db && DISCO.llaves && DISCO.usuario === s.usuario && DISCO.estado !== 'otra_llave') return true;
+    if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
+    const lld = await llaveDelDisco(s, crear);
+    if (!lld) { DISCO.estado = 'sin_llave'; avisarDisco(true); return false; }
+    await prepararBaseDisco(s, lld);
+    if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
+    return true;
+  }
+  /** Al entrar a «Cargar y cruzar»: abre lo guardado, sin crear la llave (eso es al elegir la carpeta o cargar el listado). */
+  async function abrirPanelDisco() {
+    const s = exigir('administrar');
+    if (DISCO.db && DISCO.usuario === s.usuario) return fotoDisco();
+    if (!DISCO.abriendo) {
+      DISCO.abriendo = asegurarBaseDisco(s, false)
+        .catch(e => { if (DISCO.estado !== 'otra_llave') { DISCO.estado = 'cerrado'; DISCO.error = 'No se pudo abrir el diagnóstico guardado: ' + e.message; } })
+        .then(() => { DISCO.abriendo = null; avisarDisco(true); return fotoDisco(); });
+    }
+    return DISCO.abriendo;
+  }
+
+  // ── La carpeta ──
+  /** El candado entre pestañas: una sola trabaja con el disco. Devuelve la función que lo suelta. */
+  function tomarCandado() {
+    if (!navigator.locks) return Promise.resolve(() => {});
+    return new Promise((ok, mal) => {
+      navigator.locks.request('pierri_disco', { ifAvailable: true }, lock => {
+        if (!lock) { mal(new Error('Ya hay otra pestaña trabajando con el disco: pausala o cerrala, y volvé a tocar acá.')); return null; }
+        return new Promise(soltar => ok(soltar));
+      }).catch(mal);
+    });
+  }
+  /** La carpeta elegida con el cuadro de Windows: se recorre entera; cada archivo, con su ruta relativa (con «/»). */
+  function fuenteDeCarpeta(handle) {
+    return {
+      tipo: 'carpeta', nombre: handle.name || '', handle,
+      async listar(avance) {
+        const entradas = [];
+        let salteadas = 0;
+        // Una subcarpeta que no se deja leer (la de sistema de la raíz de un disco, una con permisos de otro usuario) se
+        // saltea y se cuenta; la que se elige, no: si esa falla, falla el listado. Cada paso tiene plazo: una carpeta que
+        // no contesta en 20 segundos es un disco que se cortó, y corta el listado (no se saltea: serían 20 s por carpeta).
+        const recorrer = async (dir, prefijo) => {
+          try {
+            const it = dir.values();
+            for (;;) {
+              const r = await conPlazoDisco(it.next());
+              if (r.done) break;
+              const h = r.value;
+              if (h.kind === 'directory') { if (CARPETAS_DEL_SISTEMA.test(h.name)) continue; await recorrer(h, prefijo + h.name + '/'); }
+              else { entradas.push({ ruta: prefijo + h.name, h }); avance('listando', entradas.length); }
+            }
+          } catch (e) { if (!prefijo || e.plazo) throw e; salteadas++; }
+        };
+        await recorrer(handle, '');
+        // El tamaño y la fecha, de a varios a la vez: con eso se reconoce al retomar lo que ya se miró. Uno suelto que no
+        // se puede medir queda sin tamaño (se vuelve a probar al mirarlo); si fallan casi todos, se cortó el disco. Si uno
+        // no contesta en 20 segundos, se sondea el disco con uno ya medido: si tampoco contesta, se corta enseguida, sin
+        // esperar el plazo de cada uno de los 35.007.
+        const out = new Array(entradas.length);
+        let i = 0, n = 0, sinMedir = 0, ultimoMedido = null, sondeo = null, cortado = null, cortar;
+        const corte = new Promise((ok, mal) => { cortar = mal; });
+        const responde = () => sondeo || (sondeo = (ultimoMedido ? conPlazoDisco(ultimoMedido.getFile()).then(() => true, () => false) : Promise.resolve(false))
+          .then(v => { sondeo = null; return v; }));
+        const medir = Promise.all(Array.from({ length: Math.min(MEDIR_A_LA_VEZ, entradas.length) }, async () => {
+          while (i < entradas.length && !cortado) {
+            const k = i++, e = entradas[k];
+            let f = null;
+            try { f = await conPlazoDisco(e.h.getFile()); ultimoMedido = e.h; }
+            catch (err) {
+              sinMedir++;
+              if (err.plazo && !cortado && !(await responde())) { cortado = err; cortar(err); return; }
+            }
+            if (cortado) return;
+            out[k] = { ruta: e.ruta, tamano: f ? f.size : null, fechaMod: f ? f.lastModified : null, obtener: () => e.h.getFile() };
+            avance('midiendo', ++n, entradas.length);
+          }
+        }));
+        await Promise.race([medir, corte]);
+        if (sinMedir >= 3 && sinMedir > entradas.length / 2) { const e = new Error('casi ningún archivo se pudo medir'); e.name = 'NotReadableError'; throw e; }
+        out.salteadas = salteadas;
+        return out;
+      },
+    };
+  }
+  /** La carpeta elegida de la otra manera (<input webkitdirectory>): Chrome da los archivos y no se guarda nada. */
+  function fuenteDeLista(archivos) {
+    const lista = Array.from(archivos);
+    const nombre = lista.length ? String(lista[0].webkitRelativePath || '').split('/')[0] : '';
+    return {
+      tipo: 'lista', nombre,
+      async listar(avance) {
+        return lista.map((f, i) => {
+          const partes = String(f.webkitRelativePath || f.name).split('/');
+          avance('midiendo', i + 1, lista.length);
+          return { ruta: partes.length > 1 ? partes.slice(1).join('/') : partes[0], tamano: f.size, fechaMod: f.lastModified, obtener: async () => f };
+        });
+      },
+    };
+  }
+  async function archivoEnCarpeta(dir, ruta) {
+    const partes = ruta.split('/');
+    let d = dir;
+    for (let i = 0; i < partes.length - 1; i++) d = await d.getDirectoryHandle(partes[i]);
+    return (await d.getFileHandle(partes[partes.length - 1])).getFile();
+  }
+  // Los testigos que sirven: los que se midieron bien al elegir la carpeta (uno sin tamaño no dice nada).
+  const testigosDe = c => (c && c.testigo || []).filter(t => t.tamano != null);
+  const conTestigo = () => (DISCO.registros.size && DISCO.ajustes.carpeta && testigosDe(DISCO.ajustes.carpeta).length ? DISCO.ajustes.carpeta : null);
+  const otraCarpeta = (c, f) => (f && f.nombre && c.nombre && f.nombre === c.nombre
+    // Con el mismo nombre no se manda a borrar: lo más probable es otro disco conectado, y lo mirado sirve para el de antes.
+    ? `La carpeta «${c.nombre}» no tiene los mismos archivos que cuando se empezó a mirar: ¿conectaste otro disco? Conectá el de antes y volvé a tocar.`
+    : `Elegiste otra carpeta: tiene que ser «${c.nombre || 'la del disco'}». Si de verdad es otro disco, tocá primero «Borrar el diagnóstico de esta computadora».`);
+  const NO_PUDE_COMPROBAR = 'No pude leer algunos archivos de la carpeta para reconocerla: ¿está bien conectado el disco? Volvé a tocar «Seguir».';
+  /**
+   * El testigo: con más de la mitad que coincide (ruta y tamaño), es la misma carpeta; con más de la mitad que no está o
+   * tiene otro tamaño, es otra. Si no, no se pudo comprobar (un archivo trabado por el antivirus no es «otra carpeta»).
+   * @param {Array<'igual'|'distinto'|'ilegible'>} res
+   */
+  function veredictoTestigo(res) {
+    const k = x => res.filter(r => r === x).length;
+    return k('igual') > res.length / 2 ? 'igual' : k('distinto') > res.length / 2 ? 'distinto' : 'ilegible';
+  }
+  /**
+   * Antes de hacer nada con una carpeta: que esté (el disco conectado) y, si ya hay algo mirado, que sea la misma (el
+   * testigo: ruta y tamaño de 5 archivos fijos). El nombre de la raíz de una unidad puede no servir: manda el testigo.
+   */
+  async function comprobarCarpeta(f) {
+    try { await conPlazoDisco(f.handle.values().next()); }
+    catch (e) {
+      if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
+      throw new Error(`No encuentro la carpeta «${f.nombre || 'del disco'}»: conectá el disco y volvé a tocar. Si está conectado pero con otra letra, tocá «Elegir la carpeta otra vez» y elegila.`);
+    }
+    const c = conTestigo();
+    if (!c) return;
+    const res = [];
+    for (const t of testigosDe(c)) {
+      try { res.push((await conPlazoDisco(archivoEnCarpeta(f.handle, t.ruta))).size === t.tamano ? 'igual' : 'distinto'); }
+      catch (e) {
+        if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
+        // No está (NotFoundError, o es una carpeta: TypeMismatchError): cuenta como otra carpeta. Lo demás, como ilegible.
+        res.push(e.name === 'NotFoundError' || e.name === 'TypeMismatchError' ? 'distinto' : 'ilegible');
+      }
+    }
+    const v = veredictoTestigo(res);
+    if (v === 'distinto') throw new Error(otraCarpeta(c, f));
+    if (v === 'ilegible') throw new Error(NO_PUDE_COMPROBAR);
+  }
+  async function permisoDeLectura(handle) {
+    if (typeof handle.queryPermission !== 'function') return true;
+    const o = { mode: 'read' };
+    if ((await handle.queryPermission(o)) === 'granted') return true;
+    return (await handle.requestPermission(o)) === 'granted';
+  }
+  /** Lista la carpeta y, si es la misma (el testigo), la deja como la de esta visita y guarda lo listado. */
+  async function listarCarpeta(f) {
+    DISCO.estado = 'listando'; DISCO.error = ''; DISCO.mensaje = ''; DISCO.avance = { que: 'listando', n: 0 }; avisarDisco(true);
+    try {
+      let lista;
+      try { lista = await f.listar((que, n, de) => { DISCO.avance = { que, n, de }; avisarDisco(); }); }
+      catch (e) {
+        if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
+        if (ERRORES_LECTURA.includes(e.name)) throw new Error('Se cortó la lectura de la carpeta: ¿se desconectó el disco? Conectalo y volvé a tocar.');
+        throw e;
+      }
+      lista.sort((a, b) => ordenRutas(a.ruta, b.ruta));
+      const c = conTestigo();
+      if (c && f.tipo === 'lista') {
+        const por = new Map(lista.map(x => [x.ruta, x.tamano]));
+        const v = veredictoTestigo(testigosDe(c).map(t => (!por.has(t.ruta) ? 'distinto' : por.get(t.ruta) == null ? 'ilegible' : por.get(t.ruta) === t.tamano ? 'igual' : 'distinto')));
+        if (v === 'distinto') throw new Error(otraCarpeta(c, f));
+        if (v === 'ilegible') throw new Error(NO_PUDE_COMPROBAR);
+      }
+      // Los testigos, entre los PDF que se pudieron medir.
+      const pdfs = lista.filter(esPdf), medidos = pdfs.filter(x => x.tamano != null);
+      const testigo = window.PierriDisco.elegirMuestra(medidos.map(x => x.ruta), TESTIGOS_DISCO).map(r => ({ ruta: r, tamano: medidos.find(x => x.ruta === r).tamano }));
+      DISCO.fuente = f; DISCO.lista = lista;
+      await guardarAjuste('archivos', lista.map(x => ({ ruta: x.ruta, tamano: x.tamano, fechaMod: x.fechaMod })));
+      // El testigo es el de la primera vez: con lo ya mirado, la carpeta es esa.
+      await guardarAjuste('carpeta', { nombre: f.nombre, tipo: f.tipo, testigo: c ? c.testigo : testigo, elegida: ahora(), salteadas: lista.salteadas || 0 });
+      if (f.tipo === 'carpeta') { await txDisco('carpeta', 'readwrite', st => st.put(f.handle, 'carpeta')); DISCO.handle = f.handle; }
+      else { await txDisco('carpeta', 'readwrite', st => st.delete('carpeta')); DISCO.handle = null; }
+      await nuevoSello();
+      DISCO.mensaje = `${miles(lista.length)} archivos en la carpeta, ${miles(pdfs.length)} PDF.`
+        + (lista.salteadas ? ` ${miles(lista.salteadas)} ${lista.salteadas === 1 ? 'subcarpeta no se dejó leer y se salteó' : 'subcarpetas no se dejaron leer y se saltearon'}.` : '');
+    } finally { DISCO.estado = 'listo'; DISCO.avance = null; avisarDisco(true); }
+  }
+  const miles = n => Number(n || 0).toLocaleString('es-AR');
+  /**
+   * «Elegir la carpeta»: el cuadro de Windows en solo lectura. Si el navegador no lo tiene, o Chrome no deja elegir esa
+   * carpeta, queda la otra manera (<input webkitdirectory>), que el panel explica antes de abrirla.
+   */
+  async function elegirCarpetaDisco() {
+    const s = exigir('administrar');
+    if (discoTrabajando()) throw new Error('Pausá antes de elegir la carpeta.');
+    let handle;
+    try {
+      // En las pruebas, una carpeta del almacenamiento privado del navegador en lugar del cuadro de Windows.
+      const prueba = window.__discoCarpetaDePrueba;
+      if (prueba) handle = typeof prueba === 'function' ? await prueba() : prueba;
+      else if (typeof window.showDirectoryPicker !== 'function') { DISCO.alternativa = true; avisarDisco(true); return fotoDisco(); }
+      else handle = await window.showDirectoryPicker({ id: 'pierri-disco', mode: 'read' });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return fotoDisco();   // cerró el cuadro sin elegir
+      DISCO.alternativa = true; avisarDisco(true); return fotoDisco();
+    }
+    DISCO.alternativa = false;
+    await asegurarBaseDisco(s, true);
+    const soltar = await tomarCandado();
+    try {
+      await alDiaDisco();
+      const f = fuenteDeCarpeta(handle);
+      await comprobarCarpeta(f);
+      await listarCarpeta(f);
+    } finally { soltar(); }
+    return fotoDisco();
+  }
+  /** La carpeta elegida con <input webkitdirectory>. Hay que volver a elegirla en cada visita y después de cada desconexión. */
+  async function carpetaDeListaDisco(archivos) {
+    const s = exigir('administrar');
+    if (discoTrabajando()) throw new Error('Pausá antes de elegir la carpeta.');
+    if (!archivos || !archivos.length) return fotoDisco();
+    await asegurarBaseDisco(s, true);
+    const soltar = await tomarCandado();
+    try { await alDiaDisco(); await listarCarpeta(fuenteDeLista(archivos)); }
+    finally { soltar(); }
+    return fotoDisco();
+  }
+  async function preferirDisco(o) {
+    const s = exigir('administrar');
+    if (DISCO.corrida) throw new Error('Pausá antes de cambiar el modo o la velocidad.');
+    const p = Object.assign({}, DISCO.ajustes.preferencias || {});
+    if (o.modo) p.modo = o.modo === 'todo' ? 'todo' : 'muestra';
+    if (o.velocidad) p.velocidad = o.velocidad === 'rapido' ? 'rapido' : 'despacio';
+    if (DISCO.db && DISCO.usuario === s.usuario) await guardarAjuste('preferencias', p); else DISCO.ajustes.preferencias = p;
+    avisarDisco(true);
+    return fotoDisco();
+  }
+
+  // ── La planilla y el listado ──
+  /**
+   * La planilla de trámites, para el cruce: expediente → { grupo, borde, sin_fecha, numero_res, fecha_res }. Las mismas
+   * cuentas que el Tablero (sinResolucionPlanilla, cerrado) y el borde con el criterio fijado (margenBordeMeses). Va la
+   * planilla entera, también lo que ya tiene la resolución leída: el diagnóstico mide el disco, no lo pendiente.
+   * Sin planilla, null: se sigue sin el cruce.
+   */
+  async function planillaDisco(s) {
+    const c = await cacheDatos(s);
+    const filas = (c.sia && c.sia.filas) || [];
+    if (!filas.length) return null;
+    const cfg = cfgDe(c), clave = JSON.stringify(cfg);
+    if (DISCO._planilla && DISCO._planilla.de === c.sia && DISCO._planilla.clave === clave) return DISCO._planilla.mapa;
+    const SIA = window.PierriSIA, T = tabla(), mapa = new Map();
+    for (const f of filas) {
+      const d = SIA.registroDePlanilla(f, cfg, T).derivado;
+      mapa.set(f.expediente, {
+        grupo: d.tramite_cerrado ? 'cerrado' : (d.resolucion_fecha || d.resolucion_numero) ? 'con_resolucion' : 'sin_resolucion',
+        borde: !!(d.elegibilidad && d.elegibilidad.borde), sin_fecha: !d.posee_desde,
+        numero_res: d.resolucion_numero || null, fecha_res: d.resolucion_fecha || null });
+    }
+    DISCO._planilla = { de: c.sia, clave, mapa };
+    return mapa;
+  }
+  /** Un pedido suelto al proceso del disco (el listado de SIPO, el resumen): se abre, contesta y se cierra. */
+  function enProcesoDisco(m, transferir) {
+    return new Promise((ok, mal) => {
+      const w = new Worker(TRABAJADOR_DISCO), id = 1;
+      const fin = (f, x) => { clearTimeout(t); w.terminate(); f(x); };
+      const t = setTimeout(() => fin(mal, new Error('tardó demasiado')), 10 * 60 * 1000);
+      w.onmessage = e => {
+        const r = e.data || {};
+        if (r.de !== 'disco' || r.id !== id) return;
+        if (r.tipo === 'error') fin(mal, new Error('no se pudo (' + r.error + ')'));
+        else fin(ok, r);
+      };
+      w.onerror = e => { e.preventDefault(); fin(mal, new Error('no se pudo (¿la computadora se quedó sin memoria?)')); };
+      w.postMessage(Object.assign({ de: 'pagina', id }, m), transferir || []);
+    });
+  }
+  /**
+   * «Cargar el listado de SIPO (opcional)»: el Excel se lee en esta computadora, en el proceso del disco (como las
+   * planillas), y queda solo lo que devuelve leerListadoSipo, cifrado con la LLD. Se cruza al armar el resumen, también
+   * con lo ya mirado.
+   */
+  async function cargarListadoDisco(archivo) {
+    const s = exigir('administrar');
+    if (!archivo) return fotoDisco();
+    if (discoTrabajando()) throw new Error('Pausá antes de cargar el listado.');
+    if (archivo.size > 60 * 1024 * 1024) throw new Error('El listado pesa más de 60 MB: ¿es el Excel del listado?');
+    await asegurarBaseDisco(s, true);
+    const bytes = new Uint8Array(await archivo.arrayBuffer());
+    let r;
+    try { r = await enProcesoDisco({ tipo: 'listado', bytes: bytes.buffer }, [bytes.buffer]); }
+    catch (e) { throw new Error('El listado no se pudo leer como planilla de Excel: ' + e.message + '.'); }
+    const listado = r.listado;
+    if (!listado || !Array.isArray(listado.filas) || !listado.filas.length) throw new Error('El listado no tiene ningún número de expediente que se pueda leer.');
+    const soltar = await tomarCandado();
+    try { await alDiaDisco(); await guardarAjuste('listado', listado); await nuevoSello(); }
+    finally { soltar(); }
+    DISCO.mensaje = `Listado de SIPO: ${miles(listado.filas.length)} expedientes` + (listado.sin_expediente ? ` (${miles(listado.sin_expediente)} filas sin un expediente que se pueda leer)` : '') + '.';
+    avisarDisco(true);
+    return fotoDisco();
+  }
+
+  // ── La corrida ──
+  /**
+   * «Empezar» o «Seguir»: mira los PDF del modo elegido que todavía no tienen su registro (mismo tamaño, misma fecha y
+   * misma versión de reglas), en el orden de las rutas. Vuelve apenas arranca; lo demás se ve en el panel.
+   */
+  async function correrDisco(o) {
+    const s = exigir('administrar');
+    if (discoTrabajando()) throw new Error('Ya está mirando el disco.');
+    // El permiso primero: Chrome solo lo pide con el clic recién hecho.
+    const handle = DISCO.fuente ? DISCO.fuente.handle : DISCO.handle;
+    if (handle && !(await permisoDeLectura(handle))) throw new Error('Chrome no dio permiso para leer la carpeta. Tocá «Seguir» de nuevo y elegí «Permitir».');
+    if (!(await asegurarBaseDisco(s, false))) throw new Error('Primero elegí la carpeta del disco.');
+    if (o && (o.modo || o.velocidad)) await preferirDisco(o);
+    const pref = DISCO.ajustes.preferencias || {}, modo = pref.modo === 'todo' ? 'todo' : 'muestra', rapido = pref.velocidad === 'rapido';
+    if (!DISCO.fuente) {
+      if (!DISCO.handle) {
+        if (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.tipo === 'lista') { DISCO.alternativa = true; avisarDisco(true); throw new Error('Elegida de la otra manera, la carpeta hay que elegirla de nuevo en cada visita: tocá «Elegir la carpeta de esta otra manera» y elegí la misma.'); }
+        throw new Error('Primero elegí la carpeta del disco.');
+      }
+    }
+    const soltar = await tomarCandado();
+    let arrancada = false;
+    try {
+      await alDiaDisco();
+      if (!DISCO.fuente || DISCO.fuente.tipo === 'carpeta') {
+        const f = DISCO.fuente || fuenteDeCarpeta(DISCO.handle);
+        await comprobarCarpeta(f);
+        // Sin lo listado en esta visita, o con todo mirado («Mirar lo que cambió»): se lista de nuevo.
+        if (!DISCO.fuente || completoDisco(modo)) await listarCarpeta(f);
+      }
+      await recuperarCaidos();
+      const cola = [], alFinal = [], caidos = [];
+      for (const x of DISCO.lista) {
+        if (!esPdf(x)) continue;
+        if (modo === 'muestra' && !muestraDe(pdfsListados()).has(x.ruta)) continue;
+        const reg = DISCO.registros.get(x.ruta);
+        if (window.PierriDisco.yaMirado(reg, entradaListada(x.ruta) || x)) continue;
+        // Lo que no se pudo leer del disco, o estaba abierto cuando se cayó la página, va al final: no traba a lo demás.
+        // Lo de la caída, último y de a uno (ver siguienteArchivo).
+        const caida = !!(reg && reg.estado === 'falla' && reg.caida);
+        (caida ? caidos : reg && reg.estado === 'falla' && reg.lectura ? alFinal : cola).push({ ruta: x.ruta, obtener: x.obtener, intento: 0, caida });
+      }
+      cola.push(...alFinal, ...caidos);
+      if (!cola.length) {
+        DISCO.mensaje = modo === 'muestra' ? 'La muestra rápida ya está mirada entera.' : 'Todo el disco ya está mirado.';
+        avisarDisco(true);
+        if (!DISCO.ajustes.resumen || DISCO.ajustes.resumen.firma !== firmaDisco()) {
+          try { await armarResumen(s); } catch (e) { DISCO.error = 'No se pudo armar el resumen: ' + e.message; avisarDisco(true); }
+        }
+        return fotoDisco();
+      }
+      // Sin la planilla se sigue igual, sin el cruce (el panel y el resumen lo dicen).
+      let planilla = null;
+      try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
+      if (navigator.storage && navigator.storage.persist && DISCO.persistente == null) {
+        try { DISCO.persistente = await navigator.storage.persist(); } catch (e) { DISCO.persistente = false; }
+      }
+      const n = rapido ? procesosRapido() : 1;
+      await guardarAjuste('ultima', { procesos: n, modo, en: ahora() });
+      await nuevoSello(true);   // las otras pestañas, al retomar, vuelven a leer lo guardado
+      const c = { modo, cola, reintentos: [], leerAlFinal: [], enReintento: false, procesos: [], id: 0, hechos: 0, seguidos: 0,
+        fallasArranque: 0, inicio: performance.now(), parar: false, motivo: '', terminada: false, conPlanilla: !!planilla, planilla, soltar,
+        sesion: s, guardando: 0, enCurso: new Set(), cadena: Promise.resolve(), ultimoBien: null, sondeo: null };
+      DISCO.corrida = c; DISCO.estado = 'trabajando'; DISCO.mensaje = ''; DISCO.error = '';
+      arrancada = true;
+      pedirWakeLock();
+      for (let i = 0; i < n; i++) c.procesos.push(abrirProceso(c));
+      avisarDisco(true);
+      return fotoDisco();
+    } finally { if (!arrancada) soltar(); }
+  }
+  /** ¿Está mirado todo lo del modo elegido? */
+  function completoDisco(modo) {
+    const objetivo = objetivoDisco(modo);
+    return !!(objetivo && objetivo.length && objetivo.every(x => window.PierriDisco.yaMirado(DISCO.registros.get(x.ruta), x)));
+  }
+  /**
+   * Los archivos que estaban abiertos cuando la página se cayó (o se cerró) en medio de una corrida. Un PDF que hace caer
+   * la página la haría caer de nuevo al tocar «Seguir», siempre en el mismo: la primera vez se vuelve a probar al final;
+   * la segunda, queda «caída» y no se mira más (hasta que cambie el archivo o las reglas).
+   */
+  async function recuperarCaidos() {
+    const quedaron = DISCO.ajustes.en_curso || [];
+    if (!quedaron.length) return;
+    for (const ruta of quedaron) {
+      const x = entradaListada(ruta), ant = DISCO.registros.get(ruta);
+      if (!x || window.PierriDisco.yaMirado(ant, x)) continue;
+      const caidas = ((ant && ant.caida) || 0) + 1;
+      await guardarRegistro(registroMinimo({ ruta, tamano: x.tamano, fechaMod: x.fechaMod }, caidas >= 2 ? 'caida' : 'falla', 0, { caida: caidas, error: 'Caida' }));
+    }
+    await guardarAjuste('en_curso', []);
+  }
+  /** Lo que está abierto ahora, guardado (cifrado) antes de pasárselo a un proceso. De a una escritura, en orden. */
+  function anotarEnCurso(c) {
+    c.cadena = c.cadena.catch(() => {}).then(() => guardarAjuste('en_curso', [...c.enCurso]));
+    return c.cadena;
+  }
+  /**
+   * ¿El disco contesta? La carpeta se deja recorrer y un archivo que ya se leyó en esta corrida se vuelve a leer (un
+   * pedazo). Tres archivos seguidos que no se leen pueden ser tres archivos trabados (el antivirus, un sector dañado) y no
+   * un disco desconectado. Un disco que se cortó puede no contestar nunca: a los 20 segundos, cuenta como desconectado.
+   */
+  function discoResponde(c) {
+    if (!c.sondeo) {
+      const probar = async () => {
+        const f = DISCO.fuente;
+        if (f && f.tipo === 'carpeta') await f.handle.values().next();
+        // Sin nada leído en esta corrida, con la carpeta elegida de la otra manera: un archivo que ya se miró bien. Y en la
+        // primera corrida, sin nada mirado bien todavía: los próximos de la cola (no son los que acaban de fallar); con
+        // que uno se lea, el disco contesta.
+        const bien = c.ultimoBien || (f && f.tipo === 'lista' ? (DISCO.lista || []).find(x => { const r = DISCO.registros.get(x.ruta); return r && r.estado === 'ok'; }) : null);
+        if (bien) { const a = await bien.obtener(); await a.slice(0, 1024).arrayBuffer(); return true; }
+        if (f && f.tipo === 'lista') {
+          for (const x of c.cola.slice(0, 3)) {
+            try { const a = await x.obtener(); await a.slice(0, 1024).arrayBuffer(); return true; } catch (e) { /* el siguiente */ }
+          }
+          return false;
+        }
+        return !!(f && f.tipo === 'carpeta');
+      };
+      c.sondeo = Promise.race([probar().catch(() => false), new Promise(ok => setTimeout(() => ok(false), PLAZO_DISCO_MS))])
+        .then(v => { c.sondeo = null; return v; });
+    }
+    return c.sondeo;
+  }
+  /** Un proceso del disco, preparado con la planilla y el listado. Avisa «listo» y desde ahí pide archivos. */
+  function abrirProceso(c) {
+    const p = { w: new Worker(TRABAJADOR_DISCO), listo: false, item: null, id: 0, timer: null, desde: 0 };
+    p.w.onmessage = e => recibirDeProceso(c, p, e.data);
+    p.w.onerror = e => { e.preventDefault(); procesoCaido(c, p); };
+    p.w.postMessage({ de: 'pagina', tipo: 'preparar', planilla: c.planilla, listado: DISCO.ajustes.listado || null, limiteMs: window.PierriDisco.LIMITE_MS });
+    return p;
+  }
+  function cambiarProceso(c, p) {
+    clearTimeout(p.timer); p.w.terminate();
+    const i = c.procesos.indexOf(p);
+    if (i >= 0 && !c.terminada) { c.procesos[i] = abrirProceso(c); }
+  }
+  async function recibirDeProceso(c, p, m) {
+    if (!m || m.de !== 'disco' || c.terminada || !c.procesos.includes(p)) return;
+    if (m.tipo === 'listo') { p.listo = true; c.fallasArranque = 0; return siguienteArchivo(c, p); }
+    // No pudo prepararse (no bajó pdf.js): es un arranque fallido, como si se hubiera caído.
+    if (m.tipo === 'error' && m.id === 'preparar' && !p.listo) return procesoCaido(c, p);
+    if (m.id !== p.id || !p.item) return;
+    const it = p.item;
+    // Leído del disco: desde acá corre el minuto de pdf.js (más el margen). Y el disco contesta.
+    if (m.tipo === 'leido') { clearTimeout(p.timer); p.timer = setTimeout(() => archivoTrabado(c, p, it), window.PierriDisco.LIMITE_MS + 15000); c.ultimoBien = it; return; }
+    const ms = performance.now() - p.desde;
+    clearTimeout(p.timer); p.item = null;
+    c.enCurso.delete(it.ruta);
+    // Mientras se guarda, la corrida no termina: si no, el resumen saldría sin este archivo.
+    c.guardando++;
+    try {
+      if (m.tipo === 'registro') {
+        c.seguidos = 0; c.ultimoBien = it;
+        const reg = m.registro;
+        reg.procesos = c.procesos.length;   // los que miraban a la vez: el tiempo de cada uno los cuenta (pierri_disco.js)
+        if (reg.estado === 'falla' && it.intento === 0) c.reintentos.push(Object.assign({}, it, { intento: 1 }));
+        await guardarRegistro(reg);
+        c.hechos++;
+      } else if (m.tipo === 'lectura') {
+        if (!(await errorDeLectura(c, it, m.error))) return;
+      } else {   // un error del proceso fuera del PDF: como una falla, se vuelve a probar al final
+        if (it.intento === 0) c.reintentos.push(Object.assign({}, it, { intento: 1 }));
+        await guardarRegistro(registroMinimo(it, 'falla', Math.round(ms), { error: m.error || 'Error' }));
+        c.hechos++;
+      }
+    } catch (e) { return pararPorError(c, e); }
+    finally { c.guardando--; }
+    avisarDisco();
+    siguienteArchivo(c, p);
+  }
+  /** El registro de un archivo que no llegó a mirarse entero (lento, o una falla del proceso). */
+  function registroMinimo(it, estado, ms, extra) {
+    const x = (DISCO.lista || []).find(a => a.ruta === it.ruta) || {};
+    return Object.assign({ v: window.PierriDisco.VERSION_REGLAS, ruta: it.ruta, nombre: it.ruta.split('/').pop(), tamano: it.tamano != null ? it.tamano : x.tamano,
+      fechaMod: it.fechaMod != null ? it.fechaMod : x.fechaMod, huella: null, estado, ms: { total: ms }, expediente: null, exp_de: null }, extra || {});
+  }
+  /**
+   * Un error al leer el archivo del disco. Uno suelto se vuelve a probar al final. Tres seguidos: si el disco no contesta,
+   * se desconectó; se pausa y esos archivos no se marcan. Si contesta, son archivos que no se dejan leer: se sigue. Sin
+   * permiso, se pausa. Devuelve false si la corrida se paró.
+   */
+  async function errorDeLectura(c, it, nombre) {
+    if (ERRORES_PERMISO.includes(nombre)) { pararYa(c, 'Chrome dejó de dar permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».'); return false; }
+    c.seguidos++;
+    if (c.seguidos >= SEGUIDOS_DESCONEXION && (await discoResponde(c))) c.seguidos = 0;
+    if (c.terminada) return false;
+    if (c.seguidos >= SEGUIDOS_DESCONEXION) {
+      // Elegida de la otra manera, la carpeta no vuelve sola: hay que elegirla de nuevo.
+      if (DISCO.fuente && DISCO.fuente.tipo === 'lista') { DISCO.fuente = null; DISCO.lista = null; DISCO.alternativa = true; pararYa(c, 'Se desconectó el disco: conectalo, elegí la carpeta otra vez (de la otra manera) y tocá «Seguir».'); }
+      else pararYa(c, 'Se desconectó el disco: conectalo y tocá «Seguir».');
+      return false;
+    }
+    if (it.intento === 0) c.reintentos.push(Object.assign({}, it, { intento: 1, lectura: true }));
+    else c.leerAlFinal.push(Object.assign({}, it, { error: nombre }));
+    return true;
+  }
+  async function siguienteArchivo(c, p) {
+    if (c.terminada) return;
+    if (c.parar || !c.cola.length) return revisarFin(c);
+    // Un archivo que estaba abierto cuando se cayó la página se vuelve a probar solo, sin otro abierto: si la caída fue por
+    // memoria, juntos la repetirían; y si se cae otra vez, la segunda caída es de ese. Este proceso espera; el que termina
+    // el último lo toma.
+    if ((c.cola[0].caida && c.procesos.some(x => x !== p && x.item)) || c.procesos.some(x => x !== p && x.item && x.item.caida)) return;
+    const it = c.cola.shift();
+    p.item = it; p.id = ++c.id; p.desde = performance.now();
+    let f;
+    try { f = await conPlazoDisco(it.obtener()); }
+    catch (e) {
+      p.item = null;
+      c.guardando++;
+      let sigue;
+      try { sigue = await errorDeLectura(c, it, nombreDeError(e)); } finally { c.guardando--; }
+      if (!sigue) return;
+      avisarDisco();
+      return siguienteArchivo(c, p);
+    }
+    if (c.terminada) return;
+    it.tamano = f.size; it.fechaMod = f.lastModified;
+    // Si el archivo cambió desde que se listó, vale lo de ahora (y lo listado se corrige al terminar).
+    const a = entradaListada(it.ruta);
+    if (a && (a.tamano !== f.size || a.fechaMod !== f.lastModified)) { a.tamano = f.size; a.fechaMod = f.lastModified; c.listaCambio = true; }
+    // Queda anotado que está abierto antes de pasárselo al proceso: si la página se cae con este archivo, al retomar se sabe.
+    c.enCurso.add(it.ruta);
+    try { await anotarEnCurso(c); } catch (e) { p.item = null; return pararPorError(c, e); }
+    if (c.terminada || p.item !== it) return;
+    // Si pdf.js se traba y el proceso no contesta, se lo corta: el archivo queda «lento» y se abre otro proceso. Hasta que
+    // el proceso avisa que lo leyó del disco, el plazo suma lo que puede tardar leer uno grande de un disco lento.
+    p.desde = performance.now();
+    p.timer = setTimeout(() => archivoTrabado(c, p, it), window.PierriDisco.LIMITE_MS + 15000 + LECTURA_MAXIMA_MS);
+    p.w.postMessage({ de: 'pagina', tipo: 'archivo', id: p.id, archivo: f, ruta: it.ruta, tamano: f.size, fechaMod: f.lastModified });
+  }
+  async function archivoTrabado(c, p, it) {
+    if (c.terminada || p.item !== it) return;
+    const ms = Math.round(performance.now() - p.desde);
+    p.item = null;
+    c.enCurso.delete(it.ruta);
+    cambiarProceso(c, p);
+    c.guardando++;
+    try { await guardarRegistro(registroMinimo(it, 'lento', ms)); c.hechos++; c.seguidos = 0; }
+    catch (e) { return pararPorError(c, e); }
+    finally { c.guardando--; }
+    avisarDisco();
+    // El proceso nuevo pide archivo al avisar «listo». Si había que parar, se revisa acá.
+    revisarFin(c);
+  }
+  /** El proceso se cayó: lo que tenía queda como falla (se vuelve a probar al final). Tres al arrancar: se pausa. */
+  async function procesoCaido(c, p) {
+    if (c.terminada || !c.procesos.includes(p)) return;
+    const it = p.item;
+    p.item = null;
+    if (!p.listo && ++c.fallasArranque >= 3) {
+      // Con otro proceso andando, se sigue con uno menos: los que ya arrancaron no necesitan internet.
+      if (c.procesos.some(x => x !== p && x.listo)) {
+        clearTimeout(p.timer); p.w.terminate(); c.procesos.splice(c.procesos.indexOf(p), 1); c.fallasArranque = 0;
+        avisarDisco(true);
+        return revisarFin(c);
+      }
+      return pararYa(c, 'No arrancó el proceso que mira los PDF: ¿se cortó internet, o el sitio se está actualizando? Cuando vuelva la conexión, recargá la página con Ctrl+F5 y tocá «Seguir».');
+    }
+    cambiarProceso(c, p);
+    if (it) {
+      c.enCurso.delete(it.ruta);
+      if (it.intento === 0) c.reintentos.push(Object.assign({}, it, { intento: 1 }));
+      c.guardando++;
+      try { await guardarRegistro(registroMinimo(it, 'falla', Math.round(performance.now() - p.desde), { error: 'Error' })); c.hechos++; }
+      catch (e) { return pararPorError(c, e); }
+      finally { c.guardando--; }
+    }
+    avisarDisco();
+    revisarFin(c);
+  }
+  /** Al terminar la cola: lo que falló se prueba una vez más; después, el fin. */
+  function revisarFin(c) {
+    // Con algo guardándose, quien lo guarda vuelve a pasar por acá al terminar.
+    if (c.terminada || c.guardando > 0 || c.procesos.some(p => p.item)) return;
+    if (!c.parar && c.cola.length) { for (const p of c.procesos) if (p.listo && !p.item) siguienteArchivo(c, p); return; }
+    if (!c.parar && !c.enReintento && c.reintentos.length) {
+      c.enReintento = true; c.cola = c.reintentos; c.reintentos = []; c.seguidos = 0;
+      for (const p of c.procesos) if (p.listo && !p.item) siguienteArchivo(c, p);
+      return;
+    }
+    terminarCorrida(c);
+  }
+  function pararYa(c, motivo) {
+    if (c.terminada) return;
+    c.parar = true; c.motivo = motivo; c.desconexion = true;
+    for (const p of c.procesos) { clearTimeout(p.timer); p.item = null; }   // lo que estaba en curso no se marca
+    terminarCorrida(c);
+  }
+  function pararPorError(c, e) {
+    const lugar = e && e.name === 'QuotaExceededError' ? 'El navegador no tiene más lugar para guardar el diagnóstico: liberá espacio en el disco de la computadora y tocá «Seguir».'
+      : 'No se pudo guardar lo mirado en el navegador (' + nombreDeError(e) + '). Tocá «Seguir».';
+    pararYa(c, lugar);
+  }
+  /** «Pausar»: termina los archivos abiertos (como mucho uno por proceso) y para. */
+  function pausarDisco() {
+    exigir('administrar');
+    const c = DISCO.corrida;
+    if (!c || c.parar) return fotoDisco();
+    c.parar = true; c.motivo = 'En pausa: tocá «Seguir» para retomar. Lo mirado no se pierde.';
+    DISCO.estado = 'pausando'; avisarDisco(true);
+    revisarFin(c);
+    return fotoDisco();
+  }
+  async function terminarCorrida(c) {
+    if (c.terminada) return;
+    c.terminada = true;
+    for (const p of c.procesos) { clearTimeout(p.timer); p.w.terminate(); }
+    // Lo que se estaba guardando termina antes: si no, el resumen saldría sin los últimos.
+    while (c.guardando > 0) await new Promise(ok => setTimeout(ok, 20));
+    // Lo que no se pudo leer ni la segunda vez: queda como falla de lectura y se vuelve a probar en la próxima corrida.
+    if (!c.parar) {
+      for (const it of c.leerAlFinal) {
+        try { await guardarRegistro(registroMinimo(it, 'falla', 0, { error: it.error, lectura: true })); } catch (e) { /* se vuelve a mirar igual */ }
+      }
+    }
+    if (c.listaCambio) { try { await guardarAjuste('archivos', DISCO.ajustes.archivos); } catch (e) { /* se corrige al volver a listar */ } }
+    // Nada quedó abierto: lo que estaba a medias al pausar no tiene registro y se vuelve a mirar.
+    try { await c.cadena.catch(() => {}); await guardarAjuste('en_curso', []); } catch (e) { /* al retomar cuenta como una caída: se vuelve a probar al final */ }
+    try { await nuevoSello(); } catch (e) { /* las otras pestañas vuelven a leer igual: el sello quedó «en curso» */ }
+    DISCO.corrida = null; DISCO.estado = 'listo';
+    soltarWakeLock();
+    if (c.parar) { if (c.desconexion) DISCO.error = c.motivo; else DISCO.mensaje = c.motivo; }
+    else DISCO.mensaje = (c.modo === 'muestra' ? 'Terminó la muestra rápida.' : 'Terminó de mirar el disco.') + ' El resumen está abajo.';
+    avisarDisco(true);
+    // El resumen, con el candado todavía tomado: ninguna otra pestaña escribe en el medio.
+    if (!c.parar) { try { await armarResumen(c.sesion); } catch (e) { DISCO.error = 'No se pudo armar el resumen: ' + e.message; } }
+    try { c.soltar(); } catch (e) { /* ya estaba suelto */ }
+    avisarDisco(true);
+  }
+  // Wake Lock: que la pantalla no se apague mientras corre. Chrome lo suelta cuando la página deja de verse: se vuelve a pedir.
+  async function pedirWakeLock() {
+    if (!navigator.wakeLock || DISCO.wake || document.visibilityState !== 'visible') { if (!navigator.wakeLock) DISCO.wakeOk = false; return; }
+    try {
+      const w = await navigator.wakeLock.request('screen');
+      DISCO.wake = w; DISCO.wakeOk = true;
+      w.addEventListener('release', () => { if (DISCO.wake === w) DISCO.wake = null; });
+      if (!DISCO.corrida) soltarWakeLock();
+    } catch (e) { if (DISCO.wakeOk == null) DISCO.wakeOk = false; }
+  }
+  function soltarWakeLock() { const w = DISCO.wake; DISCO.wake = null; if (w) w.release().catch(() => {}); }
+  document.addEventListener('visibilitychange', () => { if (DISCO.corrida && document.visibilityState === 'visible') pedirWakeLock(); });
+
+  // ── El resumen y borrar ──
+  /** El equipo, para el punto 1 del resumen: navegador y versión, núcleos, memoria, raíz, Wake Lock y procesos. */
+  function equipoDisco() {
+    const marcas = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+    const m = marcas.find(b => /Chrome|Edge|Opera/i.test(b.brand)) || marcas.find(b => /Chromium/i.test(b.brand));
+    let navegador = m ? m.brand : null, version = m ? m.version : null;
+    if (!navegador) {
+      const ua = navigator.userAgent || '', x = ua.match(/Edg\/(\d+)/) || ua.match(/Chrome\/(\d+)/) || ua.match(/Firefox\/(\d+)/);
+      if (x) { navegador = /Edg\//.test(x[0]) ? 'Microsoft Edge' : /Chrome/.test(x[0]) ? 'Chrome' : 'Firefox'; version = x[1]; }
+    }
+    const nombre = (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.nombre) || '';
+    return { navegador, version, nucleos: navigator.hardwareConcurrency || null, memoriaGB: navigator.deviceMemory || null,
+      // La raíz de una unidad: Chrome la nombra con la letra, o sin nombre [C].
+      raiz: DISCO.ajustes.carpeta ? (/^[A-Za-z]:[\\/]?$/.test(nombre) || nombre === '' || nombre === '/') : null,
+      wakeLock: DISCO.wakeOk, procesos: (DISCO.ajustes.ultima && DISCO.ajustes.ultima.procesos) || 1 };
+  }
+  /**
+   * El resumen del §6.4, armado en el proceso del disco, con el control antes de mostrarlo: si aparece algo con forma de
+   * dato personal, no se muestra ni se guarda el texto, solo en qué renglón y qué (sin el renglón). Se guarda cifrado en
+   * esta computadora, no en GitHub.
+   */
+  async function armarResumenDisco() {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) throw new Error('Todavía no se miró nada.');
+    if (discoTrabajando()) throw new Error('Pausá antes de armar el resumen.');
+    const soltar = await tomarCandado();
+    try { await alDiaDisco(); return await armarResumen(s); }
+    finally { soltar(); }
+  }
+  /** Lo que cambia el resumen: lo mirado, lo listado, el listado de SIPO y la planilla. Si cambió, el guardado es de antes. */
+  function firmaDisco() {
+    let ok = 0;
+    for (const r of DISCO.registros.values()) if (r.estado === 'ok') ok++;
+    const a = DISCO.ajustes, plan = CACHE && CACHE.sia && CACHE.sia.filas ? CACHE.sia.filas.length : 0;
+    return [DISCO.registros.size, ok, a.archivos ? a.archivos.length : 0, a.listado ? a.listado.filas.length : 0, plan].join(':');
+  }
+  /** El resumen, con el candado ya tomado (el botón, el fin de una corrida). */
+  async function armarResumen(s) {
+    const arch = DISCO.ajustes.archivos || [], pdfs = arch.filter(esPdf);
+    const regs = pdfs.length ? pdfs.map(x => DISCO.registros.get(x.ruta)).filter(Boolean) : [...DISCO.registros.values()];
+    if (!regs.length) throw new Error('Todavía no se miró ningún PDF.');
+    // Todo el disco: cada PDF tiene su registro con estas reglas, también los que no se pudieron leer (eso no es una muestra).
+    // Si no, 'muestra' solo si se intentó la muestra rápida entera y nada más; lo cortado a mitad de camino es 'parcial'.
+    const listados = pdfsListados() || [];
+    const m = listados.length ? muestraDe(listados) : null;
+    const modo = window.PierriDisco.modoResumen(listados.map(x => x.ruta), ruta => intentadoDisco(entradaListada(ruta) || { ruta }), m);
+    // Lo cortado de «Todo el disco» con la muestra rápida intentada entera (la misma condición que fotoDisco: alAzar):
+    // las horas y el costo se proyectan con la muestra, que es al azar, como en el panel.
+    const deMuestra = m ? listados.filter(x => m.has(x.ruta)) : [];
+    const muestra = modo === 'parcial' && deMuestra.length && deMuestra.every(intentadoDisco) ? deMuestra.map(x => x.ruta) : null;
+    let planilla = null;
+    try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
+    const extra = { modo, muestra, totalArchivos: pdfs.length || regs.length, archivos: arch.map(x => ({ ruta: x.ruta, tamano: x.tamano })),
+      equipo: equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0 };
+    DISCO.avance = { que: 'resumen' }; avisarDisco(true);
+    let texto;
+    try { texto = (await enProcesoDisco({ tipo: 'resumen', registros: regs, extra })).texto; }
+    finally { DISCO.avance = null; }
+    const control = window.PierriDisco.controlResumen(texto);
+    const base = { en: ahora(), modo: extra.modo, conMuestra: !!muestra, archivos: regs.length, conPlanilla: !!planilla, conListado: !!extra.listado, firma: firmaDisco() };
+    // Del problema queda «renglón N: qué»: el renglón, aun con los dígitos tapados, no se muestra.
+    const resumen = control.ok ? Object.assign({ ok: true, texto }, base) : Object.assign({ ok: false, problemas: control.problemas.map(p => String(p).replace(/\s*\(.*$/, '')) }, base);
+    await guardarAjuste('resumen', resumen);
+    await nuevoSello();
+    avisarDisco(true);
+    return fotoDisco();
+  }
+  /** «Borrar el diagnóstico de esta computadora»: la base entera (lo mirado, la carpeta, el listado, el resumen). La LLD queda. */
+  async function borrarDisco() {
+    exigir('administrar');
+    if (discoTrabajando()) throw new Error('Pausá antes de borrar.');
+    const soltar = await tomarCandado();
+    try {
+      if (DISCO.db) { DISCO.db.close(); DISCO.db = null; }
+      await new Promise((ok, mal) => {
+        const r = indexedDB.deleteDatabase(BASE_DISCO);
+        r.onsuccess = () => ok(); r.onerror = () => mal(r.error);
+        r.onblocked = () => mal(new Error('Hay otra pestaña de la web con el disco abierto: cerrala y volvé a tocar.'));
+      });
+    } finally { soltar(); }
+    Object.assign(DISCO, { estado: 'cerrado', usuario: null, llaves: null, registros: new Map(), ajustes: {}, handle: null, fuente: null, lista: null,
+      mensaje: 'Se borró el diagnóstico de esta computadora.', error: '', alternativa: false, avance: null, muestra: null, _pdfs: null, sello: null });
+    await abrirPanelDisco();
+    DISCO.mensaje = 'Se borró el diagnóstico de esta computadora.';
+    avisarDisco(true);
+    return fotoDisco();
+  }
+  /**
+   * Una acción del panel a la vez en esta pestaña. Un segundo toque mientras arranca la primera (el permiso, los testigos,
+   * la planilla) pediría el candado que ya tiene esta misma pestaña, y el aviso diría «otra pestaña».
+   */
+  function unaPorVez(fn) {
+    return async (...a) => {
+      if (DISCO.arrancando) throw new Error('Esperá un momento: todavía está arrancando lo que tocaste antes.');
+      DISCO.arrancando = true;
+      try { return await fn(...a); } finally { DISCO.arrancando = false; }
+    };
+  }
+  const disco = { abrir: abrirPanelDisco, foto: fotoDisco, elegirCarpeta: unaPorVez(elegirCarpetaDisco), carpetaDeLista: unaPorVez(carpetaDeListaDisco),
+    preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
+    armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido };
+
+  // Cerrar la pestaña con PDF leídos sin guardar, mientras se lee o se sube una tanda, o mientras se mira el disco: el navegador pregunta antes.
+  window.addEventListener('beforeunload', e => { if (SESION && (hayPendiente() || OCUPADO > 0 || discoTrabajando())) { e.preventDefault(); e.returnValue = ''; } });
 
   // ───────────── Rutas que pide el Tablero ─────────────
   async function api(ruta, opciones) {
@@ -1820,5 +2882,5 @@
 
   window.PIERRI_WEB = { api, repo: REPO, version: 3, pdfjs, ocupado: () => OCUPADO > 0, pendientes: hayPendiente, cuantosPendientes, catastroCaido,
     modeloSalteada: salteada, modeloSinGuardar: () => ({ resoluciones: Object.keys(PEND_MODELO.registros).length, tokens: PEND_MODELO.tokens }),
-    paraControlar };
+    paraControlar, disco };
 })();
