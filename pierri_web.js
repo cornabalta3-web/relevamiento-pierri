@@ -368,7 +368,7 @@
     return new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: desb64(p.iv) }, await llaveAES(desb64(p.k)), u));
   }
 
-  // ───────────── Token y sesión (solo en memoria) ─────────────
+  // ───────────── Token y sesión (en memoria; con «Mantener la sesión abierta», también en IndexedDB hasta la medianoche) ─────────────
   let SESION = null;
   const sesion = () => SESION;
   function guardarSesion(s) { SESION = s; }
@@ -387,10 +387,87 @@
     try { const t = localStorage.getItem(nombre); return t ? td.decode(await descifrar(null, JSON.parse(t), llave)) : ''; }
     catch (e) { return ''; }   // de otra contraseña u otro usuario: no sirve
   }
+  /**
+   * «Mantener la sesión abierta en esta computadora»: la sesión sobrevive a recargar y a cerrar la pestaña hasta las 23:59
+   * del día en que se ingresó (la hora de esta computadora); al día siguiente pide la contraseña. Se guarda lo mínimo, en
+   * IndexedDB (nunca en localStorage ni sessionStorage) y sin nada que se pueda sacar: la llave privada del usuario y, si es
+   * el administrador, las dos llaves locales (la del token y la de la clave de API), todas CryptoKey NO extraíbles
+   * (IndexedDB las guarda por clon estructurado y siguen sin poder exportarse); el usuario, su nombre y su perfil; el
+   * vencimiento, y la huella (SHA-256) de la llave de los datos. Nunca la contraseña ni bytes de llaves. Al abrir, la llave
+   * privada vuelve a abrir la lista de usuarios publicada, como al ingresar: si la contraseña cambió o el usuario se
+   * desactivó, ya no abre nada; si la llave de los datos rotó, la huella no coincide. En los dos casos, y si venció, se
+   * borra y se pide la contraseña. «Cerrar sesión» la borra en el acto. El token de GitHub sigue como siempre (cifrado).
+   */
+  const BD_SESION = 'pierri_sesion', ALMACEN_SESION = 'sesion', CLAVE_SESION = 'actual';
+  /** Las 23:59:59 del día de t, en la hora de esta computadora. */
+  function finDelDia(t) { const d = new Date(t); d.setHours(23, 59, 59, 999); return d.getTime(); }
+  async function huellaDek(dekB64) { return hex(new Uint8Array(await S.digest('SHA-256', desb64(dekB64)))); }
+  /** Una operación sobre la base de la sesión guardada. Solo guardar la crea: leer o borrar sin que exista no deja una base vacía. */
+  function bdSesion(modo, fn) {
+    return new Promise((ok, mal) => {
+      const r = indexedDB.open(BD_SESION, 1);
+      r.onupgradeneeded = () => { if (modo === 'readwrite' && fn.crea) r.result.createObjectStore(ALMACEN_SESION); else r.transaction.abort(); };
+      r.onerror = () => mal(r.error);
+      r.onsuccess = () => {
+        const db = r.result, tx = db.transaction(ALMACEN_SESION, modo), q = fn(tx.objectStore(ALMACEN_SESION));
+        tx.oncomplete = () => { db.close(); ok(q ? q.result : undefined); };
+        tx.onerror = tx.onabort = () => { db.close(); mal(tx.error); };
+      };
+    });
+  }
+  /** Guarda la sesión para no pedir la contraseña hasta la medianoche. priv: la llave privada (CryptoKey no extraíble). */
+  async function recordarSesion(s, priv) {
+    const g = { v: 1, usuario: s.usuario, nombre: s.nombre, rol: s.rol, priv, vence: finDelDia(Date.now()), huella: await huellaDek(s.dek) };
+    if (s.rol === 'admin') { g.llaveToken = s.llaveToken; g.llaveApi = s.llaveApi; }
+    if (![g.priv, g.llaveToken, g.llaveApi].every(k => k === undefined || (k instanceof CryptoKey && !k.extractable))) throw new Error('llave extraíble');
+    await bdSesion('readwrite', Object.assign(st => st.put(g, CLAVE_SESION), { crea: true }));
+    s.vence = g.vence;
+  }
+  async function olvidarSesion() { try { await bdSesion('readwrite', st => st.delete(CLAVE_SESION)); } catch (e) { /* sin IndexedDB: no había nada guardado */ } }
+  /**
+   * Al abrir la página sin sesión: si hay una guardada y sigue valiendo, entra con ella. Si venció o ya no sirve (contraseña
+   * cambiada, usuario desactivado, llave de los datos rotada, algo que no es lo que guardó esta página), la borra y devuelve
+   * false: se muestra el ingreso normal. Sin red, devuelve false sin borrarla.
+   */
+  async function retomarSesion() {
+    let g;
+    try { g = await bdSesion('readonly', st => st.get(CLAVE_SESION)); } catch (e) { return false; }
+    if (!g) return false;
+    const ahoraMs = Date.now(), esLlave = k => k instanceof CryptoKey && !k.extractable;
+    if (!(g.v === 1 && typeof g.usuario === 'string' && esLlave(g.priv) && typeof g.huella === 'string' && Number(g.vence) > ahoraMs && Number(g.vence) <= finDelDia(ahoraMs)
+      && (g.rol !== 'admin' || (esLlave(g.llaveToken) && esLlave(g.llaveApi))))) { await olvidarSesion(); return false; }
+    let txt;
+    try { txt = await leerPublicado(RUTAS.usuarios); } catch (e) { return false; }
+    if (!txt) { await olvidarSesion(); return false; }
+    let carga = null;
+    for (const e of JSON.parse(txt).usuarios || []) {
+      try { const c = JSON.parse(td.decode(await abrirCon(g.priv, e.dek)).trim()); if (c.u === g.usuario) { carga = c; break; } } catch (err) { /* no es la suya */ }
+    }
+    if (!carga) { await olvidarSesion(); return false; }   // la contraseña cambió o el usuario ya no está activo
+    const s = { usuario: g.usuario, nombre: carga.n, rol: carga.r, dek: carga.k, vence: Number(g.vence) };
+    if (carga.r === 'admin') {
+      if (g.rol !== 'admin') { await olvidarSesion(); return false; }
+      Object.assign(s, { priv: g.priv, llaveToken: g.llaveToken, llaveApi: g.llaveApi });
+      s.claveApi = await leerSecreto(CLAVE_API, s.llaveApi);
+      s.token = await leerToken(s.llaveToken);
+      if (s.token) {   // lo último de verdad, como al ingresar
+        try { s.dek = b64((await abrirEstado(await estadoFresco(s.token), s)).dek); }
+        catch (e) { if (/cambió en otra sesión/.test(e.message)) { await olvidarSesion(); return false; } }
+      }
+    }
+    if (await huellaDek(s.dek) !== g.huella) { await olvidarSesion(); return false; }   // la llave de los datos rotó
+    guardarSesion(s); CACHE = null; perderPendiente();
+    return true;
+  }
+  /** La sesión guardada vence a la medianoche: pasada esa hora, la página pide la contraseña (aunque haya quedado abierta). */
+  function vencida(s) { return !!(s && s.vence && Date.now() > s.vence); }
+  const cortarVencida = () => cortarSesion('La sesión de ayer terminó: volvé a ingresar con tu contraseña.', 'La sesión guardada dura hasta la medianoche del día en que se ingresó. Volvé a ingresar con tu contraseña.');
+
   const puede = (s, p) => !!s && (PERMISOS[p] || []).includes(s.rol);
   function exigir(p) {
     const s = sesion();
     if (!s) throw new Error('Tenés que ingresar.');
+    if (vencida(s)) throw cortarVencida();
     if (!puede(s, p)) throw new Error(`Tu perfil (${ROLES[s.rol] || s.rol}) no puede hacer esta operación en la versión web.`);
     return s;
   }
@@ -400,7 +477,7 @@
    * la persona ve la página recargada sin saber por qué.
    */
   function cortarSesion(texto, motivo) {
-    guardarSesion(null); CACHE = null; perderPendiente();
+    guardarSesion(null); CACHE = null; perderPendiente(); olvidarSesion();
     try { sessionStorage.setItem('pierri_motivo', motivo || texto); } catch (e) { /* sin almacenamiento */ }
     setTimeout(() => location.reload(), 2500);
     return new Error(texto);
@@ -570,6 +647,9 @@
     }
     if (priv) priv.fill(0);
     guardarSesion(s); CACHE = null; perderPendiente();
+    // «Mantener la sesión abierta»: si no se puede guardar (sin IndexedDB), queda como siempre, solo en esta página.
+    if (c.recordar) { try { await recordarSesion(s, privKey); } catch (e) { delete s.vence; await olvidarSesion(); } }
+    else await olvidarSesion();
     return { ok: true };
   }
 
@@ -2838,17 +2918,19 @@
     const cuerpoJSON = () => { try { return JSON.parse(typeof o.body === 'string' ? o.body : '{}'); } catch (e) { return {}; } };
     switch (p) {
       case '/api/yo': {
-        const s = sesion();
+        let s = sesion();
+        if (!s && await retomarSesion()) s = sesion();   // la sesión guardada en esta computadora, si sigue valiendo
         if (!s) {
           if (!(await leerPublicado(RUTAS.usuarios))) return { sin_usuarios: true };
           throw new Error('Tenés que ingresar.');
         }
-        return { usuario: s.usuario, nombre: s.nombre, rol: s.rol, rol_nombre: ROLES[s.rol] || s.rol, debe_cambiar: false,
+        if (vencida(s)) throw cortarVencida();
+        return { usuario: s.usuario, nombre: s.nombre, rol: s.rol, rol_nombre: ROLES[s.rol] || s.rol, debe_cambiar: false, vence: s.vence || undefined,
           web_token: s.rol === 'admin' ? !!tokenGuardado() : undefined,
           permisos: Object.fromEntries(Object.keys(PERMISOS).map(k => [k, puede(s, k)])) };
       }
       case '/api/login': return login(cuerpoJSON());
-      case '/api/logout': guardarSesion(null); CACHE = null; perderPendiente(); return { ok: true };
+      case '/api/logout': guardarSesion(null); CACHE = null; perderPendiente(); await olvidarSesion(); return { ok: true };
       case '/api/clave': return cambiarClavePropia(cuerpoJSON());
       case '/api/usuarios': return usuarios(metodo, cuerpoJSON());
       case '/api/datos': return datos();

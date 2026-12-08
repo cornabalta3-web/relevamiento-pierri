@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-i/6ZSqxZZ7RCNns/0UU5RJOMGMXoUuXJ/KBvQNbY6w0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-7DABK6SvFLNuRK4V8sTdji6lyTyeDSfoLy7HAiCeuhA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -164,13 +164,8 @@ main{padding:32px 40px 48px;min-width:0}
 
 /* Los grupos de filtro van uno al lado del otro y bajan de renglón cuando no entran. */
 .grupos-filtro{display:flex;flex-wrap:wrap;gap:12px 34px;border-top:1px solid var(--fondo);padding-top:12px}
-.gf{display:flex;flex-direction:column;gap:7px;min-width:0}
-/* Expedientes: una sola barra de filtros para la Lista y el Mapa, con un renglón por grupo. */
+/* Expedientes: una sola barra de filtros para la Lista y el Mapa. */
 #filtros{flex-direction:column;gap:10px}
-.fila-f{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px}
-.fila-f .rotulo{width:110px;flex:none}
-.fila-lugar{margin-top:12px;border-top:1px solid var(--fondo);padding-top:12px}
-.mas-filtros{margin-top:10px}
 button.enlace{background:transparent;border-color:transparent;color:var(--acento);text-decoration:underline;padding-left:6px;padding-right:6px}
 button.chip.etiqueta-f{border-style:dashed}
 button.chip.etiqueta-f .x{margin-left:6px;font-weight:700}
@@ -196,7 +191,7 @@ button.chip.etiqueta-f .x{margin-left:6px;font-weight:700}
 .tilde-mapa{color:#fff;font:800 11px/12px var(--letra);text-align:center;pointer-events:none}
 .sin-mapa.resalte{outline:2px solid var(--ambar);outline-offset:3px;border-radius:4px}
 /* En el teléfono el globo del mapa no puede ser más ancho que el mapa: si no, se corta y la × queda afuera. */
-@media (max-width:760px){.leaflet-popup-content{max-width:calc(100vw - 140px)}.fila-f .rotulo{width:100%}}
+@media (max-width:760px){.leaflet-popup-content{max-width:calc(100vw - 140px)}}
 .busca-fila{display:flex;gap:8px;align-items:stretch}
 /* Ningún control más ancho que la pantalla (en el teléfono, la regla del criterio se salía de costado). */
 #regla{max-width:100%}
@@ -307,7 +302,7 @@ td.exp{white-space:nowrap;font-weight:600} #filas td.exp>.nro{white-space:nowrap
 .detalle{background:var(--suave)}
 .detalle dl{display:grid;grid-template-columns:minmax(118px,max-content) 1fr;gap:4px 16px;margin:0;font-size:13px}
 .detalle dt{color:var(--texto2)} .detalle dd{margin:0;overflow-wrap:anywhere;min-width:0}
-/* "Qué dice cada fuente": un renglón por fuente, siempre en el mismo orden; lo que no coincide va en rojo. */
+/* "De dónde sale cada dato": un renglón por fuente, siempre en el mismo orden. */
 .detalle .sabe{margin-top:12px;padding-top:10px;border-top:1px solid var(--linea2)}
 .detalle .sabe h3{font-size:13px;font-weight:700;margin:0 0 6px;color:var(--texto)}
 .detalle .sabe .no-hay{color:var(--texto2)}
@@ -346,13 +341,6 @@ button.boton-ver{cursor:pointer}
 .ficha-cab h3{margin:0;font-size:17px;font-weight:800;overflow-wrap:anywhere}
 .ficha-cab p{margin:0;font-size:13.5px;overflow-wrap:anywhere}
 .ficha-cab .linea-res{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
-.escalera{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
-.escalera .esc{padding:2px 9px;border-radius:99px;border:1px solid var(--linea2);color:var(--texto2)}
-.escalera .esc.est{border:1.5px dashed var(--cert);color:var(--texto-medio)}
-.escalera .esc.hecho{background:var(--cert-osc);border-color:var(--cert-osc);color:#fff}
-/* Leído: lleno del color de leído y sin tilde (la tilde y el oscuro son solo de controlado, como en las marcas). */
-.escalera .esc.hecho.lei{background:var(--cert);border-color:var(--cert);color:var(--blanco)}
-.escalera .esc.duda{border-color:var(--ambar);color:var(--ambar);background:var(--ambar2)}
 .detalle .sabe .no-coincide{color:var(--rojo)}
 .dos-lecturas{border-collapse:collapse;margin:6px 0 2px;font-size:12px;color:var(--texto);width:auto}
 .dos-lecturas th,.dos-lecturas td{padding:3px 10px 3px 0;text-align:left;vertical-align:top;border:0;background:none}
@@ -658,8 +646,8 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #v-expedientes>.cab{align-items:center;row-gap:8px}
 #v-expedientes>.cab>#expAclara{flex:1 1 100%;max-width:none}
 #expAclara:empty{display:none}
-/* La barra de filtros: el buscador con su lupa y «Más filtros»; abajo, Resultado y las etiquetas de lo que está puesto.
-   Lo demás (Próximo paso, Lugar, Resolución, Registro, año, no está en el mapa) va plegado en #filtrosCuerpo, a cualquier ancho. */
+/* La barra de filtros: el buscador con su lupa y «Filtros»; abajo, Resultado y «Mirando:» con lo que está puesto.
+   Lo demás (Lugar, Próximo paso, Resolución, Registro, año) va plegado en #filtrosCuerpo, a cualquier ancho. */
 #v-expedientes .barra-f>.cuerpo{padding:16px 18px;gap:12px}
 #v-expedientes .busca-fila{gap:10px}
 #v-expedientes .busca{position:relative;flex:1;min-width:0;display:flex}
@@ -667,14 +655,16 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #buscar{flex:1;min-width:0;height:44px;padding-left:42px;font-size:14.5px}
 #btnFiltros{display:inline-flex;align-items:center;gap:8px;height:44px;white-space:nowrap;flex:none}
 #btnFiltros[aria-expanded="true"]{background:var(--info2);border-color:var(--info);color:var(--info)}
-#btnFiltros .corto{display:none}
 #btnFiltros .insignia{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--marca);color:#fff;font-size:11.5px;font-weight:800}
 #v-expedientes .filtros-cuerpo:not(.abierto){display:none}
 #filtros{border-top:0;padding-top:0;gap:12px}
 #v-expedientes .fila-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
-#v-expedientes .fila-res>.rotulo{margin-right:2px}
 #v-expedientes .chips-res{gap:8px}
 #v-expedientes .barra-f button.chip{min-height:34px;padding:5px 13px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+/* La cantidad de cada botón (Resultado y Próximo paso), más liviana que el nombre. */
+#v-expedientes .barra-f button.chip .n{font-weight:500;color:var(--texto2);font-variant-numeric:tabular-nums}
+#v-expedientes .barra-f button.chip .n:empty{display:none}
+#v-expedientes .barra-f button.chip.on .n{color:inherit;opacity:.85}
 /* Resultado: el cuadradito del color del resultado; prendido, el botón va lleno con el oscuro de su color (la cáscara). */
 .chips-res .cuadro{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
 .chips-res .chip.v .cuadro{background:var(--eleg)} .chips-res .chip.a .cuadro{background:var(--borde-relleno)}
@@ -682,16 +672,31 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 .chips-res .chip.on .cuadro{background:#fff}
 /* «Todos», los pasos y el agrupar del mapa, prendidos: en el tinte de la marca (no llenos). */
 #filtros .chip[data-f="TODOS"].on,#chipsPaso .chip.on,#agrupar2 .chip.on{background:var(--info2);border-color:var(--info);color:var(--info)}
-#gfOtros{margin-left:auto;gap:8px;align-items:center}
+/* «Mirando:»: una línea en el azul claro de la marca, con cada filtro puesto como etiqueta con ×; a la derecha, cuántos
+   pasan, en negrita, y «Limpiar». */
+#gfOtros.mirando{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r3);background:var(--info2)}
+#gfOtros.mirando.oculto{display:none}
+#gfOtros .mir-rot{font-size:13px;color:var(--texto)}
 #etiquetasF{gap:8px}
-#v-expedientes button.chip.etiqueta-f,#v-expedientes button.chip.etiqueta-f.on{border-style:solid;border-color:var(--linea2);background:var(--suave);color:var(--texto);font-weight:600}
+#gfOtros .mir-pie{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#mirTotal{font-size:14px;font-weight:800;color:var(--texto)}
+#v-expedientes button.chip.etiqueta-f,#v-expedientes button.chip.etiqueta-f.on{border-style:solid;border-color:var(--linea2);background:var(--blanco);color:var(--texto);font-weight:600}
 #v-expedientes button.chip.etiqueta-f:hover{border-color:var(--texto3)}
 #v-expedientes button.chip.etiqueta-f .x{margin-left:2px;color:var(--texto2);font-size:15px;line-height:1}
 #fLimpiar{padding:6px 4px}
-/* El recuadro plegado: un renglón por grupo, separado de lo de arriba por una línea. */
-#filtrosCuerpo.abierto{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--linea);padding-top:14px}
-#filtrosCuerpo .fila-lugar,#filtrosCuerpo .mas-filtros{margin:0;border:0;padding:0}
-#filtrosCuerpo .controles .casilla{margin:0 0 10px}
+/* Lo plegado: tres recuadros separados, uno al lado del otro (Lugar · Próximo paso · Resolución y Registro); en lo
+   angosto, uno debajo del otro. Sin títulos: cada campo con su rótulo. */
+#filtrosCuerpo.abierto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--linea);padding-top:14px}
+#filtrosCuerpo .caja-f{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px 14px;border:1px solid var(--linea);border-radius:var(--r3);background:var(--suave)}
+#filtrosCuerpo .caja-f .grupo{display:flex;flex-direction:column;min-width:0}
+#filtrosCuerpo .caja-f label:not(.casilla){font-size:12.5px;color:var(--texto2);display:block;margin-bottom:4px}
+#filtrosCuerpo .caja-f select{width:100%;min-width:0}
+#filtrosCuerpo .caja-f .casilla{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--texto);cursor:pointer;margin:0}
+#filtrosCuerpo .caja-paso .rotulo{font-size:12.5px;color:var(--texto2);font-weight:400}
+#filtrosCuerpo #chipsPaso{gap:6px}
+#filtrosCuerpo .anios-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#filtrosCuerpo .anios-f .grupo.oculto,#filtrosCuerpo .caja-f .grupo.oculto{display:none}
+@media (max-width:900px){#filtrosCuerpo.abierto{grid-template-columns:minmax(0,1fr)}}
 /* La lista: la bajada en una línea; la tabla con el próximo paso en una pastilla; al pie, la leyenda y las páginas. */
 #v-lista>.bajada{margin:2px 0 10px}
 /* Solo las celdas de la lista (no las de la tabla de las dos lecturas, adentro de la ficha), y solo en lo ancho: en lo
@@ -709,27 +714,90 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #pagNums .pag-n{min-width:34px;height:34px;padding:0 9px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 #pagNums .pag-n.on{background:var(--info2);border-color:var(--info);color:var(--info);font-weight:800}
 #pagNums .pag-salto{padding:0 2px}
-/* La ficha (debajo de su fila): un filete de la marca a la izquierda; arriba quién y dónde, el resultado grande, la
-   fecha que manda en grande con su procedencia chica, la escalera y el próximo paso. «Qué dice cada fuente», plegado. */
+/* La ficha (debajo de su fila): un filete de la marca a la izquierda. Arriba el expediente chico, el nombre grande, el
+   lugar y «Ver en el mapa»; el recuadro del resultado y, al lado, los tres pasos; «Lo que sigue», una sola acción;
+   «De dónde sale cada dato», plegado; al pie, el control. */
 #filas td.detalle{padding:18px 22px 22px;box-shadow:inset 3px 0 0 var(--marca)}
-#filas .ficha-cab{gap:10px;margin:0}
-#filas .ficha-quien h3{font-size:18px;line-height:1.3}
-#filas .ficha-quien .mini{display:block;margin-top:2px;font-size:12.5px}
-#filas .ficha-cab .linea-res .tag{font-size:13.5px;padding:5px 11px;border-radius:8px}
-#filas .ficha-cab .linea-res .tag.tag-est,#filas .ficha-cab .linea-res .tag.r-fuera{padding:4px 10px}
-#filas .fecha-manda b{display:block;font-size:16px;font-weight:800;letter-spacing:-.005em}
-#filas .fecha-manda .mini{display:block;margin-top:2px;font-size:12.5px}
-#filas .paso-ficha{font-size:13.5px}
-#filas .ficha-mapa{margin:2px 0 0}
-#filas .sin-mapa{margin:2px 0 0}
-#filas .ficha-pdf{margin-top:14px}
+#filas .ficha-cab{gap:14px;margin:0}
+#filas .ficha-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 16px;flex-wrap:wrap}
+#filas .ficha-quien{min-width:0;flex:1 1 260px}
+#filas .ficha-quien .fq-exp{display:block;font-size:13px;color:var(--texto2);font-weight:600}
+#filas .ficha-quien h3{font-size:21px;line-height:1.25;margin-top:2px;letter-spacing:-.01em}
+#filas .ficha-quien .mini{display:block;margin-top:3px;font-size:12.5px}
+#filas .ficha-quien .ficha-donde{margin:5px 0 0;font-size:14px;color:var(--texto);overflow-wrap:anywhere}
+#filas .ficha-quien .ficha-donde>span{color:var(--texto2);font-weight:600}
+#filas td.col-sec .donde{color:var(--texto);overflow-wrap:anywhere}
+#filas .sin-col-lugar .donde{display:block;margin-top:2px;color:var(--texto2)}
+.gl-donde{color:var(--texto)}
+#filas .ficha-mapa{margin:0}
+#filas .ficha-mapa .ver-en-mapa{font-size:13.5px;font-weight:600;white-space:nowrap;padding:4px 0}
+#filas .sin-mapa{margin:-6px 0 0}
+/* El resultado y los pasos, lado a lado; en lo angosto, uno debajo del otro. */
+#filas .ficha-res-fila{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center}
+/* El color del resultado (--c, y --ct para el texto) y la marca de certeza: los usan la ficha y el globo del mapa. */
+.res-caja,.gl-exp{--c:var(--sin-fecha);--ct:var(--sin-fecha-texto)}
+.rc-e{--c:var(--eleg);--ct:var(--eleg-texto)} .rc-n{--c:var(--no-eleg);--ct:var(--no-eleg-texto)} .rc-b{--c:var(--borde);--ct:var(--borde-texto)}
+.rc-s{--c:var(--sin-fecha);--ct:var(--sin-fecha-texto)} .rc-x{--c:var(--linea2);--ct:var(--texto2)}
+.rc-marca{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;background:var(--c);color:#fff;font-size:11px;font-style:normal;font-weight:900;line-height:1;flex:none;box-sizing:border-box}
+.rc-estimado .rc-marca{background:transparent;border:2px dashed var(--c)} .rc-sinLeer .rc-marca,.rc-x .rc-marca{background:transparent;border:2px solid var(--c)}
+.rc-cert{font-size:11.5px;font-weight:700;color:var(--ct);background:color-mix(in srgb,var(--c) 16%,var(--blanco));border-radius:99px;padding:2px 9px;white-space:nowrap}
+.rc-estimado .rc-cert{background:transparent;border:1px dashed var(--c)}
+#filas .res-caja{flex:1 1 300px;min-width:0;max-width:560px;border:2px solid var(--c);border-radius:var(--r3);padding:14px 16px;background:color-mix(in srgb,var(--c) 6%,var(--blanco))}
+#filas .res-caja.rc-x{background:var(--blanco)}
+#filas .res-caja.rc-estimado{border-style:dashed}
+#filas .res-caja .linea-res{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
+#filas .rc-res{font-size:22px;font-weight:800;line-height:1.2;color:var(--ct);letter-spacing:-.01em}
+/* El globo del mapa grande: el resultado con su marca, el nombre, el expediente y dónde, lo que falta y «Abrir la ficha». */
+.globo{display:flex;flex-direction:column;gap:8px;width:min(260px,calc(100vw - 170px));font-size:12.5px;line-height:1.4}
+.gl-exp{display:flex;flex-direction:column;gap:4px}
+.gl-res{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.gl-res b{font-size:16px;font-weight:800;color:var(--ct)}
+.gl-nom{font-size:14px;font-weight:700;color:var(--texto);overflow-wrap:anywhere}
+.gl-dato{color:var(--texto2);overflow-wrap:anywhere}
+.gl-abrir{margin-top:6px;min-height:38px;border-radius:var(--r2);border:1px solid var(--marca);background:var(--blanco);color:var(--marca);font-weight:700;font-size:13px;cursor:pointer}
+:root[data-tema="oscuro"] .gl-abrir{border-color:var(--acento);color:var(--acento)}
+@media (prefers-color-scheme: dark){:root:not([data-tema="claro"]) .gl-abrir{border-color:var(--acento);color:var(--acento)}}
+.gl-abrir:hover{background:var(--info2)}
+/* Un control del mapa que pisa el globo abierto se esconde (destaparGlobo); sin correr a los demás. */
+#mapa .leaflet-control.tapa-globo{visibility:hidden;pointer-events:none}
+.gl-cab{font-weight:700;color:var(--texto)}
+.globo-lista{display:flex;flex-direction:column;gap:0;max-height:min(230px,40vh);overflow-y:auto;padding-right:4px}
+.gl-exp.gl-chica{padding:9px 0;border-top:1px solid var(--linea);gap:2px}
+.gl-exp.gl-chica .gl-res b{font-size:13.5px} .gl-exp.gl-chica .gl-nom{font-size:13px}
+.gl-exp.gl-chica .gl-abrir{min-height:30px;font-size:12.5px;align-self:flex-start;padding:0 12px;margin-top:4px}
+#filas .res-caja .fecha-manda{margin:8px 0 0}
+#filas .fecha-manda .fm-fecha{display:block;font-size:15px;color:var(--texto)}
+#filas .fecha-manda .fm-fecha b{font-weight:800}
+#filas .fecha-manda .mini{display:block;margin-top:4px;font-size:12.5px;line-height:1.45}
+/* Los pasos numerados: hechos, llenos; lo que falta, el número en un círculo punteado; con dudas, en ámbar. */
+#filas .escalera{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;flex:1 1 220px;min-width:0}
+#filas .escalera .esc{display:flex;align-items:center;gap:9px;padding:0;border:0;border-radius:0;background:none;color:var(--texto2);font-size:13.5px;font-weight:600}
+#filas .escalera .pf-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px dashed var(--linea2);font-size:12px;font-weight:800;flex:none;color:var(--texto2)}
+#filas .escalera .pf-t .mini{display:block;font-weight:500;font-size:12px}
+#filas .escalera .esc.hecho{color:var(--texto)}
+#filas .escalera .esc.hecho .pf-n{border:2px solid var(--marca);background:var(--marca);color:#fff}
+#filas .escalera .esc.no{opacity:.75}
+#filas .escalera .esc.duda{color:var(--ambar)} #filas .escalera .esc.duda .pf-n{border-color:var(--ambar);color:var(--ambar);background:var(--ambar2)}
+/* «Lo que sigue»: una sola acción, con su botón. Lo que no tiene acción (sin resolución, anulado, sin pendientes), en gris. */
+#filas .lo-que-sigue{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;padding:13px 16px;border-radius:var(--r3);background:var(--ambar2);border:1px solid color-mix(in srgb,var(--ambar) 30%,transparent)}
+#filas .lo-que-sigue.ls-nada{background:var(--suave);border-color:var(--linea)}
+#filas .lo-que-sigue .ls-txt{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:3px}
+#filas .lo-que-sigue .ls-txt b{font-size:14px;color:var(--texto)}
+#filas .lo-que-sigue .ls-txt .mini{font-size:12.5px;line-height:1.45}
+#filas .lo-que-sigue .ficha-pdf{margin:0;flex:none}
 #filas .boton-ver.sec{background:var(--blanco);color:var(--texto);border-color:var(--linea2)}
 #filas .boton-ver.sec:hover{background:var(--suave);border-color:var(--texto3)}
-#filas details.sabe{margin-top:14px;padding-top:10px;border-top:1px solid var(--linea2);font-size:13px}
+#filas .revision{margin-top:12px}
+/* «De dónde sale cada dato»: una fila por fuente, con su línea; cuando dos se contradicen, la etiqueta dorada. */
+#filas details.sabe{margin-top:16px;padding-top:10px;border-top:1px solid var(--linea2);font-size:13px}
 #filas details.sabe>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--texto);min-height:32px;display:list-item;padding:4px 0}
 #filas details.sabe>summary::marker{color:var(--texto2)}
 #filas details.sabe[open]>summary{margin-bottom:6px}
 #filas details.sabe>summary:focus-visible{outline:2px solid var(--foco);outline-offset:2px;border-radius:4px}
+#filas details.sabe dl{gap:0 16px}
+#filas details.sabe dt,#filas details.sabe dd{padding:8px 0;border-top:1px solid var(--linea)}
+.tag-nc{display:inline-block;font-size:11px;font-weight:700;line-height:1.4;color:var(--dorado);background:var(--dorado2);border-radius:99px;padding:2px 9px;margin-left:4px;white-space:nowrap}
+@media (max-width:600px){#filas .rc-res{font-size:19px} #filas .ficha-quien h3{font-size:18px} #filas .res-caja{max-width:none}}
 /* El mapa: alto, casi toda la pantalla (bajando un poco, el mapa y su leyenda la llenan); «Por lugar» al lado, del mismo
    alto y con su propio desplazamiento; la leyenda en una línea (se parte sola si la ventana es angosta). */
 #v-mapa .bajada-mapa{margin:0 0 10px}
@@ -760,15 +828,13 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #ranking2 .nota-lugar{margin-top:8px}
 #v-mapa .pie-panel{padding:12px 16px}
 @media (max-width:980px){#ranking2{height:auto;max-height:60vh;flex:none}}
-/* En el teléfono: Resultado sin su rótulo y las etiquetas debajo; el mapa, alto pero sin tapar toda la pantalla (si no,
+/* En el teléfono: en «Mirando:», el total y «Limpiar» en su propio renglón; el mapa, alto pero sin tapar toda la pantalla (si no,
    no se puede seguir bajando con el dedo). */
 @media (max-width:760px){
   #v-expedientes .barra-f>.cuerpo{padding:12px}
-  #v-expedientes .fila-res>.rotulo{display:none}
-  #gfOtros{margin-left:0}
   #v-expedientes .barra-f button.chip{padding:5px 11px}
   #btnFiltros{padding:0 12px}
-  #btnFiltros .largo{display:none} #btnFiltros .corto{display:inline}
+  #gfOtros .mir-pie{margin-left:0;width:100%;justify-content:space-between}
   #filas .pildora{white-space:normal;padding:2px 5px;font-size:11px;border-radius:6px}
   #v-expedientes .interruptor a{padding:0 11px}
   #filas td.detalle{padding:14px 12px 16px}
@@ -1006,6 +1072,10 @@ details.con-cuidado .acciones{margin-top:12px}
 .ing-caja label{display:block;font-size:13px;font-weight:600;color:var(--texto-medio);margin:12px 0 6px}
 .ing-caja input{width:100%;min-height:44px;border:1px solid var(--linea2);border-radius:var(--r2);padding:10px 12px;font:14px var(--letra);background:var(--blanco);color:var(--texto)}
 .ing-caja button{width:100%;min-height:44px;margin-top:20px}
+.ing-caja label.ing-recordar{display:flex;align-items:center;gap:9px;margin:16px 0 0;font-weight:500;color:var(--texto);cursor:pointer}
+.ing-caja label.ing-recordar.oculto,.ing-caja .ing-recordar-nota.oculto{display:none}
+.ing-caja .ing-recordar input{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--marca)}
+.ing-caja .ing-recordar-nota{margin:4px 0 0 27px;font-size:12.5px;color:var(--texto2)}
 .ing-caja button:not(:disabled):hover{background:var(--marca2);border-color:var(--marca2)}
 .ing-error{background:var(--rojo2);color:var(--rojo);border-radius:var(--r2);padding:10px 12px;font-size:13.5px;margin-top:14px}
 @media (max-width:480px){.ing-caja{padding:24px 20px}}
@@ -1019,6 +1089,9 @@ details.con-cuidado .acciones{margin-top:12px}
   <div id="ingForm">
     <label for="ingUsuario">Usuario</label><input id="ingUsuario" autocomplete="username">
     <label for="ingClave">Contraseña</label><input id="ingClave" type="password" autocomplete="current-password">
+    <!-- Solo en la web: la sesión queda guardada en esta computadora hasta las 23:59 de hoy (pierri_web.js, recordarSesion). -->
+    <label class="ing-recordar oculto" for="ingRecordar"><input type="checkbox" id="ingRecordar" checked> Mantener la sesión abierta en esta computadora</label>
+    <p class="ing-recordar-nota oculto" id="ingRecordarNota">Hasta las 23:59 de hoy. En una computadora de otros, destildala.</p>
     <button id="btnIngresar">Ingresar</button>
   </div>
   <div id="ingCambio" class="oculto">
@@ -1241,31 +1314,31 @@ details.con-cuidado .acciones{margin-top:12px}
       <div class="acciones"><button id="expCsv" class="sec ic" title="Un archivo que abre Excel con las filas que pasan los filtros (las de la lista y el mapa): títulos y valores en castellano, fechas dd/mm/aaaa y de dónde sale cada fila"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Bajar en Excel</span></button></div>
       <p id="expAclara"></p></div>
     <!-- Una sola barra de filtros para la lista y el mapa: lo que se elige vale para las dos (es el mismo estado). A la vista
-         quedan el buscador y Resultado; lo demás, plegado bajo «Más filtros». Lo que está puesto se ve siempre como etiqueta
-         con ×, aunque el recuadro esté plegado. -->
+         quedan el buscador, «Filtros» y Resultado (cada uno con su cantidad); debajo, «Mirando:», una línea con cada filtro
+         puesto (con ×), el total y «Limpiar». Lo demás, plegado bajo «Filtros», en tres recuadros: Lugar, Próximo paso, y
+         Resolución y Registro. -->
     <div class="panel barra-f"><div class="cuerpo">
-      <div class="busca-fila"><div class="busca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscar" type="search" aria-label="Buscar" placeholder="Buscar por expediente, nombre, DNI, matrícula, cuenta o localidad"></div><button id="btnFiltros" class="sec btn-filtros ic" aria-expanded="false" aria-controls="filtrosCuerpo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="largo">Más filtros</span><span class="corto">Filtros</span><span class="insignia oculto" id="nFiltros"></span></button></div>
+      <div class="busca-fila"><div class="busca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscar" type="search" aria-label="Buscar" placeholder="Buscar por expediente, nombre, DNI, matrícula, cuenta, calle o localidad"></div><button id="btnFiltros" class="sec btn-filtros ic" aria-expanded="false" aria-controls="filtrosCuerpo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Filtros</span><span class="insignia oculto" id="nFiltros"></span></button></div>
       <div class="grupos-filtro" id="filtros">
         <div class="fila-res">
-          <span class="rotulo">Resultado</span>
-          <div class="acciones chips-res" role="group" aria-label="Resultado"><button class="chip on" data-f="TODOS">Todos</button><button class="chip v" data-f="ELEGIBLE"><i class="cuadro" aria-hidden="true"></i>Elegibles</button><button class="chip a" data-f="BORDE" title="Cerca del corte (dentro del margen): están dentro de las elegibles y de las no elegibles, y la resolución puede cambiar el resultado"><i class="cuadro" aria-hidden="true"></i>En el borde</button><button class="chip n" data-f="NO_ELEGIBLE"><i class="cuadro" aria-hidden="true"></i>No elegibles</button><button class="chip s" data-f="SIN_DATO"><i class="cuadro" aria-hidden="true"></i>Sin fecha</button></div>
-          <!-- Los filtros puestos que no son Resultado (los de «Más filtros» y los que pone una tarjeta), cada uno con su ×. -->
-          <div class="acciones oculto" id="gfOtros"><div class="acciones" id="etiquetasF"></div><button id="fLimpiar" class="enlace">Limpiar</button></div>
+          <div class="acciones chips-res" role="group" aria-label="Resultado"><button class="chip on" data-f="TODOS">Todos</button><button class="chip v" data-f="ELEGIBLE"><i class="cuadro" aria-hidden="true"></i>Elegibles<span class="n"></span></button><button class="chip a" data-f="BORDE" title="Cerca del corte (dentro del margen): están dentro de las elegibles y de las no elegibles, y la resolución puede cambiar el resultado"><i class="cuadro" aria-hidden="true"></i>En el borde<span class="n"></span></button><button class="chip n" data-f="NO_ELEGIBLE"><i class="cuadro" aria-hidden="true"></i>No elegibles<span class="n"></span></button><button class="chip s" data-f="SIN_DATO"><i class="cuadro" aria-hidden="true"></i>Sin fecha<span class="n"></span></button></div>
         </div>
+        <!-- «Mirando:» cada filtro puesto (también Resultado y los que pone una tarjeta), con su ×; a la derecha, cuántos pasan y «Limpiar». -->
+        <div class="mirando oculto" id="gfOtros"><b class="mir-rot">Mirando:</b><div class="acciones" id="etiquetasF"></div><span class="mir-pie"><b id="mirTotal"></b><button id="fLimpiar" class="enlace">Limpiar</button></span></div>
         <div class="filtros-cuerpo" id="filtrosCuerpo">
-          <div class="gf fila-f"><span class="rotulo">Próximo paso</span>
-            <div class="acciones" id="chipsPaso"><button class="chip" data-f="PASO_PDF">Conseguir el PDF</button><button class="chip" data-f="PASO_LEER">Leer</button><button class="chip" data-f="PASO_CONTROLAR">Controlar</button><button class="chip" data-f="PASO_PADRON">Confirmar en el Padrón</button><button class="chip" data-f="PASO_SIN_RES">Sin resolución</button><button class="chip" data-f="PASO_CERRADO" title="la planilla de trámites da el trámite por anulado o archivado: no se cuenta">Anulado o archivado</button><button class="chip" data-f="PASO_NADA">Sin pendientes</button></div></div>
-          <div class="controles fila-lugar">
+          <div class="caja-f caja-lugar">
             <div class="grupo"><label for="fDep">Departamento</label><select id="fDep"><option value="">Todos</option></select></div>
             <div class="grupo"><label for="fLoc">Localidad</label><select id="fLoc"><option value="">Todas</option></select></div>
             <div class="grupo"><label for="fSec">Sección o barrio</label><select id="fSec"><option value="">Todas</option></select></div>
+            <label class="casilla" for="fSinUbicar"><input type="checkbox" id="fSinUbicar"> Solo los que no están en el mapa</label>
           </div>
-          <div class="controles mas-filtros" id="masFiltros">
-            <div class="grupo"><label for="fRes">Resolución</label><select id="fRes" title="Con resolución: leída, o registrada en la planilla de trámites. Sin resolución: según la planilla, el trámite todavía no la tiene"><option value="">Con o sin</option><option value="CON_RESOLUCION">Con resolución</option><option value="SIN_RESOLUCION">Sin resolución</option></select></div>
+          <div class="caja-f caja-paso"><span class="rotulo" id="rotPaso">Próximo paso</span>
+            <div class="acciones" id="chipsPaso" role="group" aria-labelledby="rotPaso"><button class="chip" data-f="PASO_PDF">Conseguir el PDF</button><button class="chip" data-f="PASO_LEER">Leer</button><button class="chip" data-f="PASO_CONTROLAR">Controlar</button><button class="chip" data-f="PASO_PADRON">Confirmar en el Padrón</button><button class="chip" data-f="PASO_SIN_RES">Sin resolución</button><button class="chip" data-f="PASO_CERRADO" title="la planilla de trámites da el trámite por anulado o archivado: no se cuenta">Anulado o archivado</button><button class="chip" data-f="PASO_NADA">Sin pendientes</button></div></div>
+          <div class="caja-f caja-res" id="masFiltros">
+            <div class="grupo"><label for="fRes">Resolución</label><select id="fRes" title="Con resolución: leída, o registrada en la planilla de trámites o en el inventario. Sin resolución: no la registran ni la planilla ni el inventario"><option value="">Con o sin</option><option value="CON_RESOLUCION">Con resolución</option><option value="SIN_RESOLUCION">Sin resolución</option></select></div>
             <div class="grupo"><label for="fInsc">Registro</label><select id="fInsc"><option value="">Cualquiera</option><option value="INSCRIPTA">Inscripta</option><option value="TRABADA">Provisoria u observada</option><option value="NO_FIGURA_EN_PADRON">No figura en el Padrón</option><option value="AMBIGUO">Ambigua</option><option value="SIN_RESOLUCION">Sin resolución según la planilla</option><option value="SIN">Sin cruzar</option></select></div>
-            <div class="grupo"><label for="fAnioD">Resolución: desde</label><select id="fAnioD"><option value="">—</option></select></div>
-            <div class="grupo"><label for="fAnioH">hasta</label><select id="fAnioH"><option value="">—</option></select></div>
-            <label class="casilla" for="fSinUbicar"><input type="checkbox" id="fSinUbicar"> No está en el mapa</label>
+            <div class="anios-f"><div class="grupo"><label for="fAnioD">Resolución: desde</label><select id="fAnioD"><option value="">—</option></select></div>
+            <div class="grupo"><label for="fAnioH">hasta</label><select id="fAnioH"><option value="">—</option></select></div></div>
           </div>
         </div>
       </div>
@@ -2286,7 +2359,7 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
 <script src="pierri_disco.js?v=dngmljnghaen"></script>
-<script src="pierri_web.js?v=kgnldlldlffb"></script>
+<script src="pierri_web.js?v=jnloadlmkfjm"></script>
 <script>
 (function(){
 'use strict';
@@ -2764,11 +2837,22 @@ function mostrarInicial(){
   setTimeout(() => { if(!(document.activeElement && document.activeElement.closest('#ingreso'))) $('iniUsuario').focus(); }, 60);
 }
 if(WEB){
+  // La casilla «Mantener la sesión abierta»: tildada de entrada, o como la dejó la última vez quien usa esta computadora.
+  ['ingRecordar', 'ingRecordarNota'].forEach(id => ($(id).closest('label') || $(id)).classList.remove('oculto'));
+  try{ $('ingRecordar').checked = localStorage.getItem('pierri_recordar') !== 'no'; }catch(e){}
   const LIMITE = 30 * 60 * 1000; let ultimoUso = Date.now();
   ['mousemove','keydown','click','scroll','touchstart'].forEach(ev => addEventListener(ev, () => { ultimoUso = Date.now(); }, { passive: true }));
   setInterval(async () => {
     // Leyendo o subiendo, o mirando el disco (puede ser toda la noche): cuenta como uso.
     if(window.PIERRI_WEB.ocupado() || (window.PIERRI_WEB.disco && window.PIERRI_WEB.disco.trabajando())){ ultimoUso = Date.now(); return; }
+    // Con «Mantener la sesión abierta» no se cierra por falta de uso: dura hasta la medianoche, y pasada esa hora pide la contraseña.
+    if(YO && YO.vence){
+      if(Date.now() <= YO.vence) return;
+      if(window.PIERRI_WEB.pendientes()){ try{ await api('/api/web/guardar', { method: 'POST' }); }catch(e){} }
+      try{ await api('/api/logout', { method: 'POST' }); }catch(e){}
+      try{ sessionStorage.setItem('pierri_motivo', 'La sesión guardada dura hasta la medianoche del día en que se ingresó.'); }catch(e){}
+      location.reload(); return;
+    }
     if(!YO || Date.now() - ultimoUso < LIMITE) return;
     if(window.PIERRI_WEB.pendientes()){ try{ await api('/api/web/guardar', { method: 'POST' }); }catch(e){} }
     try{ await api('/api/logout', { method: 'POST' }); }catch(e){}
@@ -3017,7 +3101,10 @@ async function arrancarConSesion(){
 $('btnIngresar').addEventListener('click', async () => {
   errorIngreso('');
   try{
-    const r = await api('/api/login', { method: 'POST', body: JSON.stringify({ usuario: $('ingUsuario').value, clave: $('ingClave').value }) });
+    // «Mantener la sesión abierta» (solo en la web): se recuerda la última elección en esta computadora (solo el sí o el no).
+    const recordar = WEB && $('ingRecordar').checked;
+    if(WEB) try{ localStorage.setItem('pierri_recordar', recordar ? 'si' : 'no'); }catch(e){}
+    const r = await api('/api/login', { method: 'POST', body: JSON.stringify({ usuario: $('ingUsuario').value, clave: $('ingClave').value, recordar }) });
     if(r.debe_cambiar){ YO = r; mostrarIngreso(true); return; }
     if(WEB){ $('ingClave').value = ''; $('ingreso').classList.add('oculto'); window.__arrancar(); return; }
     location.reload();
@@ -3346,6 +3433,28 @@ function unificarDepartamentos(lista){
 }
 const loc = d => { let v = LOCALIDAD.get(d); if(v === undefined){ v = (d.geo && (d.geo.localidad_catastro || d.geo.localidad)) ? sinAbreviaturas(P.normalizarTexto(d.geo.localidad_catastro || d.geo.localidad).replace(/ EST .*$/, '')) : '(SIN LOCALIDAD)'; LOCALIDAD.set(d, v); } return v; };
 const mz = d => { const c = d.geo && d.geo.catastro; return c && c.manzana ? `${c.circunscripcion}-${c.seccion}-${c.manzana}` : (d.geo && d.geo.manzana ? 'mz ' + d.geo.manzana : ''); };
+/**
+ * Dónde queda la parcela, en partes y sin códigos: el domicilio de la PARCELA (el de la planilla, «DOMICILIO PARCELA», o el
+ * del inmueble en la resolución: nunca el del iniciador, que no se guarda), el barrio, la manzana y el lote (los de la
+ * resolución o, si no los dice, los de la designación oficial de Catastro) y la localidad. Si la designación de Catastro
+ * no se deja leer como manzana y lote, va tal cual (designacion).
+ */
+const DONDE = new WeakMap();
+function partesDonde(d){
+  let o = DONDE.get(d); if(o) return o;
+  const g = d.geo || {}, c = g.catastro || {}, lim = t => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  const des = lim(c.designacion), de = re => { const m = des.match(re); return m ? m[1] : ''; };
+  const manzana = lim(g.manzana) || de(/\b(?:MZA?|MANZ|MANZANA)\b\.?\s*:?\s*([0-9A-Z]+)/i), lote = lim(g.lote) || de(/\b(?:LTE?|LOTE)\b\.?\s*:?\s*([0-9A-Z]+)/i);
+  const calle = lim(g.calle), num = lim(g.numero), l = loc(d);
+  o = { domicilio: calle ? (num && !calle.includes(num) ? calle + ' ' + num : calle) : '', barrio: lim(g.barrio), manzana, lote,
+    designacion: manzana || lote ? '' : des, localidad: l !== '(SIN LOCALIDAD)' ? depLindo(l) : '' };
+  DONDE.set(d, o); return o;
+}
+/** «San Martín 123 · B° Alberdi · Mz 12, Lote 5 · Río Cuarto»; sin la localidad, para la lista (ya la tiene al lado). */
+function dondeTexto(d, conLocalidad){
+  const p = partesDonde(d), mzl = [p.manzana && 'Mz ' + p.manzana, p.lote && 'Lote ' + p.lote].filter(Boolean).join(', ') || p.designacion;
+  return [p.domicilio, p.barrio && (/^(B[°º]|barrio\b)/i.test(p.barrio) ? p.barrio : 'B° ' + p.barrio), mzl, conLocalidad && p.localidad].filter(Boolean).join(' · ');
+}
 const dep = d => (d.geo && d.geo.dep_nombre) || '(SIN DEPARTAMENTO)';
 /** Sección catastral: es la división interna de la planta urbana, lo más parecido a "barrio" que da Catastro. */
 const sec = d => { const c = d.geo && d.geo.catastro; return c && c.seccion ? `${loc(d)} · secc. ${c.circunscripcion}-${c.seccion}` : null; };
@@ -3416,13 +3525,16 @@ const CAMPO_IA = { posee_desde: 'desde cuándo posee', cuenta: 'la cuenta', expe
 /**
  * Lo que falta hacer con este expediente: una tarea del sistema, no un paso del trámite. Cada expediente está en un
  * solo paso, así que los seis suman el total (lo comprueban las pruebas). En este orden:
- *   'PDF'        estimado con la planilla, con resolución según la planilla y sin el PDF de la resolución que ordena la
- *                inscripción (no hay ninguno cargado, o el cargado es de trámite o una cédula): conseguir ese PDF.
+ *   'PDF'        estimado con la planilla, con resolución según la planilla o según el inventario de digitalizados
+ *                (resInventario: si la planilla no la registra pero el inventario sí, una de las dos está mal, y el PDF lo
+ *                aclara), y sin el PDF de la resolución que ordena la inscripción (no hay ninguno cargado, o el cargado es
+ *                de trámite o una cédula): conseguir ese PDF.
  *   'LEER'       sin leer (el texto del PDF no alcanzó), leída sin fecha de posesión, o estimado cuyo PDF cargado no se
  *                pudo leer (r.leida_aparte sin tipo).
  *   'CONTROLAR'  leída y sin controlar. Primero van las que no coinciden con la planilla (chocaConPlanilla).
  *   'PADRON'     controlada, con el cruce con el Padrón ambiguo: hay que confirmarlo a mano.
- *   'SIN_RES'    estimado que según la planilla todavía no tiene resolución: no hay PDF que pedir. No es una tarea.
+ *   'SIN_RES'    estimado que según la planilla todavía no tiene resolución, y el inventario tampoco registra ninguna: no
+ *                hay PDF que pedir. No es una tarea.
  *   'CERRADO'    estimado cuyo trámite la planilla da por anulado o archivado: no se cuenta y no es una tarea (va antes
  *                que todo lo de la planilla: tampoco se pide su PDF ni se lee el que esté cargado).
  *   'NADA'       sin pendientes. También lo que no ordena la inscripción (cédulas, de trámite, desestimatorias).
@@ -3431,7 +3543,7 @@ const CAMPO_IA = { posee_desde: 'desde cuándo posee', cuenta: 'la cuenta', expe
  * @returns {'PDF'|'LEER'|'CONTROLAR'|'PADRON'|'SIN_RES'|'CERRADO'|'NADA'|null}
  */
 function proximoPaso(r){
-  if(deLaPlanilla(r)) return cerrado(r.derivado) ? 'CERRADO' : r.leida_aparte && !r.leida_aparte.tipo ? 'LEER' : sinResolucionPlanilla(r.derivado) ? 'SIN_RES' : 'PDF';
+  if(deLaPlanilla(r)) return cerrado(r.derivado) ? 'CERRADO' : r.leida_aparte && !r.leida_aparte.tipo ? 'LEER' : sinResolucion(r) ? 'SIN_RES' : 'PDF';
   if(r.derivado.sigue_estimada) return null;
   const d = r.derivado, c = cl(d), controlada = certeza(r) === 'controlado';
   if(!controlada && r.fuente === 'texto_incompleto') return 'LEER';
@@ -3446,32 +3558,46 @@ const PASOS_PLANILLA = ['PDF', 'SIN_RES', 'CERRADO'];
 const chocaConPlanilla = r => !!(r.planilla_estimaba && r.planilla_estimaba.coincide === false);
 /** La resolución escaneada según el inventario de digitalizados ("Solo resolución" o "Resolución+Cuerpo"). */
 const escaneada = r => !!(r.inventario && /resoluci/i.test(r.inventario.estado_digitalizacion || ''));
+/** ¿El inventario de digitalizados registra una resolución de este expediente? Escaneada, o con su número. */
+const resInventario = r => !!(r.inventario && (escaneada(r) || r.inventario.nro_resolucion));
+/**
+ * Sin resolución: lo estimado cuya planilla no la registra (sinResolucionPlanilla) y que el inventario tampoco registra.
+ * Si el inventario la tiene, la planilla y el inventario no coinciden (planillaContraInventario): una de las dos está mal,
+ * y el expediente cuenta como con resolución (paso "Conseguir el PDF"), porque el PDF lo aclara.
+ */
+const sinResolucion = r => sinResolucionPlanilla(r.derivado) && !resInventario(r);
+const planillaContraInventario = r => deLaPlanilla(r) && sinResolucionPlanilla(r.derivado) && resInventario(r);
 /** ¿Cae en la muestra al azar fija (1 de cada 200 por el número de expediente)? La cuenta vive en pierri_sia.js. */
 const enMuestra = r => !!(window.PierriSIA && window.PierriSIA.enMuestra && window.PierriSIA.enMuestra(r.derivado.expediente));
 /**
  * "Pedir los PDF" (lo usan la Planilla de trámites, el Resumen y la lista que se baja): los estimados que todavía no
- * tienen ningún PDF cargado (próximo paso "Conseguir el PDF"), en tres grupos y en este orden fijo:
+ * tienen ningún PDF cargado (próximo paso "Conseguir el PDF"), en cuatro grupos y en este orden fijo:
  *   [0] del borde, con la resolución escaneada según el inventario: la resolución puede cambiar el resultado y ya está
  *       escaneada;
- *   [1] el resto del borde;
- *   [2] la muestra al azar que no está en el borde: sirve para medir cuánto acierta la planilla.
- * Solo los que según la planilla tienen resolución (los demás no tienen PDF que pedir: paso 'SIN_RES'), y nunca los
- * trámites anulados o archivados (paso 'CERRADO'). Dentro de cada
- * grupo, por número. El resto se pide desde Expedientes, filtrando por lugar.
- * @returns {Array<Array<Object>>} los tres grupos de registros
+ *   [1] la planilla dice que no hay resolución y el inventario tiene una (planillaContraInventario), estén o no en el
+ *       borde: va antes que el resto del borde porque, mientras no se aclare, no se sabe si el trámite tiene
+ *       resolución, y el inventario dice dónde está; el PDF dice cuál de las dos está mal (y fija la fecha);
+ *   [2] el resto del borde;
+ *   [3] la muestra al azar que no está en el borde: sirve para medir cuánto acierta la planilla.
+ * Solo los que tienen resolución según la planilla o el inventario (los demás no tienen PDF que pedir: paso 'SIN_RES'),
+ * y nunca los trámites anulados o archivados (paso 'CERRADO'). Dentro de cada grupo, por número. El resto se pide desde
+ * Expedientes, filtrando por lugar.
+ * @returns {Array<Array<Object>>} los cuatro grupos de registros
  */
 function paraPedir(){
-  const g = [[], [], []];
+  const g = [[], [], [], []];
   for(const r of registros){ if(proximoPaso(r) !== 'PDF') continue;
-    if(cl(r.derivado).endsWith('_BORDE')) g[escaneada(r) ? 0 : 1].push(r); else if(enMuestra(r)) g[2].push(r); }
+    const borde = cl(r.derivado).endsWith('_BORDE');
+    if(borde && escaneada(r)) g[0].push(r); else if(planillaContraInventario(r)) g[1].push(r); else if(borde) g[2].push(r); else if(enMuestra(r)) g[3].push(r); }
   for(const x of g) x.sort((a, b) => String(a.derivado.expediente).localeCompare(String(b.derivado.expediente)));
   return g;
 }
-const PARA_QUE = ['Del borde, con la resolución escaneada: la resolución puede cambiar el resultado', 'Del borde: la resolución puede cambiar el resultado', 'Muestra al azar: para medir cuánto acierta la planilla'];
+const PARA_QUE = ['Del borde, con la resolución escaneada: la resolución puede cambiar el resultado', 'La planilla dice que no hay resolución y el inventario tiene una: el PDF dice cuál está mal',
+  'Del borde: la resolución puede cambiar el resultado', 'Muestra al azar: para medir cuánto acierta la planilla'];
 /** Cuántos hay en cada paso: { PDF: n, LEER: n, … }. Las lecturas sin paso propio (sigue_estimada) no se cuentan. */
 function contarPasos(lista){ const o = {}; PASOS.forEach(p => o[p] = 0); for(const r of lista){ const p = proximoPaso(r); if(p) o[p]++; } return o; }
 // Las mismas funciones, a mano de las pruebas (solo funciones: ningún dato).
-window.PierriPasos = Object.freeze({ certeza, proximoPaso, PASOS, contarPasos, chocaConPlanilla, paraPedir });
+window.PierriPasos = Object.freeze({ certeza, proximoPaso, PASOS, contarPasos, chocaConPlanilla, paraPedir, planillaContraInventario });
 /**
  * ¿Cuánto acierta la planilla? Dos renglones, siempre juntos: en la muestra al azar (el que vale, porque no depende de
  * qué se leyó primero) y en todo lo leído (no es al azar: se piden primero las del borde). Hasta 30 comparadas va como
@@ -3502,7 +3628,7 @@ function aciertoPlanilla(v){
  * Las tarjetas (Resumen, Planilla de trámites, Padrón) abren la lista con abrirLista('BORDE+ESTIMADA'…), con estos
  * mismos nombres. En la barra hay botones solo para Resultado y Próximo paso: Origen, Lectura y Control no tienen botón
  * (los reemplaza el próximo paso), y cuando una tarjeta los pone se ven en la barra como etiquetas que se sacan con la ×.
- * "Con resolución / Sin resolución" está en "Más filtros" (Resolución). La barra es una sola para la Lista y el Mapa: lo
+ * "Con resolución / Sin resolución" está en «Filtros» (Resolución). La barra es una sola para la Lista y el Mapa: lo
  * que se elige vale para las dos.
  */
 const GRUPO_DE = { TODOS: 'elig', ELEGIBLE: 'elig', BORDE: 'elig', NO_ELEGIBLE: 'elig', SIN_DATO: 'elig',
@@ -3512,10 +3638,11 @@ const GRUPO_DE = { TODOS: 'elig', ELEGIBLE: 'elig', BORDE: 'elig', NO_ELEGIBLE: 
   PASO_PDF: 'paso', PASO_LEER: 'paso', PASO_CONTROLAR: 'paso', PASO_PADRON: 'paso', PASO_SIN_RES: 'paso', PASO_CERRADO: 'paso', PASO_NADA: 'paso',
   CON_RESOLUCION: 'res', SIN_RESOLUCION: 'res' };
 /**
- * res: si tiene resolución. Con resolución: las leídas (son la resolución) y lo estimado cuya planilla registra número o
- * fecha de resolución. Sin resolución: lo estimado cuya planilla no la registra (sinResolucionPlanilla).
+ * res: si tiene resolución. Con resolución: las leídas (son la resolución), lo estimado cuya planilla registra número o
+ * fecha de resolución y lo estimado cuya planilla no la registra pero el inventario sí. Sin resolución: lo estimado que
+ * no la registran ni la planilla ni el inventario (sinResolucion).
  */
-const conResolucion = d => !sinResolucionPlanilla(d);
+const conResolucion = r => !sinResolucion(r);
 // paso: el próximo paso (proximoPaso).
 const F = { elig: 'TODOS', origen: null, lect: null, ctrl: null, paso: null, res: null };
 const IDS_FILTRO = ['fDep','fLoc','fSec','fInsc','fAnioD','fAnioH'];
@@ -3523,19 +3650,20 @@ const CHIPS = '#filtros .chip[data-f]';
 function marcarChips(){
   document.querySelectorAll(CHIPS).forEach(x => { const f = x.dataset.f, g = GRUPO_DE[f];
     const on = g === 'elig' ? F.elig === f : F[g] === f; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  $('fRes').value = F.res || '';   // "Resolución", en Más filtros
+  $('fRes').value = F.res || '';   // "Resolución", en «Filtros»
   pintarEtiquetas();
 }
 /**
- * Todo filtro puesto que no es Resultado se ve como etiqueta con ×, junto a los botones de Resultado: los de «Más filtros»
- * (que puede estar plegado) y los que no tienen botón (los pone una tarjeta: "estimados con la planilla", "sin leer"…).
- * Así nadie mira una lista filtrada sin saberlo. La búsqueda no lleva etiqueta: se ve en su casilla.
+ * Todo filtro puesto se ve como etiqueta con ×, en la línea «Mirando:»: Resultado, los de «Filtros» (que puede estar
+ * plegado) y los que no tienen botón (los pone una tarjeta: "estimados con la planilla", "sin leer"…). Así nadie mira una
+ * lista filtrada sin saberlo. La búsqueda no lleva etiqueta: se ve en su casilla.
  */
 const ETIQUETA_F = { LEIDA: 'Con la resolución leída', ESTIMADA: 'Estimados con la planilla', LEIDA_PLANILLA: 'De la planilla, con la resolución leída',
   POR_TEXTO: 'Leídas por texto', CON_IA: 'Leídas con IA', SIN_LEER: 'Sin leer', CONTROLADA: 'Controladas a mano', SIN_CONTROLAR: 'Sin controlar',
   CON_DUDAS: 'Con dudas', CON_RESOLUCION: 'Con resolución', SIN_RESOLUCION: 'Sin resolución (según la planilla)' };
+const ETIQUETA_RES = { ELEGIBLE: 'Elegibles', BORDE: 'En el borde', NO_ELEGIBLE: 'No elegibles', SIN_DATO: 'Sin fecha' };
 function etiquetasPuestas(){
-  const et = ['origen', 'lect', 'ctrl'].filter(g => F[g]).map(g => [g, ETIQUETA_F[F[g]] || F[g]]);
+  const et = (F.elig !== 'TODOS' ? [['elig', ETIQUETA_RES[F.elig] || F.elig]] : []).concat(['origen', 'lect', 'ctrl'].filter(g => F[g]).map(g => [g, ETIQUETA_F[F[g]] || F[g]]));
   if(F.paso) et.push(['paso', 'Paso: ' + pasoCorto(F.paso.slice(5))]);
   if(F.res) et.push(['res', ETIQUETA_F[F.res] || F.res]);
   const sel = id => { const e = $(id); return e.value ? e.options[e.selectedIndex].text : ''; };
@@ -3544,7 +3672,7 @@ function etiquetasPuestas(){
   if($('fSec').value) et.push(['fSec', 'Sección: ' + sel('fSec')]);
   if($('fInsc').value) et.push(['fInsc', 'Registro: ' + sel('fInsc').toLowerCase()]);
   if($('fAnioD').value || $('fAnioH').value) et.push(['anios', 'Resoluciones de ' + ($('fAnioD').value || '…') + ' a ' + ($('fAnioH').value || '…')]);
-  if($('fSinUbicar').checked) et.push(['fSinUbicar', 'No está en el mapa']);
+  if($('fSinUbicar').checked) et.push(['fSinUbicar', 'No están en el mapa']);
   if(localidadSel) et.push(['loc', localidadSel]);
   if(grupoSel && grupoSel.regs) et.push(['grupo', grupoSel.texto.charAt(0).toUpperCase() + grupoSel.texto.slice(1)]);   // los de una burbuja del mapa del Resumen
   return et;
@@ -3552,17 +3680,19 @@ function etiquetasPuestas(){
 function pintarEtiquetas(){
   const et = etiquetasPuestas();
   $('etiquetasF').innerHTML = et.map(([g, t]) => `<button class="chip etiqueta-f on" data-quitar="${g}" title="Sacar este filtro" aria-label="Sacar el filtro ${esc(t)}">${esc(t)}<span class="x" aria-hidden="true">×</span></button>`).join('');
-  // «Limpiar» aparece con cualquier filtro puesto, también con solo Resultado o la búsqueda.
-  const algo = et.length || F.elig !== 'TODOS' || $('buscar').value.trim();
+  // «Mirando:» aparece con cualquier filtro puesto, también con solo la búsqueda; dice cuántos pasan.
+  const algo = et.length || $('buscar').value.trim();
   $('gfOtros').classList.toggle('oculto', !algo);
-  // «Más filtros» dice cuántos hay puestos adentro (lo que se elige en el recuadro plegado).
-  const n = et.filter(([g]) => !['origen', 'lect', 'ctrl', 'loc', 'grupo'].includes(g)).length;
+  $('mirTotal').textContent = plural(vista.length, 'expediente', 'expedientes');
+  // «Filtros» dice cuántos hay puestos adentro (lo que se elige en el recuadro plegado).
+  const n = et.filter(([g]) => !['elig', 'origen', 'lect', 'ctrl', 'loc', 'grupo'].includes(g)).length;
   $('nFiltros').textContent = n ? String(n) : ''; $('nFiltros').classList.toggle('oculto', !n);
-  $('btnFiltros').title = n ? `${n === 1 ? 'Hay 1 filtro puesto' : `Hay ${n} filtros puestos`} acá adentro` : 'Próximo paso, lugar, resolución, Registro, año y lo que no está en el mapa';
+  $('btnFiltros').title = n ? `${n === 1 ? 'Hay 1 filtro puesto' : `Hay ${n} filtros puestos`} acá adentro` : 'Lugar, próximo paso, resolución, Registro y año';
 }
 $('etiquetasF').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if(!b) return; const q = b.dataset.quitar;
   // Sacar el departamento saca también la localidad y la sección (como al elegir un lugar en "Por lugar").
-  if(q === 'loc') localidadSel = null;
+  if(q === 'elig') F.elig = 'TODOS';
+  else if(q === 'loc') localidadSel = null;
   else if(q === 'grupo') grupoSel = null;
   else if(q === 'fDep'){ $('fDep').value = ''; $('fLoc').value = ''; $('fSec').value = ''; }
   else if(q === 'fLoc'){ $('fLoc').value = ''; $('fSec').value = ''; }
@@ -3620,8 +3750,8 @@ IDS_FILTRO.concat('fSinUbicar').forEach(id => $(id).addEventListener('change', (
 // "Resolución" (con o sin) es el mismo filtro que ponen las cifras del Resumen y de la planilla (F.res).
 $('fRes').addEventListener('change', () => { F.res = $('fRes').value || null; filtrar(); });
 $('fLimpiar').addEventListener('click', () => limpiarFiltros());
-// "Más filtros" abre y cierra el recuadro con Próximo paso, Lugar, Resolución, Registro, año y «No está en el mapa»; el buscador y
-// Resultado quedan afuera, siempre a la vista. Lo puesto adentro se ve igual, como etiqueta con ×.
+// «Filtros» abre y cierra los recuadros de Lugar, Próximo paso, y Resolución y Registro; el buscador y Resultado quedan
+// afuera, siempre a la vista. Lo puesto adentro se ve igual, en «Mirando:», como etiqueta con ×.
 $('btnFiltros').addEventListener('click', () => { const c = $('filtrosCuerpo'), abierto = c.classList.toggle('abierto'); $('btnFiltros').setAttribute('aria-expanded', abierto ? 'true' : 'false'); });
 /** Llena los desplegables con los valores que realmente existen en los datos cargados. */
 function poblarFiltros(){
@@ -3649,19 +3779,26 @@ function leerFiltros(){ return { dep: $('fDep').value, loc: $('fLoc').value, sec
   aD: Number($('fAnioD').value), aH: Number($('fAnioH').value), q: P.normalizarTexto($('buscar').value) }; }
 // El texto en que se busca, normalizado una vez por expediente: con la planilla son decenas de miles.
 const TEXTO_BUSCA = new WeakMap();
-const textoBusca = d => { let t = TEXTO_BUSCA.get(d); if(t === undefined){ t = P.normalizarTexto([d.expediente, d.rogantes_todos, d.dni_principal, (d.matriculas||[]).join(' '), d.geo && d.geo.cuenta_normalizada, loc(d), d.geo && d.geo.catastro && d.geo.catastro.nomenclatura_legible].join(' ')); TEXTO_BUSCA.set(d, t); } return t; };
+const textoBusca = d => { let t = TEXTO_BUSCA.get(d); if(t === undefined){ const p = partesDonde(d);
+  t = P.normalizarTexto([d.expediente, d.rogantes_todos, d.dni_principal, (d.matriculas||[]).join(' '), d.geo && d.geo.cuenta_normalizada, loc(d), d.geo && d.geo.catastro && d.geo.catastro.nomenclatura_legible,
+    p.domicilio, p.barrio, p.designacion].join(' ')); TEXTO_BUSCA.set(d, t); } return t; };
 /**
  * ¿Pasa los filtros? ignorarLoc: sin la localidad elegida en el panel (la usaba el mapa); ignorarPaso: sin el próximo
  * paso (para contar cuántos hay en cada paso con los demás filtros puestos). fv = leerFiltros(), una vez por dibujo.
  */
-function pasa(r, ignorarLoc, ignorarPaso, fv){
-  fv = fv || leerFiltros();
-  const d = r.derivado, c = cl(d), est = deLaPlanilla(r);
-  if(F.elig === 'ELEGIBLE' && !c.startsWith('ELEGIBLE')) return false;
-  if(F.elig === 'NO_ELEGIBLE' && !c.startsWith('NO_ELEGIBLE')) return false;
+/** ¿Pasa el botón de Resultado `elig` ('TODOS', 'ELEGIBLE', 'BORDE', 'NO_ELEGIBLE', 'SIN_DATO')? c = cl(d). */
+function pasaResultado(elig, c, d){
+  if(elig === 'ELEGIBLE') return c.startsWith('ELEGIBLE');
+  if(elig === 'NO_ELEGIBLE') return c.startsWith('NO_ELEGIBLE');
   // Sin fecha: un PDF sin leer de un expediente que sigue estimado no cuenta aparte (como en grupoResultado).
-  if(F.elig === 'SIN_DATO' && (!(c === 'SIN_DATO' || c === 'REVISAR') || (d.sigue_estimada && c === 'REVISAR'))) return false;
-  if(F.elig === 'BORDE' && !c.endsWith('_BORDE')) return false;
+  if(elig === 'SIN_DATO') return (c === 'SIN_DATO' || c === 'REVISAR') && !(d.sigue_estimada && c === 'REVISAR');
+  if(elig === 'BORDE') return c.endsWith('_BORDE');
+  return true;
+}
+function pasa(r, ignorarLoc, ignorarPaso, fv, ignorarRes){
+  fv = fv || leerFiltros();
+  const d = r.derivado, est = deLaPlanilla(r);
+  if(!ignorarRes && !pasaResultado(F.elig, cl(d), d)) return false;
   if(F.origen === 'LEIDA' && est) return false;
   if(F.origen === 'ESTIMADA' && !est) return false;
   // Leídas cuyo expediente está en la planilla y que reemplazan a la estimación (las mismas que cuenta con_lectura).
@@ -3674,8 +3811,8 @@ function pasa(r, ignorarLoc, ignorarPaso, fv){
   if(F.ctrl === 'SIN_CONTROLAR' && d.revision && d.revision.revisado) return false;
   if(F.ctrl === 'CON_DUDAS' && !conDudas(r)) return false;
   if(!ignorarPaso && F.paso && F.paso !== 'PASO_' + proximoPaso(r)) return false;   // sin paso propio (null): en ninguno
-  if(F.res === 'CON_RESOLUCION' && !conResolucion(d)) return false;
-  if(F.res === 'SIN_RESOLUCION' && conResolucion(d)) return false;
+  if(F.res === 'CON_RESOLUCION' && !conResolucion(r)) return false;
+  if(F.res === 'SIN_RESOLUCION' && conResolucion(r)) return false;
   // "No está en el mapa": lo que el mapa no dibuja (sin parcela de Catastro ni coordenadas de la lectura).
   if(fv.sinUbic && enElMapa(r)) return false;
   if(grupoSel && grupoSel.regs && !grupoSel.regs.has(r)) return false;   // los de una burbuja del mapa del Resumen
@@ -3709,14 +3846,21 @@ let cuentaPasos = {};
 function pintarFiltrado(){
   poblarFiltros();
   // Un solo recorrido: la lista (con todos los filtros) y cuántos hay en cada próximo paso con los demás filtros puestos.
+  // Y cuántos hay en cada botón de Resultado, con los demás filtros puestos (también el paso).
   const fv = leerFiltros(); cuentaPasos = {}; PASOS.forEach(x => cuentaPasos[x] = 0); vista = [];
-  for(const r of registros){ if(!pasa(r, false, true, fv)) continue; const p = proximoPaso(r); if(p) cuentaPasos[p]++; if(!F.paso || F.paso === 'PASO_' + p) vista.push(r); }
+  const RES = ['ELEGIBLE', 'BORDE', 'NO_ELEGIBLE', 'SIN_DATO'], cuentaRes = { ELEGIBLE: 0, BORDE: 0, NO_ELEGIBLE: 0, SIN_DATO: 0 };
+  for(const r of registros){ if(!pasa(r, false, true, fv, true)) continue;
+    const d = r.derivado, c = cl(d), okRes = pasaResultado(F.elig, c, d), p = proximoPaso(r), okPaso = !F.paso || F.paso === 'PASO_' + p;
+    if(okRes && p) cuentaPasos[p]++;
+    if(okPaso) for(const k of RES) if(pasaResultado(k, c, d)) cuentaRes[k]++;
+    if(okRes && okPaso) vista.push(r); }
+  document.querySelectorAll('#filtros .chips-res .chip .n').forEach(n => { n.textContent = miles(cuentaRes[n.parentElement.dataset.f] || 0); });
   const hayPlan = registros.some(deLaPlanilla), hayCerrados = hayPlan && registros.some(r => cerrado(r.derivado));
   document.querySelectorAll('#chipsPaso .chip').forEach(b => { const p = b.dataset.f.slice(5);
-    b.textContent = `${pasoCorto(p)} · ${miles(cuentaPasos[p])}`;
-    // Sin la planilla (en el kit y en el modo suelto) no hay nada que conseguir: no aparece "Conseguir el PDF". "Anulado o
-    // archivado" aparece solo si la planilla trae alguno.
-    b.classList.toggle('oculto', PASOS_PLANILLA.includes(p) && !(p === 'CERRADO' ? hayCerrados : hayPlan) && F.paso !== 'PASO_' + p); });
+    b.innerHTML = `${esc(pasoCorto(p))}<span class="n">${miles(cuentaPasos[p])}</span>`;
+    // Los que dan 0 no aparecen (salvo el que está puesto). Sin la planilla (en el kit y en el modo suelto) tampoco
+    // "Conseguir el PDF", "Sin resolución" ni "Anulado o archivado".
+    b.classList.toggle('oculto', F.paso !== 'PASO_' + p && (!cuentaPasos[p] || (PASOS_PLANILLA.includes(p) && !(p === 'CERRADO' ? hayCerrados : hayPlan)))); });
   // "Resolución" (con o sin) es de la planilla: sin ella (el kit, el modo suelto) todo es una resolución, y no aparece.
   $('fRes').closest('.grupo').classList.toggle('oculto', !hayPlan && !F.res);
   pintarEtiquetas(); pintarAclaraExp();
@@ -3900,24 +4044,26 @@ const resultadoYOrigen = r => { const k = marcaDe(r); return cerrado(r.derivado)
 /** Los rogantes de la resolución leída, cada uno con su DNI (o "sin DNI"), en una sola línea. */
 const rogantesTexto = r => { const l = ((r.extraido || {}).rogantes || []).map(x => `${x.apellido_nombre || 'sin nombre legible'} (${x.dni ? 'DNI ' + x.dni : 'sin DNI'})`); return l.length ? (l.length === 1 ? 'rogante: ' : 'rogantes: ') + l.join(', ') : ''; };
 /**
- * "Qué dice cada fuente": un renglón por fuente (la planilla, la resolución, Catastro, el Padrón y el
- * inventario), y lo que no hay se dice como tal. Abajo, los otros expedientes de la misma parcela (la misma cuenta).
+ * "De dónde sale cada dato": un renglón por fuente (la planilla, la resolución, el inventario, Catastro y el Registro), y lo
+ * que no hay se dice como tal; si dos se contradicen, una etiqueta dorada «no coincide con …». Abajo, los otros expedientes de la misma parcela (la misma cuenta).
  */
 function loQueSeSabe(r){
   const d = r.derivado, g = d.geo || {}, c = g.catastro || {}, est = deLaPlanilla(r), p = r.planilla || {};
   const fila = (t, v, falta) => `<dt>${t}</dt><dd${falta === 'rojo' ? ' class="no-coincide"' : falta ? ' class="no-hay"' : ''}>${v}</dd>`, trozos = a => a.filter(Boolean).join(' · ');
+  // Cuando dos fuentes se contradicen, la fila lo dice con una etiqueta dorada.
+  const noCoincide = con => ` <span class="tag-nc">no coincide con ${con}</span>`, contraInv = planillaContraInventario(r);
   const declaro = (ingreso, a) => `ingresó el ${isoATexto(ingreso) || '—'} declarando ${a == null ? '—' : String(a).replace('.', ',')} año${a === 1 ? '' : 's'} de posesión`;
   // La planilla de trámites (solo la web: en el kit no se carga).
   let planilla = null;
   if(est) planilla = fila('Planilla', esc(d.posee_desde ? `el trámite ${declaro(p.fecha_ingreso, p.antiguedad)}: posee desde ${fechaPosesion(d)} (estimado)` : d.sin_estimar || 'no trae con qué estimar')
     + `<br><span class="mini">${esc(trozos([p.estado && 'trámite: ' + p.estado, p.etapa, p.tipo_lugar, p.superficie, p.con_resolucion
       ? 'resolución según la planilla: ' + [d.resolucion_numero && 'N° ' + d.resolucion_numero, d.resolucion_fecha && 'del ' + isoATexto(d.resolucion_fecha)].filter(Boolean).join(' ')
-      : 'la planilla no registra resolución']))}</span>`);
+      : 'la planilla no registra resolución']))}</span>${contraInv ? noCoincide('el inventario') : ''}`);
   else if(WEB || hayPlanilla()){
     const pe = r.planilla_estimaba, ep = r.en_planilla || pe;
     planilla = !ep ? fila('Planilla', hayPlanilla() ? 'no figura en la planilla cargada' : 'no cargada', true)
       : fila('Planilla', esc(trozos([`el trámite ${declaro(ep.fecha_ingreso, ep.antiguedad)}`, r.en_planilla && r.en_planilla.estado && 'trámite: ' + r.en_planilla.estado, r.en_planilla && r.en_planilla.etapa]))
-        + (pe ? `<br>${esc(`estimaba posesión desde ${pe.posee_desde ? pe.posee_desde.slice(0, 4) : '—'}: ${conEstimado(nombreClase(pe.clasificacion), true)}`)}${pe.coincide === false ? ' · <b class="c-r">no coincide con la resolución</b>' : pe.coincide ? ' · coincide con la resolución' : ''}` : ''), pe && pe.coincide === false ? 'rojo' : false);
+        + (pe ? `<br>${esc(`estimaba posesión desde ${pe.posee_desde ? pe.posee_desde.slice(0, 4) : '—'}: ${conEstimado(nombreClase(pe.clasificacion), true)}`)}${pe.coincide === false ? noCoincide('la resolución') : pe.coincide ? ' · coincide con la resolución' : ''}` : ''));
   }
   // La resolución leída.
   const rev = d.revision || {}, archivo = r.tomo ? `${r.tomo.archivo} (páginas ${(Number(r.tomo.desde) || 0) + 1} a ${(Number(r.tomo.hasta) || 0) + 1})` : r.archivo;
@@ -3943,25 +4089,27 @@ function loQueSeSabe(r){
     : !g.cuenta_normalizada ? fila('Catastro', 'sin cuenta para consultar' + (g.ubicacion_aproximada ? ': ubicado aproximadamente por la localidad' : ''), true)
     : fila('Catastro', 'sin consultar', true);   // el botón «Ubicar en Catastro» va arriba, junto a «No está en el mapa»
   // El Padrón del Registro (cruce por nombre) y el inventario de expedientes digitalizados de la UEST.
-  const i = d.inscripcion, padron = fila('Padrón', esc(padronTexto(d)), !i || i.estado === 'NO_FIGURA_EN_PADRON' || i.estado === 'SIN_NOMBRE_PARA_CRUZAR' || sinResolucionPlanilla(d) || cerrado(d));
-  const v = r.inventario, contra = est ? 'la planilla' : 'la resolución', coincide = (x, que) => x === false ? ` (${que}NO coincide con ${contra})` : x ? ` (${que}coincide)` : '';
-  const inventario = v ? fila('Inventario', esc(trozos([v.estado_digitalizacion, 'cuenta ' + (v.cuenta || 'sin cuenta') + coincide(v.cuenta_coincide, ''), 'resolución N° ' + (v.nro_resolucion || 'sin número') + coincide(v.resolucion_coincide, ''),
-      v.iniciador && 'SUAC: ' + v.iniciador + (v.dni ? ' DNI ' + v.dni : '') + coincide(v.dni_coincide, 'DNI ')])))
-    : fila('Inventario', hayInventario() ? 'no está en el inventario cargado' : 'no cargado', true);
+  const i = d.inscripcion, padron = fila('Registro', esc(padronTexto(d)), !i || i.estado === 'NO_FIGURA_EN_PADRON' || i.estado === 'SIN_NOMBRE_PARA_CRUZAR' || sinResolucionPlanilla(d) || cerrado(d));
+  const v = r.inventario, contra = est ? 'la planilla' : 'la resolución', coincide = (x, que) => x === false ? ` (${que}no coincide)` : x ? ` (${que}coincide)` : '';
   const inventarioRojo = v && (v.cuenta_coincide === false || v.resolucion_coincide === false || v.dni_coincide === false);
+  const inventario = v ? fila('Inventario', (contraInv ? `<b>${esc(v.nro_resolucion ? 'Resolución N° ' + v.nro_resolucion : 'Resolución')}${escaneada(r) ? ' escaneada' : ''}</b> · ` : '')
+      + esc(trozos([v.estado_digitalizacion, 'cuenta ' + (v.cuenta || 'sin cuenta') + coincide(v.cuenta_coincide, ''), !contraInv && 'resolución N° ' + (v.nro_resolucion || 'sin número') + coincide(v.resolucion_coincide, ''),
+      v.iniciador && 'SUAC: ' + v.iniciador + (v.dni ? ' DNI ' + v.dni : '') + coincide(v.dni_coincide, 'DNI ')]))
+      + (contraInv ? noCoincide('la planilla') : inventarioRojo ? noCoincide(contra) : ''))
+    : fila('Inventario', hayInventario() ? 'no está en el inventario cargado' : 'no cargado', true);
   // Los otros expedientes de la misma parcela: los primeros, con enlace; todos juntos, en la lista.
   const otros = mismaParcela(r), MAX = 8;
   const parcela = otros.length ? `<p class="parcela-misma">En la misma parcela (cuenta ${esc(g.cuenta_normalizada)}): <b>${plural(otros.length, 'expediente más', 'expedientes más')}</b> · `
     + otros.slice(0, MAX).map(x => `<a href="#" data-abrir="${esc(x.hash)}">${esc(x.derivado.expediente || 'sin número')}</a> <span>(${esc(resultadoYOrigen(x))})</span>`).join(' · ')
     + (otros.length > MAX ? ` · y ${miles(otros.length - MAX)} más` : '') + ` · <a href="#" data-cuenta="${esc(g.cuenta_normalizada)}">verlos juntos en la lista</a></p>` : '';
   // El control con IA (solo si se hizo): si coincide, cuándo; si no, las dos lecturas, con lo que difiere en rojo.
-  const ia = r.control_ia ? fila('Control con IA', controlIATexto(r), dudaIA(r) ? 'rojo' : false) : '';
+  const ia = r.control_ia ? fila('Control con IA', controlIATexto(r) + (dudaIA(r) ? noCoincide('la lectura por texto') : '')) : '';
   // Plegado, salvo que algo no coincida (la IA leyó otra cosa, la planilla estimaba otro resultado, el inventario) o que la
   // persona lo haya abierto en otra ficha: entonces queda abierto.
-  const alerta = dudaIA(r) || !!(r.planilla_estimaba && r.planilla_estimaba.coincide === false && !est) || inventarioRojo;
-  return `<details class="sabe"${alerta || sabeAbierto ? ' open' : ''}><summary>Qué dice cada fuente</summary><dl>${planilla || ''}${resolucion}${ia}${catastro}${padron}${inventarioRojo ? inventario.replace('<dd>', '<dd class="no-coincide">') : inventario}</dl></details>${parcela}`;
+  const alerta = dudaIA(r) || !!(r.planilla_estimaba && r.planilla_estimaba.coincide === false && !est) || inventarioRojo || contraInv;
+  return `<details class="sabe"${alerta || sabeAbierto ? ' open' : ''}><summary>De dónde sale cada dato</summary><dl>${planilla || ''}${resolucion}${ia}${inventario}${catastro}${padron}</dl></details>${parcela}`;
 }
-/** «Qué dice cada fuente» queda como lo dejó la persona: si lo abrió en una ficha, las siguientes se abren abiertas. */
+/** «De dónde sale cada dato» queda como lo dejó la persona: si lo abrió en una ficha, las siguientes se abren abiertas. */
 let sabeAbierto = false;
 document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('#filas details.sabe>summary'); if(s) sabeAbierto = !s.parentElement.open; });
 /** El renglón "Control con IA" de la ficha: cuándo la volvió a leer la IA, si coincide y, si no, las dos lecturas. */
@@ -4732,11 +4880,11 @@ function repintarTemaRes(){
   R.capaFlor.eachLayer(c => { if(c.u) c.setStyle(E[c.u.ce + c.u.g]); else c.setStyle({ color: E.cerco.color, fillColor: E.cerco.fillColor }); });
   if(R.dep) ponerPuntos();
 }
-/** Las líneas del cartel de un punto: el expediente, el resultado con su certeza y el lugar. */
+/** Las líneas del cartel de un punto: el resultado con su certeza, el nombre, el expediente, dónde queda y lo que falta (como el globo). */
 function tipPunto(u){
-  const d = u.r.derivado, l = loc(d);
-  return [d.expediente || 'Sin número de expediente', `${NOMBRE_RES[u.g]} · ${NOMBRE_CERT[u.ce]}`, l !== '(SIN LOCALIDAD)' ? depLindo(l) : null,
-    d.geo && d.geo.ubicacion_aproximada ? 'ubicación aproximada: la localidad' : null].filter(Boolean);
+  const d = u.r.derivado, [, , texto, cert] = resultadoMarca(u.r);
+  return [`${texto} · ${cert}`, d.rogante_principal || null, d.expediente || 'Sin número', dondeTexto(d, true) || null,
+    d.geo && d.geo.ubicacion_aproximada ? 'ubicación aproximada: la localidad' : null, faltaTexto(u.r)].filter(Boolean);
 }
 /** Abre un departamento en el mapa del Resumen: vuela hasta él y, al llegar, pone sus expedientes. porTeclado: el foco pasa a «‹ Toda la provincia». */
 function abrirDepMapa(clave, { animar = true, porTeclado = false } = {}){
@@ -5036,17 +5184,17 @@ function pintarTabla(){
   $('filas').innerHTML = pag.map(r => {
     const d = r.derivado, c = cl(d), est = deLaPlanilla(r), pe = r.planilla_estimaba;
     const marcas = (d.senales || []).filter(s => !/COMPARTID|NOMBRE_SEGUN_OCR/.test(s)).map(senal).concat(r.inventario && (r.inventario.cuenta_coincide === false || r.inventario.resolucion_coincide === false) ? ['difiere del inventario'] : []).join(' · ');
-    const lugar = esc([d.geo && d.geo.dep_nombre, mz(d)].filter(Boolean).join(' · '));
+    const lugar = esc([d.geo && d.geo.dep_nombre, mz(d)].filter(Boolean).join(' · ')), donde = dondeTexto(d, false);
     // Lo que no está en el mapa lo dice así («sin ubicar» es solo lo que no tiene coordenadas): la ficha dice por qué (y
     // el enlace la abre y lo marca).
     const verMapa = enElMapa(r) ? `<a href="#" class="ver-mapa" data-ver-mapa="${esc(r.hash)}" title="Ver este expediente en el mapa">Ver en el mapa</a>`
       : `<a href="#" class="ver-mapa sin-ubicar" data-ver-mapa="${esc(r.hash)}" title="La ficha dice por qué">no está en el mapa</a>`;
     return `<tr class="fila ${d.revision && d.revision.revisado ? 'rev' : ''}" data-i="${registros.indexOf(r)}">
-      <td class="exp"><span class="nro">${esc(d.expediente || '—')}</span><div class="mini">${esc(d.resolucion_numero ? d.resolucion_numero + '/' + (d.resolucion_anio || '') : '')}</div><div class="mini solo-movil">${esc(d.rogante_principal || '')}${marcas ? '<br>' + esc(marcas) : ''}</div><div class="mini sin-col-lugar">${esc([loc(d), d.geo && d.geo.dep_nombre].filter(Boolean).join(' · '))} · ${verMapa}</div></td>
+      <td class="exp"><span class="nro">${esc(d.expediente || '—')}</span><div class="mini">${esc(d.resolucion_numero ? d.resolucion_numero + '/' + (d.resolucion_anio || '') : '')}</div><div class="mini solo-movil">${esc(d.rogante_principal || '')}${marcas ? '<br>' + esc(marcas) : ''}</div><div class="mini sin-col-lugar">${esc([loc(d), d.geo && d.geo.dep_nombre].filter(Boolean).join(' · '))} · ${verMapa}${donde ? `<span class="donde">${esc(donde)}</span>` : ''}</div></td>
       <td class="col-rog">${esc(d.rogante_principal || '—')}${d.cantidad_rogantes > 1 ? ` <span class="mini">+${d.cantidad_rogantes - 1}</span>` : ''}${marcas ? `<div class="mini">${esc(marcas)}</div>` : ''}</td>
       <td><b>${esc(d.posee_desde ? d.posee_desde.slice(0, 4) : '—')}</b><div class="mini">${!d.posee_desde ? '' : d.posee_desde_precision === 'anio' ? 'año aprox.' : d.posee_desde_precision === 'mes' ? 'mes ' + esc(d.posee_desde.slice(5, 7)) : esc(d.posee_desde.slice(8, 10) + '/' + d.posee_desde.slice(5, 7))}</div></td>
       <td>${tagDe(c, est, certeza(r) === 'controlado', d, marcaDe(r) === 'sinLeer')}${tagInsc(d)}${conDudas(r) ? ' <span class="tag p-r">Con dudas</span>' : ''}${!est && chocaConPlanilla(r) ? `<span class="nota-roja">la planilla estimaba ${esc(nombreClase(pe.clasificacion))}${pe.posee_desde ? ' (' + esc(pe.posee_desde.slice(0, 4)) + ')' : ''}</span>` : ''}</td>
-      <td class="col-sec">${esc(loc(d))}${lugar ? `<div class="mini">${lugar}</div>` : ''}<div>${verMapa}</div></td>
+      <td class="col-sec">${esc(loc(d))}${donde ? `<div class="mini donde">${esc(donde)}</div>` : ''}${lugar ? `<div class="mini">${lugar}</div>` : ''}<div>${verMapa}</div></td>
       <td>${pildoraPaso(proximoPaso(r))}</td>
     </tr>`;
   }).join('');
@@ -5129,81 +5277,131 @@ function abrirFichaDe(hash){
   return tr ? abrirFicha(tr) : null;
 }
 /**
- * La ficha de un expediente, leído o estimado con la planilla: arriba el resultado con su marca de certeza, la escalera
- * y la fecha que manda; después "Qué dice cada fuente" (cinco renglones fijos) y los de la misma parcela; al pie, el PDF
- * y el control contra el documento (solo quien puede controlar, y solo lo leído: lo estimado no tiene nada que controlar).
+ * La ficha de un expediente, leído o estimado con la planilla: arriba quién es y dónde; el resultado con su marca de
+ * certeza, desde cuándo posee y qué tan lejos está del corte, y los tres pasos (estimado, leído, controlado); después
+ * «Lo que sigue», una sola acción; plegado, «De dónde sale cada dato» (una fila por fuente) y los de la misma parcela; al
+ * pie, el control contra el documento (solo quien puede controlar, y solo lo leído): con el PDF abierto queda fijo abajo.
  */
 function fichaHTML(r){
-  const d = r.derivado, est = deLaPlanilla(r);
-  // Un solo botón lleno: con el control abajo, el principal es «Guardar» y el del PDF va con borde.
-  const controla = !est && puedeRevisar(), cls = 'boton-ver' + (controla ? ' sec' : '');
-  const pdf = est ? '' : SERVIDOR && !WEB ? `<div class="acciones ficha-pdf"><a class="${cls}" href="/api/documento?id=${encodeURIComponent(r.hash)}" target="_blank" rel="noopener">Ver la resolución original</a><span class="mini">se abre en otra pestaña</span></div>`
-    : WEB ? (r.pdf_web ? `<div class="acciones ficha-pdf"><button class="${cls}" data-verpdf="${esc(r.pdf_web)}" data-desde="${r.tomo ? Number(r.tomo.desde) || 0 : ''}" data-hasta="${r.tomo ? Number(r.tomo.hasta) || 0 : ''}" data-nombre="${esc(r.archivo || '')}" data-exp="${esc(d.expediente || '')}" data-reg="${esc(r.hash)}">Ver la resolución original</button></div>`
-      : `<p class="mini ficha-pdf">El PDF de esta resolución todavía no está guardado en la web.${puedeCargar() ? ' Subilo en «Cargar y cruzar»: si ya estaba leído, no se vuelve a leer.' : ''}</p>`) : '';
-  return cabFicha(r) + loQueSeSabe(r) + pdf + (controla ? controlHTML(r) : '');
+  const controla = !deLaPlanilla(r) && puedeRevisar();
+  return cabFicha(r) + loQueSigue(r, controla) + loQueSeSabe(r) + (controla ? controlHTML(r) : '');
 }
-/**
- * Arriba de la ficha: quién y dónde, el resultado con su marca, la fecha que manda (de dónde sale y el corte), la escalera
- * Estimado → Leído → Controlado (dice cómo se llegó al resultado), el próximo paso y el mapa.
- */
+/** Arriba de la ficha: el expediente chico, el nombre grande, dónde queda la parcela, el departamento y la cuenta, «Ver en el mapa»; el resultado y los pasos. */
 function cabFicha(r){
-  const d = r.derivado, est = deLaPlanilla(r), c = cl(d), k = certeza(r), g = d.geo || {}, p = proximoPaso(r);
+  const d = r.derivado, est = deLaPlanilla(r), g = d.geo || {};
   const nombre = d.rogante_principal || ((r.extraido || {}).rogantes || [])[0] && r.extraido.rogantes[0].apellido_nombre || '';
-  const lugar = [loc(d) !== '(SIN LOCALIDAD)' ? loc(d) : null, g.dep_nombre, g.cuenta_normalizada ? 'cuenta ' + g.cuenta_normalizada : 'sin cuenta'].filter(Boolean).join(' · ');
-  const ctrl = enModoControl() && !est && puedeRevisar() ? lugarEnControl(r) : null;
+  const donde = dondeTexto(d, true), lugar = [g.dep_nombre ? 'Departamento ' + depLindo(g.dep_nombre) : null, g.cuenta_normalizada ? 'cuenta ' + g.cuenta_normalizada : 'sin cuenta'].filter(Boolean).join(' · ');
+  const ctrl = enModoControl() && !est && puedeRevisar() ? lugarEnControl(r) : null, m = fichaMapa(r);
   return `<div class="ficha-cab">
     ${ctrl && ctrl.n ? `<p class="mini pos-control"><b>${miles(ctrl.n)} de ${miles(ctrl.de)}</b> · Controlar contra el PDF${ctrl.sig ? ' · siguiente: ' + esc(ctrl.sig.derivado.expediente || 'sin número') : ' · es la última'}</p>` : ''}
-    <div class="ficha-quien"><h3>${esc(d.expediente || 'Sin número de expediente')}${nombre ? ' · ' + esc(nombre) : ''}${d.cantidad_rogantes > 1 ? ` <span class="mini">y ${miles(d.cantidad_rogantes - 1)} más</span>` : ''}</h3><p class="mini">${esc(lugar)}</p></div>
-    <div class="linea-res">${tagDe(c, est, k === 'controlado', d, marcaDe(r) === 'sinLeer')}</div>
-    <p class="fecha-manda">${fechaQueManda(r)}</p>
-    ${escalera(r)}
-    <p class="paso-ficha">Próximo paso: <b>${esc(pasoFicha(r, p))}</b></p>
-    ${fichaMapa(r)}
+    <div class="ficha-top"><div class="ficha-quien"><span class="fq-exp">Expediente ${esc(d.expediente || 'sin número')}</span><h3>${nombre ? esc(nombre) : 'Sin nombre leído'}${d.cantidad_rogantes > 1 ? ` <span class="mini">y ${miles(d.cantidad_rogantes - 1)} más</span>` : ''}</h3>${donde ? `<p class="ficha-donde"><span>Dónde queda:</span> ${esc(donde)}</p>` : ''}<p class="mini">${esc(lugar)}</p></div>${m.arriba}</div>
+    ${m.abajo}
+    <div class="ficha-res-fila">${cajaResultado(r)}${escalera(r)}</div>
   </div>`;
 }
-/** El próximo paso de un solo expediente, para quien lo hace y, sin tono de orden, para quien consulta. */
-const PASO_FICHA = { PDF: ['Conseguir el PDF de la resolución', 'Falta el PDF de la resolución'], LEER: ['Leerla con IA o a mano', 'Falta leerla'],
-  CONTROLAR: ['Controlarla contra el PDF', 'Falta controlarla contra el documento'], PADRON: ['Confirmar en el Padrón a mano', 'Falta confirmar el Padrón'],
-  SIN_RES: ['Ninguno por ahora: según la planilla, todavía no hay resolución', 'Ninguno por ahora: según la planilla, todavía no hay resolución'],
-  CERRADO: ['Ninguno: según la planilla, el trámite está anulado o archivado', 'Ninguno: según la planilla, el trámite está anulado o archivado'], NADA: ['Sin pendientes', 'Sin pendientes'] };
-function pasoFicha(r, p){
-  if(!p) return 'el de la estimación de este expediente: este PDF no dice desde cuándo posee';
-  const t = PASO_FICHA[p][puedeCargar() ? 0 : 1];
-  // Un estimado con un PDF de trámite o una cédula: falta el de la resolución que ordena la inscripción.
-  return p === 'PDF' && r.leida_aparte ? t + ` que ordena la inscripción (el cargado es ${r.leida_aparte.tipo === 'CEDULA_NOTIFICACION' ? 'una cédula' : r.leida_aparte.tipo === 'RESOLUCION_TRAMITE' ? 'de trámite' : 'de otro tipo'})` : t;
+/**
+ * El recuadro del resultado: en grande, con el color del sistema (celeste elegible, rojo no elegible, gris sin fecha,
+ * dorado en el borde, gris claro hueco lo que no se cuenta) y la marca de certeza (punteado estimado, hueco PDF sin leer,
+ * lleno leído, tilde controlado), con su etiqueta; debajo, desde cuándo posee, el corte y qué tan lejos está.
+ */
+function cajaResultado(r){
+  const d = r.derivado, [fam, k, texto, cert] = resultadoMarca(r), x = fam === 'x';
+  const titulo = x ? (cerrado(d) ? `la planilla de trámites lo registra como ${nombreCerrado(d).toLowerCase()}` : 'la resolución no ordena la inscripción') : queEsElegible();
+  return `<div class="res-caja rc-${fam} rc-${k}" title="${esc(titulo)}">
+    <div class="linea-res"><i class="rc-marca" aria-hidden="true">${k === 'controlado' ? '✓' : ''}</i><b class="rc-res">${esc(texto)}</b><span class="rc-cert">${cert}</span>${x ? '<span class="mini">no se cuenta</span>' : ''}</div>
+    <p class="fecha-manda">${fechaQueManda(r)}</p>
+  </div>`;
 }
-/** La escalera Estimado → Leído → Controlado. Sin planilla cargada (y en el kit) no hay estimación: empieza en Leído. */
+/** Los tres pasos: Estimado con la planilla → Leer la resolución → Controlar contra el PDF. Los hechos, llenos. Sin planilla cargada (y en el kit), dos. */
 function escalera(r){
-  const d = r.derivado, est = deLaPlanilla(r), k = certeza(r), rev = d.revision || {};
-  // La tilde es solo de controlado (la marca de certeza es una sola): Estimado va punteado y Leído lleno, sin tilde.
-  const paso = (t, cls, nota) => `<span class="esc ${cls}">${t}${nota ? ': ' + nota : cls === 'hecho' ? ' ✓' : ''}</span>`;
-  const pasos = [];
-  if(hayPlanilla()) pasos.push(est || r.planilla_estimaba ? paso('Estimado', 'est') : paso('Estimado', '', r.en_planilla ? 'la planilla no traía con qué' : 'no figura en la planilla'));
-  pasos.push(est ? paso('Leído', '', r.leida_aparte ? 'el PDF cargado no dice la posesión' : 'falta') : r.fuente === 'texto_incompleto' ? paso('Leído', '', 'falta (el texto del PDF no alcanzó)')
-    : paso(r.fuente === 'modelo' ? 'Leído con IA' : 'Leído automáticamente', 'hecho lei'));   // lleno sin tilde, como la marca de leído
-  pasos.push(est ? paso('Controlado', '', 'falta') : k === 'controlado' ? paso(rev.vale ? 'Controlado (elegida la lectura ' + (rev.vale === 'ia' ? 'de la IA)' : 'por texto)') : rev.revisado ? 'Controlado a mano' : 'Controlado con IA', 'hecho')
-    : dudaIA(r) ? paso('Controlado', 'duda', 'con dudas: la IA leyó otra cosa') : rev.dudas ? paso('Controlado', 'duda', 'con dudas') : paso('Controlado', '', 'falta'));
-  return `<div class="escalera" aria-label="Certeza">${pasos.join('<span aria-hidden="true">→</span>')}</div>`;
+  const d = r.derivado, est = deLaPlanilla(r), k = certeza(r), rev = d.revision || {}, pasos = [];
+  if(hayPlanilla()) pasos.push(est || r.planilla_estimaba ? ['Estimado con la planilla', 'hecho est'] : ['Estimado con la planilla', 'no', r.en_planilla ? 'la planilla no traía con qué' : 'no figura en la planilla']);
+  pasos.push(!est && r.fuente !== 'texto_incompleto' ? [r.fuente === 'modelo' ? 'Leída con IA' : 'Leída automáticamente', 'hecho lei']
+    : ['Leer la resolución', '', est && r.leida_aparte ? 'el PDF cargado no dice la posesión' : !est ? 'el texto del PDF no alcanzó' : '']);
+  pasos.push(est ? ['Controlar contra el PDF', ''] : k === 'controlado' ? [rev.vale ? 'Controlada: elegida la lectura ' + (rev.vale === 'ia' ? 'de la IA' : 'por texto') : rev.revisado ? 'Controlada a mano' : 'Controlada con IA', 'hecho ctrl']
+    : dudaIA(r) ? ['Controlar contra el PDF', 'duda', 'con dudas: la IA leyó otra cosa'] : rev.dudas ? ['Controlar contra el PDF', 'duda', 'con dudas'] : ['Controlar contra el PDF', '']);
+  return `<ol class="escalera" aria-label="Certeza">${pasos.map(([t, cls, nota], i) => `<li class="esc ${cls}"><span class="pf-n" aria-hidden="true">${cls.includes('ctrl') ? '✓' : i + 1}</span><span class="pf-t">${esc(t)}${nota ? `<span class="mini">${esc(nota)}</span>` : ''}</span></li>`).join('')}</ol>`;
 }
-/** La fecha que manda el resultado y de dónde sale: de la resolución, corregida a mano, o estimada con la planilla. */
+/** "2003" (año aproximado), "03/2003" o "14/03/2003": la fecha de posesión, corta, con la precisión que tiene. */
+function fechaCorta(d){
+  if(!d.posee_desde) return '—';
+  const [a, m, di] = String(d.posee_desde).split('-'), p = d.posee_desde_precision;
+  return p === 'anio' ? a : p === 'mes' ? `${m}/${a}` : `${di}/${m}/${a}`;
+}
+/** "13 años antes del corte: lejos del borde", "a 5 meses del corte: en el borde". El borde es el de la clasificación. */
+function distanciaCorte(d, limiteIso, palabra){
+  const pd = /^\d{4}-\d{2}-\d{2}/.test(d.posee_desde || '') ? d.posee_desde.slice(0, 10).split('-').map(Number) : null, li = /^\d{4}-\d{2}-\d{2}/.test(limiteIso || '') ? limiteIso.slice(0, 10).split('-').map(Number) : null;
+  if(!pd || !li) return '';
+  let meses = (li[0] - pd[0]) * 12 + (li[1] - pd[1]); if(meses > 0 && li[2] < pd[2]) meses--; else if(meses < 0 && li[2] > pd[2]) meses++;
+  const a = Math.abs(meses), cuanto = a < 24 ? plural(a, 'mes', 'meses') : plural(Math.floor(a / 12), 'año', 'años');
+  if(cl(d).endsWith('_BORDE')) return a ? `a ${cuanto} del ${palabra}: en el borde` : `en el mes del ${palabra}: en el borde`;
+  return `${cuanto} ${meses > 0 ? 'antes' : 'después'} del ${palabra}: lejos del borde`;
+}
+/**
+ * Debajo del resultado: «Posee desde 2003 · corte 20/11/2016» y, chico, la distancia al corte y de dónde sale la fecha (la
+ * resolución, corregida a mano, o estimada con la planilla, que nunca se presenta como firme).
+ */
 function fechaQueManda(r){
   const d = r.derivado, est = deLaPlanilla(r), cfg = config(), rev = d.revision || {}, pl = r.planilla || {};
-  const corte = cfg.regla === 'CORTE_FIJO' ? 'corte ' + esc(isoATexto(cfg.fechaCorte)) : 'diez años de posesión al día de hoy';
+  const fijo = cfg.regla === 'CORTE_FIJO', palabra = fijo ? 'corte' : 'límite';
+  const limiteIso = fijo ? cfg.fechaCorte : (d.elegibilidad && d.elegibilidad.fechaLimite) || '';
+  const corte = fijo ? `corte <b>${esc(isoATexto(cfg.fechaCorte))}</b>` : limiteIso ? `límite <b>${esc(isoATexto(limiteIso))}</b> (diez años)` : 'diez años de posesión al día de hoy';
   const res = [d.resolucion_numero ? 'Resolución N° ' + d.resolucion_numero : 'la resolución', d.resolucion_fecha ? 'del ' + isoATexto(d.resolucion_fecha) : ''].filter(Boolean).join(' ');
   const deRes = (/^la /.test(res) ? '' : 'la ') + res;
-  const de = est ? `estimada con la planilla de trámites: ingresó el ${isoATexto(pl.fecha_ingreso) || '—'} declarando ${pl.antiguedad == null ? '—' : String(pl.antiguedad).replace('.', ',')} años`
-    : rev.posee_desde && rev.vale === 'ia' ? `la que leyó la IA al controlarla, elegida${rev.revisor ? ' por ' + rev.revisor : ''} mirando ${deRes}`
-    : rev.posee_desde ? `corregida a mano${rev.revisor ? ' por ' + rev.revisor : ''} mirando ${deRes}`
-    : `de ${deRes}, ${r.fuente === 'modelo' ? 'leída con IA' : 'leída automáticamente'}`;
-  // Arriba la fecha que manda, en grande; abajo, chico, de dónde sale y el corte.
-  const dos = (fecha, nota) => `<b>${fecha}</b><span class="mini">${nota}</span>`;
+  const de = est ? `Sale de la planilla (ingresó en ${String(pl.fecha_ingreso || '').slice(0, 4) || '—'} declarando ${pl.antiguedad == null ? '—' : plural(String(pl.antiguedad).replace('.', ','), 'año', 'años')}); la resolución puede fijar otra fecha.`
+    : rev.posee_desde && rev.vale === 'ia' ? `Es la que leyó la IA al controlarla, elegida${rev.revisor ? ' por ' + rev.revisor : ''} mirando ${deRes}.`
+    : rev.posee_desde ? `Corregida a mano${rev.revisor ? ' por ' + rev.revisor : ''} mirando ${deRes}.`
+    : `Sale de ${deRes}, ${r.fuente === 'modelo' ? 'leída con IA' : 'leída automáticamente'}.`;
+  const dos = (arriba, nota) => `<span class="fm-fecha">${arriba}</span><span class="mini">${nota}</span>`;
   // Un trámite anulado o archivado no se evalúa: la fecha estimada (si la hay) se muestra, pero no manda ningún resultado ni va con el corte.
-  const noSeEvalua = `no se evalúa: ${esc(nombreCerrado(d).toLowerCase())} según la planilla`;
-  if(est && cerrado(d)) return d.posee_desde ? dos(`Fecha estimada: posee desde ${esc(fechaPosesion(d))} (estimado)`, `${esc(de)} · ${noSeEvalua}`)
-    : dos('Sin fecha estimada', `${esc(d.sin_estimar || 'la planilla no trae con qué estimarla')} · ${noSeEvalua}`);
-  if(!d.posee_desde) return dos('Sin fecha de posesión todavía', `${esc(est ? d.sin_estimar || 'la planilla no trae con qué estimarla' : r.fuente === 'texto_incompleto' ? 'falta leer la resolución' : 'la resolución leída no dice desde cuándo posee')} · ${corte}`);
-  return dos(`Posee desde ${esc(fechaPosesion(d))}${est ? ' (estimado)' : ''}`, `${esc(de)} · ${corte}`);
+  const noSeEvalua = `No se evalúa: ${esc(nombreCerrado(d).toLowerCase())} según la planilla.`;
+  if(est && cerrado(d)) return d.posee_desde ? dos(`Posee desde <b>${esc(fechaCorta(d))}</b> (estimado)`, noSeEvalua) : dos('Sin fecha estimada', noSeEvalua);
+  if(!d.posee_desde) return dos(`Sin fecha de posesión · ${corte}`, esc(est ? (d.sin_estimar || 'la planilla no trae con qué estimarla').replace(/^./, x => x.toUpperCase()) + '.' : r.fuente === 'texto_incompleto' ? 'Falta leer la resolución.' : 'La resolución leída no dice desde cuándo posee.'));
+  const dist = cl(d) === 'NO_APLICA' ? '' : distanciaCorte(d, limiteIso, palabra);
+  return dos(`Posee desde <b>${esc(fechaCorta(d))}</b> · ${corte}`, esc((dist ? dist.replace(/^./, x => x.toUpperCase()) + '. ' : '') + de));
 }
+/** El botón para ver el PDF de lo leído, o por qué no está (en la web, si todavía no se guardó). sec: con borde. */
+function botonPdf(r, sec){
+  const d = r.derivado, cls = 'boton-ver' + (sec ? ' sec' : '');
+  if(deLaPlanilla(r)) return { btn: '', nota: '' };
+  if(SERVIDOR && !WEB) return { btn: `<a class="${cls}" href="/api/documento?id=${encodeURIComponent(r.hash)}" target="_blank" rel="noopener" title="se abre en otra pestaña">Ver la resolución original</a>`, nota: '' };
+  if(WEB && r.pdf_web) return { btn: `<button class="${cls}" data-verpdf="${esc(r.pdf_web)}" data-desde="${r.tomo ? Number(r.tomo.desde) || 0 : ''}" data-hasta="${r.tomo ? Number(r.tomo.hasta) || 0 : ''}" data-nombre="${esc(r.archivo || '')}" data-exp="${esc(d.expediente || '')}" data-reg="${esc(r.hash)}">Ver la resolución original</button>`, nota: '' };
+  if(WEB) return { btn: '', nota: `El PDF todavía no está guardado en la web.${puedeCargar() ? ' Subilo en «Cargar y cruzar»: si ya estaba leído, no se vuelve a leer.' : ''}` };
+  return { btn: '', nota: '' };
+}
+/**
+ * «Lo que sigue»: una sola acción, según proximoPaso, con su botón (el PDF, Cargar y cruzar, el Padrón). Con el control
+ * debajo, el botón va con borde: el único lleno es «Guardar». Quien solo consulta ve lo que falta, sin tono de orden.
+ */
+function loQueSigue(r, controla){
+  const d = r.derivado, p = proximoPaso(r), est = deLaPlanilla(r), hace = puedeCargar(), v = r.inventario || {};
+  const pdf = botonPdf(r, controla), ir = (vista, t) => hace && SERVIDOR ? `<button class="boton-ver" data-ir-ficha="${vista}">${t}</button>` : '';
+  const nro = d.resolucion_numero || v.nro_resolucion;
+  let t, nota = '', boton = '', cls = 'ls-falta';
+  if(p === 'PDF'){
+    t = (hace ? 'Lo que sigue: conseguir el PDF de la resolución' : 'Falta el PDF de la resolución') + (nro ? ' N° ' + nro : '');
+    nota = planillaContraInventario(r) ? `La planilla dice que no hay resolución, pero el inventario tiene ${v.nro_resolucion ? 'la N° ' + v.nro_resolucion : 'una escaneada'}: una de las dos está mal.`
+      : r.leida_aparte ? `El PDF cargado ${r.leida_aparte.tipo === 'CEDULA_NOTIFICACION' ? 'es una cédula' : r.leida_aparte.tipo === 'RESOLUCION_TRAMITE' ? 'es de trámite' : 'es de otro tipo'}: falta el de la resolución que ordena la inscripción.`
+      : escaneada(r) ? 'El inventario dice que está escaneada.' : '';
+    boton = ir('cargar', 'Subir el PDF');
+  } else if(p === 'LEER'){
+    t = hace ? 'Lo que sigue: leer la resolución' : 'Falta leer la resolución';
+    if(est){ nota = 'El PDF cargado no se pudo leer' + (hace ? ': falta leerlo con IA (Configuración).' : '.'); boton = r.leida_aparte && r.leida_aparte.hash ? `<a href="#" class="boton-ver${controla ? ' sec' : ''}" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>` : ''; }
+    else { nota = r.fuente === 'texto_incompleto' ? 'El texto del PDF no alcanzó' + (hace ? ': leela con IA (Configuración) o a mano, con «Corregir la fecha».' : '.') : 'La resolución leída no dice desde cuándo posee' + (controla ? ': mirala en el PDF y corregí la fecha.' : '.'); boton = pdf.btn; }
+  } else if(p === 'CONTROLAR'){
+    t = dudaIA(r) ? (controla ? 'Lo que sigue: elegir cuál lectura vale' : 'Falta elegir cuál lectura vale') : controla ? 'Lo que sigue: controlarla contra el PDF' : 'Falta controlarla contra el documento';
+    nota = dudaIA(r) ? 'La IA leyó otra cosa que el texto.' + (controla ? ' Mirá el PDF y elegí abajo.' : '') : chocaConPlanilla(r) ? 'No coincide con lo que estimaba la planilla.' : '';
+    boton = pdf.btn;
+  } else if(p === 'PADRON'){
+    t = hace ? 'Lo que sigue: confirmar en el Padrón a mano' : 'Falta confirmar en el Padrón'; nota = 'El cruce por nombre dio más de una coincidencia.'; boton = ir('padron', 'Ir al Padrón');
+  } else if(p === 'SIN_RES'){ t = 'Ninguno por ahora: según la planilla, todavía no hay resolución'; cls = 'ls-nada'; }
+  else if(p === 'CERRADO'){ t = `Ninguno: según la planilla, el trámite está ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`; cls = 'ls-nada'; }
+  else if(p === 'NADA'){ t = 'Sin pendientes'; nota = cl(d) === 'NO_APLICA' ? 'No ordena la inscripción: no se cuenta.' : ''; cls = 'ls-nada'; boton = pdf.btn.replace('class="boton-ver"', 'class="boton-ver sec"'); }
+  else { t = 'Va con la estimación de su expediente'; nota = 'Este PDF no dice desde cuándo posee.'; cls = 'ls-nada'; boton = pdf.btn; }
+  if(!boton && pdf.nota && !est && p !== 'SIN_RES' && p !== 'CERRADO') nota = (nota ? nota + ' ' : '') + pdf.nota;
+  return `<div class="lo-que-sigue ${cls}"><div class="ls-txt"><b>${esc(t)}</b>${nota ? `<span class="mini">${esc(nota)}</span>` : ''}</div>${boton ? `<div class="acciones ficha-pdf">${boton}</div>` : ''}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ir-ficha]'); if(!b) return; e.preventDefault(); irPaso(b.dataset.irFicha); });
 /**
  * El control contra el documento, al pie de la ficha: Coincide · Corregir la fecha (dd/mm/aaaa, con el tipo) · Con
  * dudas, y la observación, obligatoria si cambia el resultado o si hay dudas. Firma quien ingresó: no se escribe.
@@ -5293,15 +5491,18 @@ function porQueNoEnMapa(r){
     : `la cuenta ${g.cuenta_normalizada} todavía no se consultó en Catastro`;
   return por + (aprox ? `. Está ubicado solo por la localidad (${loc(r.derivado)}): no se dibuja, se cuenta en "Por lugar"` : '');
 }
-/** "Ver en el mapa" en la ficha; si no se puede, por qué, y "Ubicar en Catastro" a quien puede cargar (si hay cuenta). */
+/**
+ * "Ver en el mapa" en la ficha, arriba a la derecha; si no se puede, por qué (debajo del lugar), y "Ubicar en Catastro" a
+ * quien puede cargar (si hay cuenta). Devuelve { arriba, abajo }.
+ */
 function fichaMapa(r){
   // Sin consultar, «Ubicar en Catastro» va siempre (a quien puede cargar). Lo que no encontró: en el kit se vuelve a
   // consultar; en la web se vuelve a probar solo pasados 30 días (antes no haría nada).
   const g = r.derivado.geo || {}, c = g.catastro || {}, noEncontro = !!(g.cuenta_normalizada && c.encontrada === false);
   const sinConsultar = !!(g.cuenta_normalizada && !c.encontrada && c.encontrada !== false);
   const ubicar = SERVIDOR && puedeCargar() && (sinConsultar || (!WEB && noEncontro)), btnUbicar = '<button class="sec" data-ubicar="1">Ubicar en Catastro</button>';
-  if(enElMapa(r)) return `<div class="acciones ficha-mapa"><button class="sec" data-ver-mapa="${esc(r.hash)}">Ver en el mapa</button>${ubicar && sinConsultar ? btnUbicar : ''}</div>`;
-  return `<p class="sin-mapa mini">No está en el mapa: ${esc(porQueNoEnMapa(r))}.${ubicar ? ' ' + btnUbicar : WEB && noEncontro ? ' Se vuelve a probar en Catastro pasados 30 días de la consulta.' : ''}</p>`;
+  if(enElMapa(r)) return { arriba: `<div class="acciones ficha-mapa"><a href="#" class="ver-en-mapa" data-ver-mapa="${esc(r.hash)}">Ver en el mapa</a>${ubicar && sinConsultar ? btnUbicar : ''}</div>`, abajo: '' };
+  return { arriba: '', abajo: `<p class="sin-mapa mini">No está en el mapa: ${esc(porQueNoEnMapa(r))}.${ubicar ? ' ' + btnUbicar : WEB && noEncontro ? ' Se vuelve a probar en Catastro pasados 30 días de la consulta.' : ''}</p>` };
 }
 /**
  * "Ver en el mapa" (en cada fila y en la ficha): pasa a Mapa, lo centra y abre su globo. Si no está en el mapa, abre la
@@ -5361,7 +5562,7 @@ function pintarPlanilla(){
   for(const r of registros){
     if(!deLaPlanilla(r)) continue;
     const d = r.derivado, c = cl(d), g = d.geo; n.total++;
-    if(c.startsWith('ELEGIBLE')){ n.ant++; if(c === 'ELEGIBLE_BORDE') n.antB++; if(conResolucion(d)) n.antCon++; }
+    if(c.startsWith('ELEGIBLE')){ n.ant++; if(c === 'ELEGIBLE_BORDE') n.antB++; if(conResolucion(r)) n.antCon++; }
     else if(c.startsWith('NO_ELEGIBLE')){ n.pos++; if(c === 'NO_ELEGIBLE_BORDE') n.posB++; }
     // Los anulados o archivados van aparte: no son elegibles, ni no elegibles, ni sin fecha, ni se cruzan con el Padrón.
     if(cerrado(d)) n.cerr++;
@@ -5417,10 +5618,11 @@ function pintarPlanilla(){
       <li>Hasta 30 comparadas se muestra «x de y», sin porcentaje.</li>
       ${dif != null ? `<li>Diferencia típica en el año de la posesión: ${plural(dif, 'año', 'años')}.</li>` : ''}</ul></details>`;
   // PEDIR LOS PDF: en un orden fijo, el mismo de la lista que se baja (paraPedir). El para qué sale de PARA_QUE.
-  const g = paraPedir(), total = g[0].length + g[1].length + g[2].length;
+  const g = paraPedir(), total = g.reduce((a, x) => a + x.length, 0);
   const paraQue = i => { const t = PARA_QUE[i].slice(PARA_QUE[i].indexOf(': ') + 2); return t.charAt(0).toUpperCase() + t.slice(1); };
   const pedir = [['Del borde, con la resolución escaneada', hayInventario() ? paraQue(0) + ', y ya está escaneada.' : 'Falta el inventario de digitalizados: sin él no se sabe cuáles están escaneadas.'],
-    ['Resto del borde', paraQue(1) + '.'], ['Muestra al azar', paraQue(2) + '.']];
+    ['La planilla y el inventario no coinciden', hayInventario() ? 'La planilla dice que no hay resolución y el inventario tiene una. ' + paraQue(1) + '.' : 'Sin el inventario de digitalizados no se puede saber.'],
+    ['Resto del borde', paraQue(2) + '.'], ['Muestra al azar', paraQue(3) + '.']];
   $('siaPedirCuerpo').innerHTML = pedir.map(([t, para], i) => `<li><span class="sp-num" aria-hidden="true">${i + 1}</span><span class="sp-pq"><b>${t}</b><span>${para}</span></span><b class="sp-pc">${miles(g[i].length)}</b></li>`).join('');
   $('btnSIALista').querySelector('span').textContent = `Bajar la lista (${miles(total)})`; if(!total) $('btnSIALista').disabled = true;
   // UBICACIÓN: lo de la parcela se dibuja en el mapa; lo ubicado por la localidad, no (se cuenta en "Por lugar"). Las
@@ -5454,6 +5656,7 @@ const COLUMNAS_EXCEL = [['certeza', 'Certeza'], ['expediente', 'Expediente'], ['
   ['superficie_poseida_m2', 'Superficie poseída (m²)'], ['estado_parcela', 'Estado de la parcela (Catastro)'], ['sup_mejoras_parcela', 'Superficie construida (m², Catastro)'], ['valuacion_parcela', 'Valuación (Catastro)'],
   ['inscripcion', 'Registro'], ['resolucion', 'Resolución N°'], ['fecha_resolucion', 'Fecha de la resolución'], ['dudas', 'Con dudas'], ['motivos', 'Motivos de las dudas'],
   ['senales', 'Señales'], ['grupo_domicilio', 'Grupo de domicilio compartido'], ['grupo_matricula', 'Grupo de matrícula compartida'], ['archivo', 'Archivo']];
+const DONDE_EXCEL = [['domicilio_parcela', 'Domicilio de la parcela', 'domicilio'], ['barrio', 'Barrio', 'barrio'], ['manzana', 'Manzana', 'manzana'], ['lote', 'Lote', 'lote']];
 const REGISTRO_EXCEL = { INSCRIPTA: 'Inscripta', PROVISORIA: 'Provisoria', OBSERVADA: 'Observada', NO_FIGURA_EN_PADRON: 'No figura en el Padrón (cruce por nombre)', AMBIGUO: 'Ambigua', SIN_NOMBRE_PARA_CRUZAR: 'Sin nombre para cruzar' };
 /** "1998-03-15" → "15/03/1998"; con precisión de mes, "03/1998"; de año, "1998" (no se inventa el día). */
 const fechaExcel = (f, prec) => { if(!f) return ''; const [a, m, d] = String(f).slice(0, 10).split('-'); return prec === 'anio' ? a : prec === 'mes' ? `${m}/${a}` : `${d}/${m}/${a}`; };
@@ -5474,15 +5677,20 @@ function certezaExcel(r){
 function planillaExcel(lista){
   const c = v => { const t = v == null ? '' : String(v); return /[";\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   // La columna "Resolución" (con o sin) va solo con la planilla de trámites: sin ella todo lo de la lista es una resolución.
-  const COLS = hayPlanilla() ? COLUMNAS_EXCEL : COLUMNAS_EXCEL.filter(([k]) => k !== 'con_resolucion');
+  let COLS = hayPlanilla() ? COLUMNAS_EXCEL : COLUMNAS_EXCEL.filter(([k]) => k !== 'con_resolucion');
+  // Dónde queda la parcela (no el domicilio del iniciador): cada columna va si algún expediente cargado tiene ese dato, así
+  // dos bajadas con filtros distintos traen las mismas columnas. Van después de las localidades.
+  const donde = DONDE_EXCEL.filter(([, , k]) => registros.some(r => r.derivado && partesDonde(r.derivado)[k]));
+  if(donde.length){ const i = COLS.findIndex(([k]) => k === 'localidad_resolucion') + 1; COLS = COLS.slice(0, i).concat(donde.map(([k, t]) => [k, t]), COLS.slice(i)); }
   const filas = lista.filter(r => r.derivado).map(r => {
-    const f = P.aFilaPlanilla(r), d = r.derivado, g = d.geo || {}, est = deLaPlanilla(r), rev = d.revision || {};
+    const f = P.aFilaPlanilla(r), d = r.derivado, g = d.geo || {}, est = deLaPlanilla(r), rev = d.revision || {}, pd = partesDonde(d);
     const o = Object.assign({}, f, {
+      domicilio_parcela: pd.domicilio, barrio: pd.barrio, manzana: pd.manzana, lote: pd.lote,
       certeza: certezaExcel(r),
       // Un documento que va con la estimación de su expediente no suma aparte en el Resumen: lo dice la fila (su expediente sale en otra, estimada).
       clasificacion: d.sigue_estimada ? 'Va con la estimación de su expediente (no se cuenta aparte)' : cerrado(d) ? mayus1(nombreDe(d)) : conEstimado(mayus1(nombreClase(f.clasificacion)), est),
       // Con o sin resolución, y de dónde sale: la resolución leída o lo que registra la planilla de trámites.
-      con_resolucion: !est ? (r.fuente === 'texto_incompleto' ? 'Con resolución (el PDF está cargado, sin leer del todo)' : 'Con resolución (leída)') : conResolucion(d) ? 'Con resolución (según la planilla)' : 'Sin resolución (según la planilla)',
+      con_resolucion: !est ? (r.fuente === 'texto_incompleto' ? 'Con resolución (el PDF está cargado, sin leer del todo)' : 'Con resolución (leída)') : planillaContraInventario(r) ? 'Con resolución (la registra el inventario, no la planilla)' : conResolucion(r) ? 'Con resolución (según la planilla)' : 'Sin resolución (según la planilla)',
       posee_desde: fechaExcel(d.posee_desde, d.posee_desde_precision),
       precision: !d.posee_desde ? '' : ({ anio: 'año aproximado', mes: 'mes', fecha: 'día' })[d.posee_desde_precision] || '',
       criterio: d.posesion_criterio ? CRITERIOS[d.posesion_criterio] || String(d.posesion_criterio).replace(/_/g, ' ').toLowerCase() : '',
@@ -5498,14 +5706,14 @@ function planillaExcel(lista){
 }
 $('expCsv').addEventListener('click', () => descargar('﻿' + planillaExcel(ordenar(vista)), 'expedientes_ley_pierri.csv', 'text/csv;charset=utf-8'));
 /**
- * La lista para pedir los PDF, en el orden de paraPedir(): del borde con la resolución escaneada, el resto del borde y la
- * muestra al azar, con la columna "Para qué". Sin nombres ni DNI: es para pedir los PDF.
+ * La lista para pedir los PDF, en el orden de paraPedir(): del borde con la resolución escaneada, los que la planilla da
+ * sin resolución y el inventario con una, el resto del borde y la muestra al azar, con la columna "Para qué". Sin nombres ni DNI: es para pedir los PDF.
  */
 $('btnSIALista').addEventListener('click', () => {
   const texto = { ELEGIBLE: 'elegible', ELEGIBLE_BORDE: 'elegible, en el borde', NO_ELEGIBLE: 'no elegible', NO_ELEGIBLE_BORDE: 'no elegible, en el borde', SIN_DATO: 'sin fecha' };
   const c = v => { const t = v == null ? '' : String(v); return /[";\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const filas = paraPedir().flatMap((grupo, i) => grupo.map(r => { const d = r.derivado, p = r.planilla || {};
-    const para = PARA_QUE[i] + (i < 2 && enMuestra(r) ? ' · también en la muestra al azar' : '');
+    const para = PARA_QUE[i] + (i < 3 && enMuestra(r) ? ' · también en la muestra al azar' : '');
     return [d.expediente, para, texto[cl(d)] || nombreClase(cl(d)), d.posee_desde ? d.posee_desde.slice(0, 4) : '', d.resolucion_numero || '', d.resolucion_fecha ? d.resolucion_fecha.split('-').reverse().join('/') : '', [p.estado, p.etapa].filter(Boolean).join(' · '), loc(d), d.geo && d.geo.dep_nombre || '', d.geo && d.geo.cuenta_normalizada || ''].map(c).join(';'); }));
   descargar('\ufeff' + ['Expediente;Para qué;Estimación;Posee desde (año);Resolución N°;Fecha de resolución;Trámite;Localidad;Departamento;Cuenta'].concat(filas).join('\r\n'), 'pedir_pdf_planilla_tramites.csv', 'text/csv;charset=utf-8');
 });
@@ -5952,27 +6160,35 @@ function puntosDelMapa(){
   for(const r of vista){ if(!enElMapa(r)){ sin++; continue; } const k = claveCoord(r.derivado.geo); if(!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(r); }
   return { grupos, sin };
 }
+/** Lo que falta en una frase corta, para el globo y el cartel de los mapas (sin códigos: el próximo paso en palabras). */
+function faltaTexto(r){
+  const p = proximoPaso(r), d = r.derivado;
+  return p === 'PDF' ? 'Falta: conseguir el PDF' : p === 'LEER' ? 'Falta: leer la resolución' : p === 'CONTROLAR' ? (dudaIA(r) ? 'Falta: elegir cuál lectura vale' : 'Falta: controlarla contra el PDF')
+    : p === 'PADRON' ? 'Falta: confirmar en el Padrón' : p === 'SIN_RES' ? 'Todavía sin resolución, según la planilla' : p === 'CERRADO' ? `No se cuenta: trámite ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`
+    : p === 'NADA' ? 'Sin pendientes' : 'Va con la estimación de su expediente';
+}
+/** El resultado de un expediente con su marca de certeza y su etiqueta, como en la ficha: [familia de color, marca, texto, etiqueta]. */
+function resultadoMarca(r){
+  const d = r.derivado, c = cl(d), k = marcaDe(r), x = cerrado(d) || c === 'NO_APLICA';
+  return [x ? 'x' : c.endsWith('_BORDE') ? 'b' : c.startsWith('ELEGIBLE') ? 'e' : c.startsWith('NO_ELEGIBLE') ? 'n' : 's', k,
+    cerrado(d) ? nombreCerrado(d) : c === 'REVISAR' ? 'Sin fecha' : VEREDICTOS[c] || 'Sin fecha',
+    { estimado: 'estimado', sinLeer: 'PDF sin leer', leido: 'leído', controlado: 'controlado' }[k]];
+}
 /**
- * El globo de una parcela: cuántos expedientes hay, la certeza de cada uno (estimado, leído o controlado) y lo que dice
- * cada fuente: la planilla, el Padrón, Catastro y el inventario. Se arma al abrirlo, con los primeros 25.
+ * El globo de una parcela: por cada expediente, el resultado con su marca, el nombre, el expediente, dónde queda (el
+ * domicilio de la parcela, el barrio, la manzana y el lote, la localidad), lo que falta y «Abrir la ficha». Con varios en el mismo punto, la misma tarjeta, más chica, en una lista que
+ * corre adentro del globo (los primeros 25).
  */
 function globoHTML(rs){
-  const ds = rs.map(r => r.derivado);
-  const nEst = rs.filter(deLaPlanilla).length, nSl = rs.filter(r => marcaDe(r) === 'sinLeer').length, nLei = rs.length - nEst - nSl, cuentas = new Set(ds.map(d => d.geo.cuenta_normalizada).filter(Boolean));
-      return `<div style="font-size:12.5px;max-width:100%"><b>${esc(loc(ds[0]))}</b>${mz(ds[0]) ? ' · ' + esc(mz(ds[0])) : ''}<br>` +
-      `<span class="globo-cuenta">${rs.length === 1 ? (nEst ? 'Un expediente, estimado con la planilla de trámites (no se leyó la resolución)' : nSl ? 'Un expediente, con el PDF cargado, sin leer del todo' : 'Un expediente, con la resolución leída')
-        : `${miles(rs.length)} expedientes en este punto: ` + (nEst === rs.length ? 'todos estimados con la planilla (no se leyó la resolución)' : nSl === rs.length ? 'todos con el PDF sin leer' : nLei === rs.length ? 'todos con la resolución leída'
-          : [nEst && `${plural(nEst, 'estimado', 'estimados')} con la planilla`, nSl && `${miles(nSl)} con el PDF sin leer`, nLei && `${miles(nLei)} con la resolución leída`].filter(Boolean).join(' · '))}</span><br>` +
-      (hayPadron() ? '' : '<span class="mini">Padrón del Registro: no cargado.</span><br>') +
-      // La lista corre adentro del globo: con varios en el mismo punto, el globo no tapa todo el mapa.
-      '<div class="globo-lista" style="margin-top:4px;display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;padding-right:4px">' + rs.slice(0, 25).map(r => { const d = r.derivado, c = marcaDe(r), ed = edificacion(d.geo && d.geo.catastro), pe = r.planilla_estimaba;
-        return `<div class="globo-exp"><a href="#" data-abrir="${esc(r.hash)}" style="font-weight:700">${esc(d.expediente || 'sin número')}</a> — ${esc(d.rogante_principal || '')}<br><span class="mini">`
-          + esc([cerrado(d) ? mayus1(nombreDe(d)) : mayus1(nombreClase(cl(d))) + (c === 'estimado' ? ' (estimado)' : c === 'controlado' ? ' · resolución leída y controlada' : c === 'sinLeer' ? ' · PDF sin leer' : ' · resolución leída'),
-            c !== 'estimado' && pe && pe.clasificacion && 'la planilla estimaba ' + nombreClase(pe.clasificacion), hayPadron() && 'Padrón: ' + padronTexto(d, true), ed && 'Catastro: ' + ed,
-            hayInventario() && 'Inventario: ' + (r.inventario ? r.inventario.estado_digitalizacion || 'figura' : 'no está')].filter(Boolean).join(' · '))
-          + (SERVIDOR && !WEB ? ` · <a href="/api/documento?id=${encodeURIComponent(r.hash)}" target="_blank" rel="noopener">ver PDF</a>` : '') + '</span></div>'; }).join('') + '</div>' +
-      (rs.length > 25 ? `<div class="mini" style="margin-top:6px">y ${miles(rs.length - 25)} más: ${cuentas.size === 1 ? `<a href="#" data-cuenta="${esc([...cuentas][0])}">verlos todos en la lista</a>` : `<a href="#" data-ver-loc="${esc(loc(ds[0]))}">ver los de ${esc(loc(ds[0]))} en la lista</a>`}.</div>` : '') +
-      `<div class="mini" style="margin-top:4px">Tocá el número para abrir la ficha.</div></div>`;
+  const tarjeta = (r, chica) => { const d = r.derivado, [fam, k, texto, cert] = resultadoMarca(r), lugar = dondeTexto(d, true);
+    return `<div class="gl-exp rc-${fam} rc-${k}${chica ? ' gl-chica' : ''}"><div class="gl-res"><i class="rc-marca" aria-hidden="true">${k === 'controlado' ? '✓' : ''}</i><b>${esc(texto)}</b><span class="rc-cert">${cert}</span></div>`
+      + (d.rogante_principal ? `<div class="gl-nom">${esc(d.rogante_principal)}</div>` : '')
+      + `<div class="gl-dato">${esc(d.expediente || 'Sin número')}</div>${lugar ? `<div class="gl-dato gl-donde">${esc(lugar)}</div>` : ''}<div class="gl-dato">${esc(faltaTexto(r))}</div>`
+      + `<button type="button" class="sec gl-abrir" data-abrir="${esc(r.hash)}">Abrir la ficha</button></div>`; };
+  if(rs.length === 1) return `<div class="globo">${tarjeta(rs[0], false)}</div>`;
+  const ds = rs.map(r => r.derivado), cuentas = new Set(ds.map(d => d.geo.cuenta_normalizada).filter(Boolean));
+  return `<div class="globo"><div class="gl-cab">${miles(rs.length)} expedientes en este punto</div><div class="globo-lista">${rs.slice(0, 25).map(r => tarjeta(r, true)).join('')}</div>`
+    + (rs.length > 25 ? `<div class="gl-dato gl-mas">y ${miles(rs.length - 25)} más: ${cuentas.size === 1 ? `<a href="#" data-cuenta="${esc([...cuentas][0])}">verlos todos en la lista</a>` : `<a href="#" data-ver-loc="${esc(loc(ds[0]))}">ver los de ${esc(depLindo(loc(ds[0])))} en la lista</a>`}.</div>` : '') + '</div>';
 }
 /*
  * El mapa grande se porta como el del Resumen y usa sus piezas (la escala de los departamentos, el lienzo de los puntos,
@@ -6036,6 +6252,10 @@ function armarMG(){
     d.querySelector('button').addEventListener('click', () => verProvinciaMG({ animar: true }));
     return d; } });
   new Ctl().addTo(m);
+  // El globo nunca queda tapado por un control (destaparGlobo): se mira al abrirlo, mientras se mueve el mapa y al cerrarlo.
+  let turnoGlobo = 0; const mirarGlobo = () => { if(turnoGlobo) return; turnoGlobo = requestAnimationFrame(() => { turnoGlobo = 0; destaparGlobo(); }); };
+  m.on('popupopen', () => { MG.globoAbierto = true; mirarGlobo(); }).on('popupclose', () => { MG.globoAbierto = false; destaparGlobo(); })
+    .on('move zoom resize', () => { if(MG.globoAbierto) mirarGlobo(); });
 }
 function sobreDepMG(clave){
   const m = MG.mapa; if(!m) return;
@@ -6158,7 +6378,22 @@ function ponerPuntosMG(luego){
 /** El globo de un punto: el de su parcela, con todos los que tiene. */
 function abrirGloboMG(c){
   const g = c.u.r.derivado.geo, rs = MG.porParcela.get(claveCoord(g)) || [c.u.r];
-  L.popup({ autoPanPaddingTopLeft: L.point(48, 10) }).setLatLng([Number(g.lat), Number(g.lon)]).setContent(globoHTML(rs)).openOn(MG.mapa);
+  // Al abrirse, el mapa se corre para que arriba quede lugar para «‹ Toda la provincia» (los controles del mapa van por
+  // encima del globo); en un mapa bajo, menos, para que el globo entre entero. Si igual queda debajo de un control, ese
+  // control se esconde mientras tanto (destaparGlobo).
+  const arriba = Math.min(130, Math.round(MG.mapa.getSize().y * 0.25));
+  L.popup({ autoPanPaddingTopLeft: L.point(48, arriba), autoPanPaddingBottomRight: L.point(10, 10) }).setLatLng([Number(g.lat), Number(g.lon)]).setContent(globoHTML(rs)).openOn(MG.mapa);
+}
+/**
+ * El globo nunca queda tapado: mientras esté abierto, cada control del mapa que lo pise («‹ Toda la provincia», acercar,
+ * la pantalla completa, las capas, la atribución) se esconde, y vuelve al cerrarse el globo o al correrlo de abajo. Si no,
+ * en el teléfono, tocar el primer expediente del globo tocaba «‹ Toda la provincia».
+ */
+function destaparGlobo(){
+  const m = MG.mapa; if(!m) return;
+  const c = m.getContainer(), g = MG.globoAbierto && c.querySelector('.leaflet-popup'), b = g && g.getBoundingClientRect();
+  c.querySelectorAll('.leaflet-control-container .leaflet-control').forEach(x => { const r = x.getBoundingClientRect();
+    x.classList.toggle('tapa-globo', !!b && r.width > 0 && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top); });
 }
 /** Con un Lugar elegido (o una búsqueda), el departamento donde está lo que se ve, y si no es el departamento entero, dónde encuadrar. */
 function lugarMG(){
@@ -6223,6 +6458,8 @@ window.PierriMapaGrande = {
   depEn(la, lo){ const z = depEnMG(la, lo); return z ? z.clave : null; },
   /** Acerca el mapa como lo haría la persona (con la rueda o los botones). */
   acercar(la, lo, z){ MG.mapa.setView([la, lo], z, { animate: false }); },
+  /** Corre el mapa como si la persona lo arrastrara (dx, dy en píxeles; el contenido se mueve al revés). */
+  correr(dx, dy){ MG.mapa.panBy([dx, dy], { animate: false }); },
 };
 /** "ver los de esta localidad en la lista" (globo con muchos): la lista con los mismos filtros, más esa localidad. */
 document.addEventListener('click', e => { const a = e.target.closest('[data-ver-loc]'); if(!a) return; e.preventDefault();
