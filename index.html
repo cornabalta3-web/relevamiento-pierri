@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-7DABK6SvFLNuRK4V8sTdji6lyTyeDSfoLy7HAiCeuhA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-/ajHDjqYw5Nvf6nYWDgQElVhkXAJ9vHocCi8q0cLDOE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -707,6 +707,39 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #filas .pp-falta{color:var(--ambar);background:var(--ambar2)} #filas .pp-ctrl{color:var(--info);background:var(--info2)}
 #filas .pp-nada{color:var(--gris);background:var(--gris2)} #filas .pp-listo{color:var(--texto2);background:transparent;border-color:var(--linea2)}
 #filas .ver-mapa.sin-ubicar{color:var(--texto2);font-weight:500;text-decoration-style:dotted}
+/* La tabla en tres columnas: quién y dónde, el resultado con desde cuándo posee, y el próximo paso. Arriba, en grande,
+   cuántos son («6.102 elegibles») y, chico, de qué está hecho; a la derecha, «Ordenar por» para lo que no tiene cabecera. */
+#subTabla{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0}
+#subTabla .lt-n{font-size:18px;font-weight:800;color:var(--texto);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#subTabla .lt-de{font-size:13px;color:var(--texto2)}
+#subTabla .lt-de:empty{display:none}
+#v-lista>.bajada .ordenar{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--texto2);margin:0}
+#v-lista>.bajada .ordenar select{font-size:13px;padding:6px 8px;max-width:min(300px,100%)}
+#v-lista table{table-layout:fixed}
+#v-lista th.c-exp{width:46%} #v-lista th.c-res{width:30%} #v-lista th.c-paso{width:24%}
+#filas>tr.fila>td{white-space:normal}
+#filas td.exp>.nro{font-size:14px;font-variant-numeric:tabular-nums;color:var(--texto)}
+#filas .fila-nombre{font-size:13.5px;color:var(--texto);font-weight:500;margin-top:2px;overflow-wrap:anywhere}
+#filas td.exp>.mini{font-weight:400}
+#filas .fila-lugar{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:3px;font-size:12px;color:var(--texto2);font-weight:400}
+#filas .fila-lugar>span+span::before{content:"·";margin-right:6px;color:var(--texto3)}
+#filas .fila-lugar .donde{color:var(--texto2);overflow-wrap:anywhere}
+#filas .fila-lugar .ver-mapa{font-weight:600}
+#filas td.res .tag{white-space:normal}
+#filas .fila-desde{margin-top:5px;color:var(--texto2);font-size:12.5px}
+@media (min-width:901px){#filas>tr.fila>td{padding:10px 14px}}
+/* En el teléfono cada fila es una tarjeta: arriba quién y dónde; abajo, el resultado y el próximo paso, uno al lado del otro. */
+@media (max-width:600px){
+  #v-lista thead{display:none}
+  #v-lista table,#filas{display:block}
+  #filas>tr.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;border-top:1px solid var(--linea)}
+  #filas>tr.fila>td{display:block;border:0;padding:10px 12px 0}
+  #filas>tr.fila>td.exp{grid-column:1/-1}
+  #filas>tr.fila>td.res,#filas>tr.fila>td.paso{padding:8px 12px 12px}
+  #filas>tr.fila>td.paso{text-align:right}
+  #filas>tr.det{display:block} #filas>tr.det>td{display:block}
+  #v-lista>.bajada .ordenar{width:100%} #v-lista>.bajada .ordenar select{flex:1}
+}
 #v-lista .pag{flex-wrap:wrap;gap:10px 16px;padding:12px 18px}
 #v-lista .pag .leyenda-cert{margin:0;flex:1 1 320px;gap:6px 16px;font-size:12px}
 #pagInfo{white-space:nowrap}
@@ -960,31 +993,45 @@ ol.sp-pedir{list-style:none;margin:0;padding:0;display:flex;flex-direction:colum
    · */
 
 /* ═══ CARGAR Y CONFIGURACIÓN ═══ */
-/* Cargar y cruzar: las tres fuentes en una sola tarjeta, una fila cada una (el ícono, el nombre con su último archivo, el
-   botón de cargar a la derecha) y, debajo, lo que dio el cruce. Lo que se mira de vez en cuando va plegado. */
-.fuentes{overflow:hidden}
-.fuente{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:16px;row-gap:14px;padding:20px 24px;align-items:start}
-.fuente+.fuente{border-top:1px solid var(--linea)}
+/* Cargar y cruzar: arriba el disco de SIPO (solo el administrador, en la web); debajo las tres fuentes, una tarjeta cada
+   una en fila (en el teléfono, apiladas): el ícono y el nombre, el último archivo, una cifra, el enlace a su detalle y
+   «Cargar». El detalle de cada una va debajo de las tarjetas, a lo ancho, y se abre con su enlace. */
+.fuentes-tit{font-size:15px;font-weight:600;color:var(--texto2);margin:4px 0 -6px}
+.fuentes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.fuente{display:flex;flex-direction:column;gap:10px;padding:20px;min-width:0;transition:border-color .12s,background .12s}
+.fuente.sobre{border-color:var(--acento);background:var(--info2)}
 .fu-ic{width:40px;height:40px;border-radius:var(--r2);background:var(--info2);color:var(--info);display:flex;align-items:center;justify-content:center;flex:none}
-.fu-cab{display:flex;flex-direction:column;gap:3px;min-width:0;align-self:center}
-.fu-cab h2{font-size:16px;font-weight:700;letter-spacing:0}
-.fu-cab .origen{font-size:12.5px;gap:4px 14px}
-.fu-cab .origen:empty{display:none}
-.fu-enlace button.enlace{padding:2px 0;font-size:13px;font-weight:600;align-self:flex-start;text-align:left}
-.fu-acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;align-self:center}
+.fu-cab{display:flex;align-items:center;gap:12px;min-width:0}
+.fu-cab h2{font-size:16px;font-weight:700;letter-spacing:0;margin:0}
+.fuente .ultimo{margin:0;font-size:13px;color:var(--texto2);overflow-wrap:anywhere}
+.fu-cifra{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.fu-cifra>b{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--texto);font-variant-numeric:tabular-nums}
+.fu-cifra>b.c-a{color:var(--ambar)}
+.fu-cifra>span{font-size:13.5px;font-weight:600;color:var(--texto)}
+.fu-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:2px}
+.fu-enlace button.enlace{padding:2px 0;font-size:13px;font-weight:600;text-align:left;min-height:32px}
+.fu-acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}
 .fu-acc>.mini{white-space:nowrap}
-.fu-cuerpo{grid-column:2/-1;display:flex;flex-direction:column;gap:12px;min-width:0}
-/* La dirección #cargar coincide con el id de la zona para soltar los PDF, que ahora va dentro de su fila: sin esto el
-   navegador baja hasta ella al entrar y el título y el aviso quedan encima. Mismo arreglo que #mapa. */
+.fu-acc button.ic{display:inline-flex;align-items:center;gap:8px}
+.fuente .fu-nota{margin:0;color:var(--texto2)}
+.fuente .fu-nota #cargarSub{display:block;margin-top:4px}
+.fuente .fu-nota .origen{margin-top:6px;font-size:12.5px;gap:4px 14px}
+.fuente .origen:empty{display:none}
+#padronProgreso{color:var(--texto2)}
+.det-fuente>.cabp{padding:14px 24px}
+.det-fuente>.cuerpo{padding:16px 24px 20px;gap:14px}
+.det-fuente .origen:empty{display:none}
+/* La dirección #cargar coincide con el id del botón «Cargar» de la tarjeta: sin esto el navegador baja hasta él al entrar
+   y el título queda arriba, fuera de la vista. Mismo arreglo que #mapa. */
 #cargar{scroll-margin-top:200vh}
-/* La zona para soltar los PDF: una franja punteada, con el ícono a la izquierda, que también se toca para elegirlos. */
+/* La franja para soltar los PDF, en el detalle: punteada, con el ícono a la izquierda. */
 #v-cargar .zona{display:flex;align-items:center;gap:14px;padding:14px 18px;text-align:left;border:1.5px dashed var(--linea2);border-radius:var(--r3);background:var(--suave)}
 #v-cargar .zona>svg{flex:none;color:var(--acento)}
 #v-cargar .zona-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-#v-cargar .zona strong{display:block;font-size:15px;font-weight:700;margin:0;color:var(--texto)}
+#v-cargar .zona strong{display:block;font-size:14px;font-weight:700;margin:0;color:var(--texto)}
 #v-cargar .zona #cargarSub{font-size:13px;color:var(--texto2)}
-#v-cargar .zona:hover,#v-cargar .zona.sobre{border-color:var(--acento);background:var(--info2)}
-#v-cargar .zona:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+#v-cargar .zona.sobre{border-color:var(--acento);background:var(--info2)}
+@media (max-width:1100px){.fuentes{grid-template-columns:minmax(0,1fr)}.fu-cifra>b{font-size:26px}}
 /* El cruce del Padrón y las cifras del inventario: un cuadro por cifra; los del Padrón se tocan y abren la lista. */
 .estados-padron{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}
 @media (max-width:420px){.estados-padron{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1009,24 +1056,80 @@ details.que-es>summary:focus-visible{outline:2px solid var(--foco);outline-offse
 .inv-dos>.panel{border-radius:var(--r3)}
 #mapaInv{height:420px;border-radius:var(--r3);border:1px solid var(--linea);background:var(--suave)}
 .inv-dos .leyenda{margin-top:2px;gap:6px 12px}
-/* El disco de SIPO: el mismo panel y los mismos textos, con el aspecto nuevo. */
-#cajaDisco .cabp{padding:16px 24px}
-#cajaDisco .disco-tit{display:flex;align-items:center;gap:12px}
+/* El disco de SIPO: el título con su estado; una línea de privacidad; los cuatro pasos con su estado (hecho, en curso,
+   falta); la cifra grande de lo mirado con Pausar/Seguir y la barra; los problemas y el resumen, plegados; «Más opciones». */
+#cajaDisco .disco-cab{padding:16px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+#cajaDisco .disco-tit{display:flex;align-items:center;gap:12px;min-width:0}
 #cajaDisco .disco-tit .fu-ic{background:var(--marca);color:#fff}
-#cajaDisco .cuerpo{gap:14px;padding:18px 24px 22px}
-.disco-candado{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--suave);border:1px solid var(--linea);border-radius:var(--r3)}
-.disco-candado>svg{flex:none;margin-top:2px;color:var(--texto-medio)}
-.disco-candado>div{display:flex;flex-direction:column;gap:6px;min-width:0}
-.disco-candado p{overflow-wrap:anywhere}
+#cajaDisco .disco-tit-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+#cajaDisco .disco-tit-t .sub{margin:0}
+.disco-pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;border-radius:99px;padding:5px 12px;background:var(--suave);color:var(--texto2)}
+.disco-pill:empty{display:none}
+.disco-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.disco-pill.dp-curso{background:var(--info2);color:var(--info)}
+.disco-pill.dp-hecho{background:var(--suave);color:var(--texto)}
+#cajaDisco .cuerpo{gap:16px;padding:18px 24px 22px}
+.disco-candado{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;background:var(--suave);border-radius:var(--r2)}
+.disco-candado>svg{flex:none;margin-top:1px;color:var(--acento)}
+.disco-candado p{margin:0;font-size:13px;line-height:1.5;color:var(--texto);overflow-wrap:anywhere}
+.disco-candado #discoPerfil{color:var(--texto2)}
 .disco-candado b{color:var(--texto)}
-#discoCarpeta{font-size:13.5px}
-#discoOpciones .disco-vel{margin-left:8px}
-#discoAyuda{max-width:880px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.disco-pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+.disco-pasos .dp{border:1px solid var(--linea);border-radius:var(--r3);padding:14px 16px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.disco-pasos .dp-ic{width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--linea2);display:flex;align-items:center;justify-content:center;flex:none}
+.disco-pasos .dp-t{font-size:14px;font-weight:700;color:var(--texto-medio)}
+.disco-pasos .dp-d{font-size:12.5px;color:var(--texto2);overflow-wrap:anywhere;line-height:1.45}
+.disco-pasos .dp-d:empty{display:none}
+.disco-pasos .dp.hecho .dp-ic{border:0;background:var(--marca);color:#fff}
+.disco-pasos .dp.hecho .dp-ic::before{content:"";width:10px;height:5px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg) translate(1px,-1px)}
+.disco-pasos .dp.hecho .dp-t{color:var(--texto)}
+.disco-pasos .dp.curso{border:2px solid var(--marca);background:var(--info2);padding:13px 15px}
+.disco-pasos .dp.curso .dp-ic{border:2px solid var(--marca);background:var(--blanco)}
+.disco-pasos .dp.curso .dp-ic::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--marca)}
+.disco-pasos .dp.curso .dp-t{color:var(--marca)}
+:root[data-tema="oscuro"] .disco-pasos .dp.curso .dp-t{color:var(--texto)}
+@media (prefers-color-scheme: dark){:root:not([data-tema="claro"]) .disco-pasos .dp.curso .dp-t{color:var(--texto)}}
+.disco-pasos .dp-acc:empty{display:none}
+.disco-carpeta-acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.disco-avance{display:flex;flex-direction:column;gap:10px}
+.da-rot{font-size:14px;font-weight:600;color:var(--texto2)}
+.da-fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px}
+#discoEstado{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;min-width:0;font-size:15px;color:var(--texto)}
 #discoEstado:empty{display:none}
+#discoEstado .da-n{font-size:20px;font-weight:600;color:var(--texto-medio);font-variant-numeric:tabular-nums}
+#discoEstado .da-n b{font-size:52px;line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--texto);margin-right:4px}
+#discoEstado .da-que{font-size:14px;color:var(--texto2)}
+#discoEstado .da-falta{font-size:17px;font-weight:700;color:var(--texto)}
+#discoEstado .da-sep{display:none}
+.da-acc{flex-wrap:nowrap}
+.da-acc button{min-height:44px;padding:0 20px;font-size:15px}
+.da-barra{height:12px;border-radius:6px;background:var(--linea);overflow:hidden}
+.da-barra>i{display:block;height:100%;width:0;background:var(--marca);border-radius:6px;transition:width .3s}
+.disco-opc{gap:6px 8px}
+.disco-opc .disco-vel{margin-left:8px}
+#discoAyuda{margin:0;max-width:900px;line-height:1.5}
+.disco-prob{display:flex;align-items:center;gap:10px;font-size:14px;padding:10px 14px;border:1px solid var(--linea);border-radius:var(--r3)}
+.disco-prob>svg{flex:none;color:var(--ambar)}
+.disco-prob a{font-weight:600}
 #discoProblemas .tabla-scroll{border:1px solid var(--linea);border-radius:var(--r3)}
+.disco-res{border:1px solid var(--linea);border-radius:var(--r3);padding:12px 16px;display:flex;flex-direction:column;gap:10px}
 #discoResumen:empty{display:none}
 #discoResumen{display:flex;flex-direction:column;gap:10px}
-.disco-pie{border-top:1px solid var(--linea);padding-top:14px}
+.dr-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+.dr-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 280px}
+.dr-t b{font-size:14px}
+.dr-t .mini{overflow-wrap:anywhere}
+.dr-texto>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--acento);min-height:32px;display:flex;align-items:center}
+.dr-texto[open]>summary{margin-bottom:8px}
+.dr-pie{gap:8px 12px}
+.dr-pie .mini:empty{display:none}
+details.disco-mas{border-top:1px solid var(--linea);padding-top:4px}
+details.disco-mas>summary{cursor:pointer;min-height:40px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;font-weight:600;color:var(--texto-medio)}
+details.disco-mas>summary>span{font-weight:400;color:var(--texto2)}
+details.disco-mas>summary:focus-visible{outline:2px solid var(--foco);outline-offset:2px;border-radius:6px}
+.disco-mas-cuerpo{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px}
+.disco-mas-cuerpo>p{margin:0}
 #btnDiscoBorrar,button.sec.peligro{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 45%,var(--linea2))}
 #btnDiscoBorrar:not(:disabled):hover,button.sec.peligro:not(:disabled):hover{background:var(--rojo2);border-color:var(--rojo)}
 /* Configuración: arriba, en grande, el criterio en uso; quien no lo puede cambiar no ve los campos. */
@@ -1044,14 +1147,20 @@ details.que-es>summary:focus-visible{outline:2px solid var(--foco);outline-offse
 details.con-cuidado{border-top:1px solid var(--linea);padding-top:12px}
 details.con-cuidado .acciones{margin-top:12px}
 @media (max-width:760px){
-  .fuente{grid-template-columns:36px minmax(0,1fr);column-gap:12px;row-gap:12px;padding:16px}
+  .fuente{padding:16px}
   .fu-ic{width:36px;height:36px}
-  .fu-acc{grid-column:1/-1;justify-content:flex-start}
-  .fu-cuerpo{grid-column:1/-1}
   #v-cargar .zona{padding:12px 14px;gap:12px}
   #mapaInv{height:320px}
-  #cajaDisco .cabp,#v-config .panel>.cabp{padding:14px 16px}
-  #cajaDisco .cuerpo,#v-config .panel>.cuerpo{padding:16px}
+  #cajaDisco .cabp,#v-config .panel>.cabp,.det-fuente>.cabp{padding:14px 16px}
+  #cajaDisco .cuerpo,#v-config .panel>.cuerpo,.det-fuente>.cuerpo{padding:16px}
+  #discoEstado .da-n b{font-size:40px}
+  /* Los cuatro pasos, en renglones: el ícono a la izquierda y el texto al lado, para que no ocupen media pantalla. */
+  .disco-pasos{gap:8px}
+  .disco-pasos .dp{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:10px;row-gap:3px;padding:10px 12px;align-items:start}
+  .disco-pasos .dp.curso{padding:9px 11px}
+  .disco-pasos .dp>*:not(.dp-ic){grid-column:2}
+  .disco-pasos .dp-ic{grid-row:1 / span 3}
+  .da-acc{width:100%} .da-acc button{flex:1}
   .criterio-frase b{font-size:19px}
 }
 /* ─ Fin de CARGAR Y CONFIGURACIÓN ─
@@ -1141,66 +1250,112 @@ details.con-cuidado .acciones{margin-top:12px}
   <div id="cargandoDatos" class="cargando-datos oculto" role="status" aria-live="polite"><span class="rueda" aria-hidden="true"></span><div><b>Cargando los datos…</b><span class="mini" id="cargandoPaso"></span><span class="mini">Con la planilla de trámites tarda unos segundos.</span></div></div>
 
   <section class="vista" id="v-cargar">
-    <div class="cab"><div><h1>Cargar y cruzar</h1><p>Las tres fuentes que se cargan de vez en cuando, cada una con su último archivo.<span class="oculto" id="subDiscoCargar"> Abajo, el diagnóstico del disco de SIPO.</span></p></div></div>
-    <!-- Las tres fuentes en una tarjeta, una fila cada una: qué es y su último archivo, el botón de cargar y lo que dio el
-         cruce. Lo que se mira de vez en cuando (qué quiere decir cada estado, el detalle del inventario) va plegado. -->
-    <div class="panel fuentes">
-      <div class="fuente" id="cajaPdf">
-        <span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
-        <div class="fu-cab"><h2>Resoluciones en PDF</h2><p class="ultimo" id="ultPdf"></p><div class="origen" id="origen"></div>
-          <div class="fu-enlace"><button class="enlace" id="btnArchivos">Ver qué aportó cada archivo</button></div></div>
-        <div class="fu-cuerpo">
-          <div class="zona" id="cargar" tabindex="0" role="button" aria-label="Cargar resoluciones (PDF)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-            <span class="zona-txt"><strong id="cargarTitulo">Arrastrá acá los PDF o tocá para elegirlos</strong>
-            <span id="cargarSub">Resoluciones sueltas, expedientes completos o tomos: se ubica y se lee la resolución que ordena la inscripción. Un archivo cargado dos veces se ignora.</span></span>
-          </div>
-          <div class="acciones oculto" id="cargarCarpeta"><span class="mini">¿Son muchos? <a href="#" id="elegirCarpeta">Elegí la carpeta entera</a>: los que ya estaban se saltean, así que si se corta, se vuelve a elegir y sigue.</span></div>
-        </div>
+    <div class="cab"><div><h1>Cargar y cruzar</h1><p><span id="subCargar">Las tres fuentes que se cargan de vez en cuando, cada una con su último archivo.</span><span class="oculto" id="subDiscoCargar">El disco de SIPO y las tres fuentes que se cargan de vez en cuando.</span></p></div></div>
+    <!-- El disco de SIPO (solo la web y solo el administrador): el diagnóstico gratis, en la computadora del disco. Lo
+         dibuja pintarDisco con lo que avisa pierri_web.js (el evento pierri-disco): cuatro pasos con su estado, la cifra de
+         lo mirado con Pausar/Seguir, los problemas y el resumen plegados, y lo que se usa poco en «Más opciones». Sus
+         textos e ids los controla pruebas/prueba_panel_disco.js: acá cambia solo el aspecto y el orden. -->
+    <div class="panel caja ancha oculto" id="cajaDisco"><div class="cabp disco-cab"><div class="disco-tit"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></svg></span><div class="disco-tit-t"><h2>Disco de SIPO</h2><span class="sub" id="discoSub"></span></div></div><span class="disco-pill" id="discoPill"></span></div><div class="cuerpo">
+      <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">De los PDF no se sube nada y no se usa la IA. Lo mirado queda cifrado en este navegador; del disco no se cambia nada. <span id="discoPerfil"><b>Solo en el perfil de Chrome «Relevamiento»</b>, sin otras páginas de github.io abiertas en ese perfil: comparten el permiso para leer la carpeta.</span></p></div>
+      <ol class="disco-pasos" aria-label="Pasos del diagnóstico">
+        <li class="dp" id="discoPaso1"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>1. Elegir la carpeta del disco</span><span class="dp-d" id="discoCarpeta"></span><div class="dp-acc" id="discoPaso1Acc"><span class="disco-carpeta-acc" id="discoCarpetaAcc"><button id="btnDiscoCarpeta">Elegir la carpeta del disco</button><a href="#" class="mini" id="discoOtraManera">¿Chrome no deja elegir la carpeta?</a></span></div></li>
+        <li class="dp" id="discoPaso2"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>2. Mirar una muestra</span><span class="dp-d"></span></li>
+        <li class="dp" id="discoPaso3"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>3. Mirar todo el disco</span><span class="dp-d"></span></li>
+        <li class="dp" id="discoPaso4"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>4. Pegar el resumen en el chat</span><span class="dp-d"></span></li>
+      </ol>
+      <div class="msg oculto" id="discoAlternativa">
+        <div><b>La otra manera de elegir la carpeta.</b> Primero probá con la subcarpeta donde están los PDF, con <span id="discoAltBoton">«Elegir la carpeta del disco»</span>. Si Chrome tampoco la deja, se puede elegir así, con dos cosas para saber antes:</div>
+        <div style="margin-top:6px">1. Chrome pregunta «¿Deseas cargar … archivos a este sitio?» (en algunas computadoras dice «subir»). <b>No se sube nada</b>: los archivos se leen en esta computadora. Hay que tocar <b>«Cargar»</b>: el botón marcado es «Cancelar», y Enter cancela. La pregunta sale después de que Chrome cuenta todos los archivos, así que puede tardar unos minutos.</div>
+        <div style="margin-top:4px">2. Elegida así, la carpeta hay que <b>volver a elegirla cada vez</b> que se abre la web y después de cada desconexión del disco. Lo ya mirado no se pierde.</div>
+        <div class="acciones" style="margin-top:8px"><button id="btnDiscoInput">Elegir la carpeta de esta otra manera</button><button class="sec" id="btnDiscoAltCerrar">Cerrar</button></div>
       </div>
-      <div class="fuente" id="cajaPadron">
-        <span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
-        <div class="fu-cab"><h2>Padrón del Registro</h2><p class="ultimo" id="ultPadron"></p></div>
-        <div class="fu-acc"><button class="sec" id="btnPadron" title="Reemplaza al anterior">Cargar Padrón (.xls)</button></div>
-        <div class="fu-cuerpo">
-          <div id="padronProgreso" class="mini"></div>
-          <div id="padronTarjetas"></div>
-          <details class="que-es oculto" id="padronQue"><summary>¿Qué quiere decir cada estado?</summary><div class="mini que-es-cuerpo">
-            <div>Es la planilla de anotaciones de posesión del Registro General. Se cruza por nombre, solo cuando el nombre es único de los dos lados y el año cierra.</div>
-            <div><b>Inscripta</b>: la anotación existe y es definitiva. <b>Provisoria / Observada</b>: la anotación no es definitiva.</div>
-            <div><b>No figura</b>: el nombre no aparece en el Padrón cargado. Puede ser una resolución que no se inscribió o el mismo nombre escrito de otra forma: el cruce es por nombre, así que se confirma a mano.</div>
-            <div><b>Ambigua</b>: el nombre aparece más de una vez, o el año del diario no cierra con el de la resolución. Se resuelve a mano.</div>
-            <div id="padronLeyendaEst" class="oculto"><b>De la planilla</b>: los expedientes que según la planilla de trámites tienen resolución, pero todavía no la leída, se cruzan igual, por el nombre del iniciador, y van aparte, punteados. Los que según la planilla todavía no tienen resolución no se cuentan: no tienen nada que inscribir.</div>
-          </div></details>
+      <div class="disco-avance">
+        <span class="da-rot" id="discoRot">Archivos mirados</span>
+        <div class="da-fila"><p id="discoEstado" class="disco-estado" role="status" aria-live="polite"></p><div class="acciones da-acc"><button id="btnDiscoCorrer">Empezar</button><button class="sec oculto" id="btnDiscoPausar">Pausar</button></div></div>
+        <div class="da-barra oculto" id="discoBarra" role="progressbar" aria-label="Archivos mirados" aria-valuemin="0"><i></i></div>
+        <div class="acciones disco-opc" id="discoOpciones">
+          <span class="mini">Qué mirar:</span><button class="chip" data-disco-modo="muestra">Muestra rápida (200 archivos)</button><button class="chip" data-disco-modo="todo">Todo el disco</button>
+          <span class="mini disco-vel">Velocidad:</span><button class="chip" data-disco-vel="despacio">Despacio</button><button class="chip" data-disco-vel="rapido">Rápido</button>
         </div>
+        <p class="mini" id="discoAyuda"></p>
       </div>
-      <div class="fuente" id="cajaInventario">
-        <span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg></span>
-        <div class="fu-cab"><h2>Inventario de digitalizados</h2><p class="ultimo" id="ultInv"></p></div>
-        <div class="fu-acc"><button class="sec" id="btnInventario" title="Reemplaza al del mismo formato">Cargar inventario (.csv)</button></div>
-        <div class="fu-cuerpo">
-          <p id="invVacio" class="mini" style="margin:0">Es el CSV de expedientes digitalizados que manda la UEST.</p>
-          <div id="invResumen"></div>
-          <div class="acciones"><button id="btnUbicarInv" class="sec oculto">Ubicar en Catastro (inventario)</button><span id="invProgreso" class="mini"></span></div>
-          <!-- El detalle del inventario, plegado: siete cifras, el mapa por departamento y la tabla por localidad. -->
-          <details class="que-es oculto" id="invDetalle"><summary>Ver el detalle: el mapa y cada localidad</summary><div class="inv-cuerpo">
-          <div class="tarjetas" id="invTarjetas"></div>
-          <div class="dos inv-dos">
-            <div class="panel"><div class="cuerpo"><div id="mapaInv"></div>
-              <div class="leyenda"><span>Con resolución, por departamento:</span><span><i class="punto" style="background:#E8F1FA;box-shadow:inset 0 0 0 1px #9DBEDD"></i>pocos</span><span><i class="punto" style="background:#9DBEDD"></i></span><span><i class="punto" style="background:#3F78AE"></i></span><span><i class="punto" style="background:#00457F"></i>muchos</span><span>· los círculos son las localidades</span></div></div></div>
-            <div class="panel"><div class="cabp"><h2>Por localidad</h2><span class="sub" id="invSubLoc"></span></div>
-              <div class="tabla-scroll" style="max-height:560px;overflow:auto"><table><thead><tr><th>Localidad</th><th class="num" style="text-align:right">Con resolución</th><th class="num" style="text-align:right">Total</th></tr></thead><tbody id="invLocalidades"></tbody></table></div></div>
-          </div>
-          <div class="mini que-es-cuerpo">
-            <div><b>Con resolución</b>: la UEST escaneó la resolución (estado "Solo resolución" o "Resolución+Cuerpo"). Son las que el sistema puede clasificar; el resto solo tiene el cuerpo del expediente digitalizado.</div>
-            <div><b>Con cuenta válida</b>: el inventario trae el número de cuenta de Rentas a 12 dígitos; con eso Catastro devuelve la parcela sin abrir el PDF. Las que no lo traen lo aportará la resolución cuando se lea.</div>
-            <div><b>Baldías</b>: Catastro dice que la parcela no tiene construcción; Pierri exige inmueble edificado, así que van al final de la cola.</div>
-            <div><b>Dos formatos de CSV</b>: el de expedientes digitalizados (con el estado de la resolución y la cuenta) y el del SUAC (iniciador, DNI, fecha de ingreso). Se pueden cargar los dos; se fusionan por número de expediente. Un CSV nuevo reemplaza al anterior del mismo formato y se combina con el del otro.</div>
-          </div>
-          </div></details>
+      <div class="disco-prob oculto" id="discoProbLinea"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span><b id="discoProbN"></b> · <a href="#" id="discoVer" aria-controls="discoProblemas" aria-expanded="false">ver</a></span></div>
+      <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
+      <div class="msg oculto" id="discoMensaje"></div>
+      <div class="disco-res oculto" id="discoResCaja"><div id="discoResumen"></div><div class="acciones dr-pie"><button class="sec" id="btnDiscoResumen">Armar el resumen</button><span class="mini" id="discoResPie"></span></div></div>
+      <details class="disco-mas" id="discoMas"><summary>Más opciones <span>· otra carpeta, el listado de SIPO, borrar</span></summary>
+        <div class="disco-mas-cuerpo">
+          <p class="mini">Borrar no toca el disco ni GitHub: lo mirado se vuelve a mirar, gratis. Mientras se mira, estas opciones esperan a la pausa.</p>
+          <div class="acciones" id="discoMasAcc"><button class="sec" id="btnDiscoListado">Cargar el listado de SIPO (opcional)</button><button class="sec" id="btnDiscoBorrar">Borrar el diagnóstico de esta computadora</button></div>
+          <p class="mini oculto" id="discoListado" style="margin:0"></p>
         </div>
+      </details>
+    </div></div>
+    <!-- Las tres fuentes, una tarjeta cada una (en el teléfono, una debajo de la otra): su último archivo, una cifra, el
+         enlace a su detalle y «Cargar». El detalle va debajo, a lo ancho, y se abre con el enlace. Los PDF se pueden
+         soltar sobre la tarjeta o sobre la página. -->
+    <h2 class="fuentes-tit" id="hFuentes">Fuentes</h2>
+    <div class="fuentes" aria-labelledby="hFuentes">
+      <div class="panel fuente" id="cajaPdf">
+        <div class="fu-cab"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><h2>Resoluciones en PDF</h2></div>
+        <p class="ultimo" id="ultPdf"></p>
+        <div class="fu-cifra" id="cifraPdf"></div>
+        <p class="mini fu-nota"><span id="cargarTitulo">También se pueden soltar los PDF sobre esta tarjeta.</span></p>
+        <div class="fu-pie"><div class="fu-enlace"><button class="enlace" id="btnArchivos" aria-expanded="false" aria-controls="detPdf">Qué aportó cada archivo</button></div><div class="fu-acc"><button class="sec ic" id="cargar" aria-label="Cargar resoluciones en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Cargar</span></button></div></div>
+      </div>
+      <div class="panel fuente" id="cajaPadron">
+        <div class="fu-cab"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h2>Padrón del Registro</h2></div>
+        <p class="ultimo" id="ultPadron"></p>
+        <div class="fu-cifra" id="cifraPadron"></div><div id="padronProgreso" class="mini"></div>
+        <div class="fu-pie"><div class="fu-enlace"><button class="enlace" id="verPadron" aria-expanded="false" aria-controls="detPadron">Ver el cruce</button></div><div class="fu-acc"><button class="sec ic" id="btnPadron" title="Reemplaza al anterior" aria-label="Cargar el Padrón del Registro (.xls)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Cargar</span></button></div></div>
+      </div>
+      <div class="panel fuente" id="cajaInventario">
+        <div class="fu-cab"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg></span><h2>Inventario de digitalizados</h2></div>
+        <p class="ultimo" id="ultInv"></p>
+        <div class="fu-cifra" id="cifraInv"><p id="invVacio" class="mini" style="margin:0">Es el CSV de expedientes digitalizados que manda la UEST.</p></div>
+        <div class="fu-pie"><div class="fu-enlace"><button class="enlace oculto" id="verInv" aria-expanded="false" aria-controls="detInv">Ver el detalle</button></div><div class="fu-acc"><button class="sec ic" id="btnInventario" title="Reemplaza al del mismo formato" aria-label="Cargar el inventario de digitalizados (.csv)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Cargar</span></button></div></div>
       </div>
     </div>
+    <!-- El detalle de cada fuente, a lo ancho, debajo de las tarjetas: se abre con el enlace de su tarjeta. -->
+    <div class="panel det-fuente oculto" id="detPdf"><div class="cabp"><h2>Resoluciones en PDF: qué aportó cada archivo</h2><span class="sub" id="subArchivos"></span></div><div class="cuerpo">
+      <div class="origen" id="origen"></div>
+      <div class="zona" id="zonaPdf" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span class="zona-txt"><strong>Arrastrá acá los PDF, o tocá «Cargar» en la tarjeta</strong><span id="cargarSub">Resoluciones sueltas, expedientes completos o tomos: se ubica y se lee la resolución que ordena la inscripción. Un archivo cargado dos veces se ignora.</span></span></div>
+      <div class="acciones oculto" id="cargarCarpeta"><span class="mini">¿Son muchos? <a href="#" id="elegirCarpeta">Elegí la carpeta entera</a>: los que ya estaban se saltean, así que si se corta, se vuelve a elegir y sigue.</span></div>
+      <div class="oculto" id="panelArchivos"><div class="acciones" id="filtroArchivos">
+        <button class="chip on" data-a="todos">Todos</button><button class="chip" data-a="suman">Suman expedientes nuevos</button>
+        <button class="chip" data-a="repetidos">Del mismo expediente que otro</button><button class="chip" data-a="nada">No aportan nada</button></div>
+      <div class="tabla-scroll" style="max-height:460px;overflow:auto;margin-top:10px"><table><thead><tr><th>Archivo</th><th>Qué aportó al relevamiento</th></tr></thead><tbody id="tablaArchivos"></tbody></table></div></div>
+    </div></div>
+    <div class="panel det-fuente oculto" id="detPadron"><div class="cabp"><h2>Padrón del Registro: el cruce</h2></div><div class="cuerpo">
+      <div id="padronTarjetas"></div>
+      <details class="que-es oculto" id="padronQue"><summary>¿Qué quiere decir cada estado?</summary><div class="mini que-es-cuerpo">
+        <div>Es la planilla de anotaciones de posesión del Registro General. Se cruza por nombre, solo cuando el nombre es único de los dos lados y el año cierra.</div>
+        <div><b>Inscripta</b>: la anotación existe y es definitiva. <b>Provisoria / Observada</b>: la anotación no es definitiva.</div>
+        <div><b>No figura</b>: el nombre no aparece en el Padrón cargado. Puede ser una resolución que no se inscribió o el mismo nombre escrito de otra forma: el cruce es por nombre, así que se confirma a mano.</div>
+        <div><b>Ambigua</b>: el nombre aparece más de una vez, o el año del diario no cierra con el de la resolución. Se resuelve a mano.</div>
+        <div id="padronLeyendaEst" class="oculto"><b>De la planilla</b>: los expedientes que según la planilla de trámites tienen resolución, pero todavía no la leída, se cruzan igual, por el nombre del iniciador, y van aparte, punteados. Los que según la planilla todavía no tienen resolución no se cuentan: no tienen nada que inscribir.</div>
+      </div></details>
+    </div></div>
+    <div class="panel det-fuente oculto" id="detInv"><div class="cabp"><h2>Inventario de digitalizados: el detalle</h2></div><div class="cuerpo">
+      <div id="invResumen"></div>
+      <div class="acciones"><button id="btnUbicarInv" class="sec oculto">Ubicar en Catastro (inventario)</button><span id="invProgreso" class="mini"></span></div>
+      <!-- El detalle del inventario, plegado: siete cifras, el mapa por departamento y la tabla por localidad. -->
+      <details class="que-es oculto" id="invDetalle"><summary>Ver el mapa y cada localidad</summary><div class="inv-cuerpo">
+      <div class="tarjetas" id="invTarjetas"></div>
+      <div class="dos inv-dos">
+        <div class="panel"><div class="cuerpo"><div id="mapaInv"></div>
+          <div class="leyenda"><span>Con resolución, por departamento:</span><span><i class="punto" style="background:#E8F1FA;box-shadow:inset 0 0 0 1px #9DBEDD"></i>pocos</span><span><i class="punto" style="background:#9DBEDD"></i></span><span><i class="punto" style="background:#3F78AE"></i></span><span><i class="punto" style="background:#00457F"></i>muchos</span><span>· los círculos son las localidades</span></div></div></div>
+        <div class="panel"><div class="cabp"><h2>Por localidad</h2><span class="sub" id="invSubLoc"></span></div>
+          <div class="tabla-scroll" style="max-height:560px;overflow:auto"><table><thead><tr><th>Localidad</th><th class="num" style="text-align:right">Con resolución</th><th class="num" style="text-align:right">Total</th></tr></thead><tbody id="invLocalidades"></tbody></table></div></div>
+      </div>
+      <div class="mini que-es-cuerpo">
+        <div><b>Con resolución</b>: la UEST escaneó la resolución (estado "Solo resolución" o "Resolución+Cuerpo"). Son las que el sistema puede clasificar; el resto solo tiene el cuerpo del expediente digitalizado.</div>
+        <div><b>Con cuenta válida</b>: el inventario trae el número de cuenta de Rentas a 12 dígitos; con eso Catastro devuelve la parcela sin abrir el PDF. Las que no lo traen lo aportará la resolución cuando se lea.</div>
+        <div><b>Baldías</b>: Catastro dice que la parcela no tiene construcción; Pierri exige inmueble edificado, así que van al final de la cola.</div>
+        <div><b>Dos formatos de CSV</b>: el de expedientes digitalizados (con el estado de la resolución y la cuenta) y el del SUAC (iniciador, DNI, fecha de ingreso). Se pueden cargar los dos; se fusionan por número de expediente. Un CSV nuevo reemplaza al anterior del mismo formato y se combina con el del otro.</div>
+      </div>
+      </div></details>
+    </div></div>
     <input id="discoInput" type="file" webkitdirectory multiple class="oculto">
     <input id="discoListadoInput" type="file" accept=".xlsx,.xls" class="oculto">
     <input id="filePdf" type="file" accept="application/pdf,.pdf" multiple class="oculto">
@@ -1209,44 +1364,6 @@ details.con-cuidado .acciones{margin-top:12px}
     <input id="filePadron" type="file" accept=".xls,.xlsx" class="oculto">
     <input id="fileInventario" type="file" accept=".csv,text/csv" class="oculto">
     <div class="panel oculto" id="progreso"><div class="cabp"><h2>Archivos de esta carga</h2><span class="sub" id="progresoSub"></span></div><div class="mini oculto" id="progresoWeb" style="margin:10px 18px 0"></div><div class="msg oculto" id="balanceCarga" style="margin:12px 18px 0"></div><div class="acciones oculto" id="pendienteWeb" style="margin:10px 18px 0"><button id="btnGuardarPendiente">Guardar lo pendiente</button><span class="mini">Hay lectura que todavía no se guardó en GitHub (PDF leídos o lo leído con IA).</span></div><div class="cuerpo" id="progresoCuerpo" style="gap:0"></div></div>
-    <div class="panel oculto" id="panelArchivos"><div class="cabp"><h2>Qué aportó cada archivo</h2><span class="sub" id="subArchivos"></span></div>
-      <div class="cuerpo" style="gap:6px"><div class="acciones" id="filtroArchivos">
-        <button class="chip on" data-a="todos">Todos</button><button class="chip" data-a="suman">Suman expedientes nuevos</button>
-        <button class="chip" data-a="repetidos">Del mismo expediente que otro</button><button class="chip" data-a="nada">No aportan nada</button></div></div>
-      <div class="tabla-scroll" style="max-height:460px;overflow:auto"><table><thead><tr><th>Archivo</th><th>Qué aportó al relevamiento</th></tr></thead><tbody id="tablaArchivos"></tbody></table></div></div>
-    <!-- El disco de SIPO (solo la web y solo el administrador): el diagnóstico gratis, en la computadora del disco. Lo
-         dibuja pintarDisco con lo que avisa pierri_web.js (el evento pierri-disco). Sus textos e ids los controla
-         pruebas/prueba_panel_disco.js: acá cambia solo el aspecto. -->
-    <div class="panel caja ancha oculto" id="cajaDisco"><div class="cabp"><div class="disco-tit"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></svg></span><h2>Disco</h2></div><span class="sub" id="discoSub"></span></div><div class="cuerpo">
-      <div class="disco-candado"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div>
-      <p class="mini" style="margin:0;max-width:880px">Recorre los PDF del disco de SIPO <b>en esta computadora</b>: gratis y sin IA, y de los PDF no se sube nada. Mide cuántas páginas tienen, si traen texto (OCR), cómo se llaman, si cruzan con la planilla y, si hay texto, dónde está la resolución. Va en la computadora que tiene el disco conectado; lo mirado queda cifrado en este navegador, y del disco no se cambia nada. La primera vez guarda en GitHub una llave para cifrar lo mirado: para eso hace falta el permiso de GitHub cargado en esta computadora.</p>
-      <p class="mini" id="discoPerfil" style="margin:0;max-width:880px"><b>Usalo solo en el perfil de Chrome «Relevamiento»</b>, y no abras en ese perfil otras páginas de github.io: todas comparten el permiso para leer la carpeta del disco.</p>
-      </div></div>
-      <p class="ultimo" id="discoCarpeta"></p>
-      <div class="acciones">
-        <button id="btnDiscoCarpeta">Elegir la carpeta del disco</button>
-        <button class="sec" id="btnDiscoListado">Cargar el listado de SIPO (opcional)</button>
-        <a href="#" class="mini" id="discoOtraManera">¿Chrome no deja elegir la carpeta?</a>
-      </div>
-      <p class="mini oculto" id="discoListado" style="margin:0"></p>
-      <div class="msg oculto" id="discoAlternativa">
-        <div><b>La otra manera de elegir la carpeta.</b> Primero probá con la subcarpeta donde están los PDF, con <span id="discoAltBoton">«Elegir la carpeta del disco»</span>. Si Chrome tampoco la deja, se puede elegir así, con dos cosas para saber antes:</div>
-        <div style="margin-top:6px">1. Chrome pregunta «¿Deseas cargar … archivos a este sitio?» (en algunas computadoras dice «subir»). <b>No se sube nada</b>: los archivos se leen en esta computadora. Hay que tocar <b>«Cargar»</b>: el botón marcado es «Cancelar», y Enter cancela. La pregunta sale después de que Chrome cuenta todos los archivos, así que puede tardar unos minutos.</div>
-        <div style="margin-top:4px">2. Elegida así, la carpeta hay que <b>volver a elegirla cada vez</b> que se abre la web y después de cada desconexión del disco. Lo ya mirado no se pierde.</div>
-        <div class="acciones" style="margin-top:8px"><button id="btnDiscoInput">Elegir la carpeta de esta otra manera</button><button class="sec" id="btnDiscoAltCerrar">Cerrar</button></div>
-      </div>
-      <div class="acciones" id="discoOpciones">
-        <span class="mini">Qué mirar:</span><button class="chip" data-disco-modo="muestra">Muestra rápida (200 archivos)</button><button class="chip" data-disco-modo="todo">Todo el disco</button>
-        <span class="mini disco-vel">Velocidad:</span><button class="chip" data-disco-vel="despacio">Despacio</button><button class="chip" data-disco-vel="rapido">Rápido</button>
-      </div>
-      <p class="mini" id="discoAyuda" style="margin:0"></p>
-      <div class="acciones"><button id="btnDiscoCorrer">Empezar</button><button class="sec oculto" id="btnDiscoPausar">Pausar</button></div>
-      <p id="discoEstado" class="disco-estado" role="status" aria-live="polite"></p>
-      <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
-      <div class="msg oculto" id="discoMensaje"></div>
-      <div id="discoResumen"></div>
-      <div class="acciones disco-pie"><button class="sec" id="btnDiscoResumen">Armar el resumen</button><button class="sec" id="btnDiscoBorrar">Borrar el diagnóstico de esta computadora</button></div>
-    </div></div>
   </section>
 
   <section class="vista oculto" id="v-planilla">
@@ -1347,13 +1464,19 @@ details.con-cuidado .acciones{margin-top:12px}
     <div id="v-lista">
       <!-- Con el PDF abierto: el visor ocupa el lugar de la lista y la ficha queda al costado (ver body.con-visor). -->
       <div id="barraControl" role="region" aria-label="Controlar contra el PDF"></div>
-      <div class="bajada"><p id="subTabla"></p><div class="acciones"><button id="btnEmpezar" class="oculto" title="Abre la primera de la lista con su PDF al lado; al guardar pasa a la siguiente">Empezar a controlar</button><button id="btnControlarIA" class="sec oculto" title="La IA vuelve a leer las leídas por texto y se comparan las dos lecturas. Antes de empezar dice cuántas son: tiene costo">Controlar con IA</button></div></div>
+      <div class="bajada"><p id="subTabla"></p><div class="acciones"><label class="ordenar" for="ordenPor"><span>Ordenar por</span><select id="ordenPor">
+        <option value="localidad:1">Lugar (A a Z)</option><option value="localidad:0">Lugar (Z a A)</option>
+        <option value="expediente:1">Expediente (de menor a mayor)</option><option value="expediente:0">Expediente (de mayor a menor)</option>
+        <option value="rogante:1">Nombre (A a Z)</option><option value="rogante:0">Nombre (Z a A)</option>
+        <option value="posee_desde:1">Posee desde (lo más antiguo primero)</option><option value="posee_desde:0">Posee desde (lo más reciente primero)</option>
+        <option value="clasif:1">Resultado (elegibles primero)</option><option value="clasif:0">Resultado (no elegibles primero)</option>
+        <option value="paso:1">Próximo paso (en orden)</option><option value="paso:0">Próximo paso (al revés)</option></select></label><button id="btnEmpezar" class="oculto" title="Abre la primera de la lista con su PDF al lado; al guardar pasa a la siguiente">Empezar a controlar</button><button id="btnControlarIA" class="sec oculto" title="La IA vuelve a leer las leídas por texto y se comparan las dos lecturas. Antes de empezar dice cuántas son: tiene costo">Controlar con IA</button></div></div>
       <aside class="visor oculto" id="visor" aria-label="Resolución original"><div class="visor-cab"><div class="t"><b id="visorTitulo"></b><span class="mini" id="visorSub"></span></div><button class="sec" id="visorCerrar">Cerrar el PDF</button></div><div class="visor-cuerpo" id="visorPaginas"></div></aside>
       <div class="panel">
         <div class="tabla-scroll">
           <table>
             <thead><tr>
-              <th data-k="expediente">Expediente</th><th class="col-rog" data-k="rogante">Nombre</th><th data-k="posee_desde">Posee desde</th><th data-k="clasif">Resultado</th><th class="col-sec" data-k="localidad">Lugar</th><th data-k="paso">Próximo paso</th>
+              <th class="c-exp" data-k="expediente">Expediente</th><th class="c-res" data-k="clasif">Resultado</th><th class="c-paso" data-k="paso">Próximo paso</th>
             </tr></thead>
             <tbody id="filas"></tbody>
           </table>
@@ -2367,7 +2490,7 @@ const P = window.PierriCore;
 const $ = id => document.getElementById(id);
 // El criterio confirmado (ver ponerCriterio). Va con las globales: se usa al arrancar.
 let CRITERIO = { regla: 'CORTE_FIJO', fechaCorte: '2006-01-01', margenBordeMeses: 12, fijado: null };
-let registros = [], vista = [], localidadSel = null, agrupacion = 'localidad', orden = { k: 'localidad', asc: true }, pagina = 0, POR_PAG = 100, guardados = null, mapa = null, capa = null, origenNombre = '', resumenSrv = {};
+let registros = [], vista = [], localidadSel = null, agrupacion = 'localidad', orden = { k: 'localidad', asc: true }, pagina = 0, POR_PAG = 50, guardados = null, mapa = null, capa = null, origenNombre = '', resumenSrv = {};
 /** Abierto suelto: el criterio de la copia cargada, con el que se midió el acierto de la planilla que trae (o null). */
 let criterioCopia = null;
 // Versión web (GitHub Pages): pierri_web.js hace en el navegador lo que en el kit hace pierri.js. El Tablero la trata como servidor.
@@ -2380,7 +2503,7 @@ const HASH_INICIAL = location.hash.slice(1);   // antes de que ir() la reescriba
 
 const VISTAS = ['resumen','expedientes','mapa','planilla','cargar','config'];
 // Las direcciones viejas siguen andando: el Padrón y el inventario son cajas de "Cargar y cruzar".
-const VISTA_VIEJA = { padron: ['cargar', 'cajaPadron'], inventario: ['cargar', 'cajaInventario'] };
+const VISTA_VIEJA = { padron: ['cargar', 'cajaPadron', 'detPadron'], inventario: ['cargar', 'cajaInventario', 'detInv'] };
 // La planilla de trámites de la UEST se carga solo en la web: en el kit y en el modo suelto no aparece en el menú.
 document.querySelector('nav a.item[data-vista="planilla"]').classList.toggle('oculto', !WEB);
 // El sello de la tarjeta de ingreso es el mismo del lateral: se copia, así la imagen no va dos veces en el archivo.
@@ -2437,6 +2560,7 @@ function ir(v){
   if(v === 'cargar') abrirDisco();   // solo la web y el administrador: abre lo mirado en esta computadora
   window.scrollTo(0, 0);
   // #padron o #inventario (direcciones viejas, o "Ir a cargar el Padrón"): se abre "Cargar y cruzar" en esa caja.
+  if(vieja && v === 'cargar' && vieja[2] && !(vieja[2] === 'detInv' && !(resumenSrv.inventario || {}).cargado)) verDetalle(vieja[2], true);
   if(vieja && v === 'cargar'){ const c = $(vieja[1]); if(c) setTimeout(() => { try{ c.scrollIntoView({ block: 'start' }); }catch(e){} }, 30); }
   pintarVolver();
 }
@@ -2741,12 +2865,31 @@ async function subirPDFsAhora(lista){
   if(atencion.length) avisar('Atención: ' + atencion.join(' '), true);
 }
 
-const zona = $('cargar');
-zona.addEventListener('click', () => SERVIDOR ? $('filePdf').click() : $('file').click());
-zona.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); zona.click(); } });
-['dragenter','dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('sobre'); }));
-['dragleave','drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('sobre'); }));
-zona.addEventListener('drop', e => { if(WEB) cargarWeb(e.dataTransfer.files); else if(SERVIDOR) subirPDFs(e.dataTransfer.files); else if(e.dataTransfer.files[0]) cargarArchivo(e.dataTransfer.files[0]); });
+// «Cargar» de la tarjeta de resoluciones abre el selector; los PDF también se sueltan sobre la tarjeta o sobre la página
+// (no sobre la tarjeta del Padrón, la del inventario ni la del disco: esos se eligen con su botón).
+$('cargar').addEventListener('click', () => SERVIDOR ? $('filePdf').click() : $('file').click());
+{
+  const vc = $('v-cargar'), marcar = si => ['cajaPdf', 'zonaPdf'].forEach(id => $(id).classList.toggle('sobre', si));
+  const otraCaja = e => e.target.closest && e.target.closest('#cajaPadron,#cajaInventario,#cajaDisco');
+  let dentro = 0;
+  vc.addEventListener('dragenter', e => { e.preventDefault(); dentro++; marcar(!otraCaja(e)); });
+  vc.addEventListener('dragover', e => { e.preventDefault(); marcar(!otraCaja(e)); });
+  vc.addEventListener('dragleave', () => { if(--dentro <= 0){ dentro = 0; marcar(false); } });
+  vc.addEventListener('drop', e => { e.preventDefault(); dentro = 0; marcar(false);
+    const c = otraCaja(e);
+    if(c) return avisar(c.id === 'cajaDisco' ? 'Acá no se sueltan archivos: el disco se elige con «Elegir la carpeta del disco».' : 'El Padrón y el inventario se cargan con «Cargar», en su tarjeta. Acá se sueltan solo los PDF de las resoluciones.', true);
+    if(WEB) cargarWeb(e.dataTransfer.files); else if(SERVIDOR) subirPDFs(e.dataTransfer.files); else if(e.dataTransfer.files[0]) cargarArchivo(e.dataTransfer.files[0]); });
+}
+/** El detalle de cada fuente va debajo de las tarjetas, a lo ancho; se abre y se cierra con el enlace de su tarjeta. */
+const DET_FUENTE = { detPdf: 'btnArchivos', detPadron: 'verPadron', detInv: 'verInv' };
+function verDetalle(id, si){
+  const d = $(id), abrir = si == null ? d.classList.contains('oculto') : !!si;
+  d.classList.toggle('oculto', !abrir); $(DET_FUENTE[id]).setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  if(abrir) setTimeout(() => { try{ d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }catch(e){} }, 30);
+  return abrir;
+}
+$('verPadron').addEventListener('click', () => verDetalle('detPadron'));
+$('verInv').addEventListener('click', () => verDetalle('detInv'));
 $('filePdf').addEventListener('change', e => { if(WEB) cargarWeb(e.target.files); else subirPDFs(e.target.files); e.target.value=''; });
 if(WEB){
   $('filePdf').accept = 'application/pdf,.pdf,.json,application/json';
@@ -2930,7 +3073,7 @@ function aplicarPerfil(){
     $('cargarSub').textContent = 'Se leen en esta computadora y se guardan cifrados, con el PDF original. Un archivo cargado dos veces se ignora. También entra acá la copia de respaldo (.json) de la versión instalada.';
     $('panelToken').classList.toggle('oculto', !puede.administrar);
     $('cajaDisco').classList.toggle('oculto', !puedeDisco());   // el disco: solo el administrador
-    $('subDiscoCargar').classList.toggle('oculto', !puedeDisco());
+    $('subDiscoCargar').classList.toggle('oculto', !puedeDisco()); $('subCargar').classList.toggle('oculto', puedeDisco());
     $('subToken').textContent = YO.web_token ? 'cargado en esta computadora' : 'falta: sin él no se pueden guardar cambios';
     const optAdmin = document.querySelector('#nuRol option[value="admin"]'); if(optAdmin) optAdmin.remove();
     // Revisión todavía no corrige en la web: el permiso de GitHub queda solo en la computadora del administrador.
@@ -2952,7 +3095,7 @@ function aplicarPerfil(){
 // mostrarlo y antes de copiarlo.
 function discoWeb(){ return (WEB && window.PIERRI_WEB && window.PIERRI_WEB.disco) || null; }
 function puedeDisco(){ return !!(discoWeb() && YO && (YO.permisos || {}).administrar && window.PierriDisco); }
-let ultimaFotoDisco = null, discoVerProblemas = false, discoFirmaProblemas = '', discoFirmaResumen = '', discoAlt = null;
+let ultimaFotoDisco = null, discoVerProblemas = false, discoFirmaProblemas = '', discoFirmaResumen = '', discoAlt = null, discoCopiadoTodo = false;
 function abrirDisco(){
   if(!puedeDisco()) return;
   discoWeb().abrir().then(pintarDisco).catch(err => avisar('No se pudo abrir el diagnóstico del disco: ' + err.message, true));
@@ -2978,19 +3121,56 @@ function tiempoTodoDisco(f){
   return `Todo el disco: ${como}, lo que falta lleva ${h < 1 ? 'menos de una hora' : `unas ${(Math.round(h * 2) / 2).toLocaleString('es-AR')} h`} ${con}. `;
 }
 const cuandoDisco = iso => { try{ return new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }catch(e){ return ''; } };
+/** Un paso del disco: hecho, en curso o falta, con su línea chica. El estado va también en texto, para quien no ve el ícono. */
+function pasoDisco(n, estado, detalle, html){
+  const li = $('discoPaso' + n);
+  li.classList.toggle('hecho', estado === 'hecho'); li.classList.toggle('curso', estado === 'curso');
+  if(estado === 'curso') li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  li.querySelector('.dp-est').textContent = { hecho: 'Hecho: ', curso: 'En curso: ', falta: 'Falta: ' }[estado];
+  if(detalle == null) return;
+  const d = li.querySelector('.dp-d'); if(html) d.innerHTML = detalle; else d.textContent = detalle;
+}
+const fechaDisco = iso => { try{ return new Date(iso).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }catch(e){ return ''; } };
 function pintarDisco(f){
   if(!f || !puedeDisco()) return;
   ultimaFotoDisco = f;
   const est = f.estado, corre = est === 'trabajando' || est === 'pausando', otra = est === 'otra_llave';
   const resumiendo = !!(f.avance && f.avance.que === 'resumen'), ocupado = corre || est === 'listando' || est === 'abriendo' || resumiendo;
-  $('discoSub').textContent = f.mirados ? `${miles(f.mirados)} archivos mirados en esta computadora` : 'nada mirado todavía';
+  const completo = f.total != null && f.total > 0 && f.hechos >= f.total;
+  $('discoSub').textContent = 'Diagnóstico gratis, en esta computadora · ' + (f.mirados ? `${miles(f.mirados)} archivos mirados` : 'nada mirado todavía');
+  // ── Paso 1: la carpeta (y el listado de SIPO, que es opcional) ──
   $('discoCarpeta').innerHTML = f.carpeta
-    ? `Carpeta: <b>«${esc(f.carpeta.nombre || 'sin nombre')}»</b>` + (f.archivos != null ? ` · ${miles(f.archivos)} archivos, ${miles(f.pdfs)} PDF` : '')
+    ? `<b>«${esc(f.carpeta.nombre || 'sin nombre')}»</b>` + (f.archivos != null ? ` · ${miles(f.pdfs)} PDF` + (f.archivos !== f.pdfs ? ` (${miles(f.archivos)} archivos)` : '') : '')
+      + (f.listado ? ', con el listado de SIPO' : ', sin el listado de SIPO (opcional, en «Más opciones»)')
       + (f.enEstaVisita ? '' : f.carpeta.tipo === 'lista' ? ' · elegida de la otra manera: hay que volver a elegirla' : ' · «Seguir» vuelve a pedir el permiso para leerla')
-    : 'Todavía no se eligió la carpeta del disco. Se elige una vez: después, «Seguir» pide el permiso de nuevo y saltea lo ya mirado.'
+    : 'Se elige una vez: después, «Seguir» pide el permiso de nuevo y saltea lo ya mirado.'
       + (est === 'sin_llave' && YO && !YO.web_token ? ' <b>Falta el permiso de GitHub en esta computadora</b>: cargalo en Configuración antes de elegir la carpeta (la primera vez se guarda ahí la llave para cifrar lo mirado).' : '');
+  pasoDisco(1, f.carpeta ? 'hecho' : 'curso');
+  // «Elegir la carpeta» va en el paso 1 hasta que haya una; después, «Elegir la carpeta otra vez» va en «Más opciones».
+  const lugarCarpeta = f.carpeta ? $('discoMasAcc') : $('discoPaso1Acc');
+  if($('discoCarpetaAcc').parentElement !== lugarCarpeta) lugarCarpeta.prepend($('discoCarpetaAcc'));
   $('discoListado').classList.toggle('oculto', !f.listado);
   if(f.listado) $('discoListado').textContent = `Listado de SIPO cargado: ${miles(f.listado.filas)} expedientes` + (f.listado.sin_expediente ? ` (${miles(f.listado.sin_expediente)} filas sin un expediente que se pueda leer)` : '') + '. Se cruza al armar el resumen, también con lo ya mirado.';
+  // ── Pasos 2 a 4: la muestra, todo el disco y el resumen para el chat ──
+  const r = f.resumen;
+  const pctTodo = f.modo === 'todo' && f.total ? f.hechos / f.total : f.pdfs ? Math.min(f.mirados, f.pdfs) / f.pdfs : 0;
+  const todoHecho = f.modo === 'todo' && completo;
+  const muestraHecha = todoHecho || f.alAzar || (f.modo === 'muestra' && completo);
+  const pct = x => Math.floor(x * 100).toLocaleString('es-AR') + ' %';
+  if(muestraHecha) pasoDisco(2, 'hecho', '200 archivos al azar' + (r && r.modo === 'muestra' ? `, el ${fechaDisco(r.en)}` : '') + ' · midió la velocidad');
+  else if(f.modo === 'muestra' && f.carpeta && (corre || f.hechos)) pasoDisco(2, 'curso', `${corre ? 'En curso' : 'En pausa'} · ${miles(f.hechos)} de ${miles(f.total || 200)}`);
+  else pasoDisco(2, f.carpeta && f.modo === 'muestra' ? 'curso' : 'falta', '200 archivos al azar, unos minutos: mide cuánto va a tardar todo');
+  if(todoHecho) pasoDisco(3, 'hecho', `${miles(f.total)} archivos` + (r && r.modo === 'todo' ? `, el ${fechaDisco(r.en)}` : ''));
+  else if(f.modo === 'todo' && f.carpeta) pasoDisco(3, 'curso', f.hechos ? `${corre ? 'En curso' : 'En pausa'} · ${pct(pctTodo)}` : 'Listo para empezar');
+  else pasoDisco(3, 'falta', pctTodo > 0 && f.pdfs ? `Mirado: ${pct(pctTodo)} del disco` : 'Después de la muestra, en «Qué mirar»');
+  const resTodo = todoHecho && r && r.ok && r.modo === 'todo' && !(r.firma && r.firma !== f.firma);
+  if(!resTodo) discoCopiadoTodo = false;
+  pasoDisco(4, discoCopiadoTodo ? 'hecho' : resTodo ? 'curso' : 'falta', discoCopiadoTodo ? 'Copiado: pegalo en el chat' : resTodo ? 'Tocá «Copiar» en el resumen de abajo' : 'Cuando termine el paso 3');
+  const pill = $('discoPill');
+  pill.className = 'disco-pill ' + (corre || ocupado ? 'dp-curso' : todoHecho ? 'dp-hecho' : '');
+  pill.textContent = est === 'abriendo' ? 'Abriendo lo guardado' : est === 'listando' ? 'Listando archivos' : resumiendo ? 'Armando el resumen'
+    : est === 'pausando' ? 'Pausando' : corre ? (f.modo === 'todo' ? 'Mirando todo el disco' : 'Mirando la muestra') : todoHecho ? 'Todo el disco mirado'
+    : f.hechos && !completo ? 'En pausa' : !f.carpeta ? 'Sin empezar' : '';
   // Elegida de la otra manera en otra visita: «Seguir» no puede, hay que volver a elegirla así; el recuadro lo explica.
   const listaVieja = f.carpeta && f.carpeta.tipo === 'lista' && !f.enEstaVisita;
   $('discoAlternativa').classList.toggle('oculto', !(discoAlt === true || ((f.alternativa || listaVieja) && discoAlt !== false)));
@@ -2998,11 +3178,11 @@ function pintarDisco(f){
   document.querySelectorAll('[data-disco-vel]').forEach(b => { b.classList.toggle('on', b.dataset.discoVel === f.velocidad); b.disabled = ocupado || otra; });
   $('discoAyuda').textContent = (f.modo === 'muestra' ? 'Muestra rápida: 200 archivos, siempre los mismos; tarda unos minutos y mide la velocidad real. ' : tiempoTodoDisco(f))
     + (f.velocidad === 'rapido' ? `Rápido: ${f.procesosRapido} ${f.procesosRapido === 1 ? 'proceso' : 'procesos a la vez'}, para cuando nadie usa la computadora.` : 'Despacio: un proceso, para cuando se usa la computadora.')
+    + ' Si se pausa, «Seguir» retoma donde quedó.'
     + (f.conPlanilla ? '' : ' Sin la planilla de trámites cargada: se mira igual. El cruce con la planilla se hace al armar el resumen: si la cargás después, tocá «Armar el resumen».');
   $('btnDiscoCorrer').classList.toggle('oculto', corre);
   $('btnDiscoCorrer').disabled = ocupado || otra || !f.carpeta || listaVieja;
   // «Empezar» sin nada mirado; «Seguir» con algo pendiente; con todo mirado, en segundo plano, para buscar lo nuevo.
-  const completo = f.total != null && f.total > 0 && f.hechos >= f.total;
   $('btnDiscoCorrer').textContent = !f.hechos ? 'Empezar' : completo ? 'Mirar lo que cambió' : 'Seguir';
   // Un solo botón lleno: «Elegir la carpeta» hasta que haya una; después, «Empezar» o «Seguir».
   $('btnDiscoCorrer').classList.toggle('sec', completo || !f.carpeta);
@@ -3015,19 +3195,27 @@ function pintarDisco(f){
   $('discoAltBoton').textContent = '«' + $('btnDiscoCarpeta').textContent + '»';
   $('btnDiscoResumen').disabled = ocupado || otra || !f.mirados;
   $('btnDiscoBorrar').disabled = ocupado;
-  // «12.430 de 35.007 · faltan unas 2 h · 3 con problemas (ver)»: solo cifras y texto fijo.
+  // La cifra grande: «12.430 de 35.007» y, a la derecha, cuánto falta. Solo cifras y texto fijo. (El texto entero, con los
+  // separadores escondidos, se lee como una línea: «12.430 de 35.007 · faltan unas 2 h».)
   const av = f.avance || {};
-  let linea = '';
-  if(est === 'abriendo') linea = av.de ? `Abriendo lo guardado… ${miles(av.n)} de ${miles(av.de)}` : 'Abriendo lo guardado…';
-  else if(est === 'listando') linea = av.que === 'midiendo' ? `Midiendo los archivos… ${miles(av.n)} de ${miles(av.de)}` : `Listando archivos… ${miles(av.n || 0)}`;
-  else if(av.que === 'resumen') linea = 'Armando el resumen…';
+  let html = '';
+  if(est === 'abriendo') html = esc(av.de ? `Abriendo lo guardado… ${miles(av.n)} de ${miles(av.de)}` : 'Abriendo lo guardado…');
+  else if(est === 'listando') html = esc(av.que === 'midiendo' ? `Midiendo los archivos… ${miles(av.n)} de ${miles(av.de)}` : `Listando archivos… ${miles(av.n || 0)}`);
+  else if(av.que === 'resumen') html = 'Armando el resumen…';
   else if(f.total != null){
-    linea = `${miles(f.hechos)} de ${miles(f.total)}` + (f.modo === 'muestra' ? ' de la muestra rápida' : '');
-    if(corre) linea += ' · ' + (est === 'pausando' ? 'pausando: termina los archivos que están abiertos' : faltaDisco(f.faltaMs));
-    else if(f.total && f.hechos >= f.total) linea += ' · completo';
+    const falta = corre ? (est === 'pausando' ? 'pausando: termina los archivos que están abiertos' : faltaDisco(f.faltaMs)) : completo ? 'completo' : '';
+    html = `<span class="da-n"><b>${miles(f.hechos)}</b> de ${miles(f.total)}</span>` + (f.modo === 'muestra' ? '<span class="da-que"> de la muestra rápida</span>' : '')
+      + (falta ? `<span class="da-falta"><span class="da-sep"> · </span>${esc(falta)}</span>` : '');
   }
-  if(f.problemas) linea += `${linea ? ' · ' : ''}${miles(f.problemas)} con problemas (<a href="#" id="discoVer">${discoVerProblemas ? 'ocultar' : 'ver'}</a>)`;
-  $('discoEstado').innerHTML = linea;
+  $('discoEstado').innerHTML = html;
+  $('discoRot').textContent = f.total == null ? (f.carpeta ? 'Archivos mirados' : 'Primero, elegí la carpeta del disco (paso 1)') : f.modo === 'muestra' ? 'Archivos mirados de la muestra rápida' : 'Archivos mirados de todo el disco';
+  $('discoBarra').classList.toggle('oculto', !f.total);
+  if(f.total){ const b = $('discoBarra'); b.setAttribute('aria-valuemax', f.total); b.setAttribute('aria-valuenow', f.hechos); b.setAttribute('aria-valuetext', `${miles(f.hechos)} de ${miles(f.total)}`);
+    b.firstElementChild.style.width = Math.min(100, f.hechos / f.total * 100) + '%'; }
+  // Los problemas: una línea, y la tabla se despliega con «ver».
+  $('discoProbLinea').classList.toggle('oculto', !f.problemas);
+  $('discoProbN').textContent = f.problemas === 1 ? '1 archivo con problemas' : `${miles(f.problemas)} archivos con problemas`;
+  $('discoVer').textContent = discoVerProblemas ? 'ocultar' : 'ver'; $('discoVer').setAttribute('aria-expanded', discoVerProblemas && f.problemas ? 'true' : 'false');
   $('discoProblemas').classList.toggle('oculto', !(discoVerProblemas && f.problemas));
   const firmaP = discoVerProblemas ? f.problemas + '|' + f.listaProblemas.map(p => p.que.length + p.ruta).join('|') : '';
   if(firmaP !== discoFirmaProblemas){
@@ -3039,17 +3227,21 @@ function pintarDisco(f){
   $('discoMensaje').classList.toggle('oculto', !m);
   $('discoMensaje').classList.toggle('err', !!f.error);
   $('discoMensaje').textContent = m || '';
+  // El resumen, plegado: el título con «Copiar» a la vista y el texto en «Ver el texto».
   // Viejo: mientras se mira más, o si cambió lo mirado, lo listado, el listado de SIPO o la planilla desde que se armó.
-  const r = f.resumen, vieja = !!r && (corre || (!!r.firma && r.firma !== f.firma));
+  $('discoResCaja').classList.toggle('oculto', !r && !f.mirados);
+  $('discoResPie').textContent = r ? '' : 'El resumen se arma solo al terminar la muestra o todo el disco.';
+  const vieja = !!r && (corre || (!!r.firma && r.firma !== f.firma));
   const firmaR = r ? r.en + (r.ok ? ':ok' : ':no') + (vieja ? ':viejo' : '') + (f.persistente === false ? ':np' : '') : '';
   if(firmaR !== discoFirmaResumen){
     discoFirmaResumen = firmaR;
     if(!r) $('discoResumen').innerHTML = '';
     else if(r.ok && window.PierriDisco.controlResumen(r.texto).ok)
       $('discoResumen').innerHTML = (vieja ? '<div class="msg" id="discoResumenViejo"><b>Este resumen es de antes</b>: tocá «Armar el resumen» para tener el de ahora.</div>' : '')
-        + `<div class="acciones" style="justify-content:space-between"><span class="mini">El resumen para pegar en el chat: solo cifras, sin datos de nadie · ${esc(cuandoDisco(r.en))} · ${r.modo === 'todo' ? 'todo el disco' : r.modo === 'muestra' ? 'la muestra rápida' : r.conMuestra ? 'una parte del disco; las horas y el costo salen de la muestra rápida' : 'una parte del disco (no es una muestra al azar)'}, ${miles(r.archivos)} PDF mirados${r.conPlanilla ? '' : ' · sin la planilla'}`
+        + `<div class="dr-cab"><div class="dr-t"><b>${r.modo === 'todo' ? 'Resumen de todo el disco' : r.modo === 'muestra' ? 'Resumen de la muestra' : 'Resumen de una parte del disco'} <span class="mini">· ${esc(fechaDisco(r.en))} · para pegar en el chat</span></b>`
+        + `<span class="mini">Solo cifras, sin datos de nadie · ${esc(cuandoDisco(r.en))} · ${r.modo === 'todo' ? 'todo el disco' : r.modo === 'muestra' ? 'la muestra rápida' : r.conMuestra ? 'una parte del disco; las horas y el costo salen de la muestra rápida' : 'una parte del disco (no es una muestra al azar)'}, ${miles(r.archivos)} PDF mirados${r.conPlanilla ? '' : ' · sin la planilla'}`
         + (f.persistente === false ? ' · si la computadora se queda sin lugar, el navegador puede borrar lo mirado: se vuelve a mirar, gratis' : '')
-        + `</span><button class="sec" id="btnDiscoCopiar">Copiar</button></div><pre class="resumen-disco" id="discoResumenTexto">${esc(r.texto)}</pre>`;
+        + `</span></div><button class="sec" id="btnDiscoCopiar">Copiar</button></div><details class="dr-texto" id="discoResumenVer"><summary>Ver el texto</summary><pre class="resumen-disco" id="discoResumenTexto">${esc(r.texto)}</pre></details>`;
     else $('discoResumen').innerHTML = `<div class="msg err">El resumen tenía algo con forma de dato personal (un expediente, un documento o una fecha) y por eso no se muestra ni se puede copiar: ${esc((r.problemas || []).join(' · ') || 'no pasó el control')}. Avisale a quien mantiene el sistema.</div>`;
   }
 }
@@ -3076,14 +3268,16 @@ $('btnDiscoBorrar').addEventListener('click', () => {
   discoFirmaResumen = null; discoFirmaProblemas = ''; discoVerProblemas = false;
   accionDisco(d => d.borrar());
 });
-$('discoEstado').addEventListener('click', e => { if(e.target.id === 'discoVer'){ e.preventDefault(); discoVerProblemas = !discoVerProblemas; pintarDisco(ultimaFotoDisco); } });
+$('discoVer').addEventListener('click', e => { e.preventDefault(); discoVerProblemas = !discoVerProblemas; pintarDisco(ultimaFotoDisco); });
 $('discoResumen').addEventListener('click', async e => {
   if(e.target.id !== 'btnDiscoCopiar') return;
   const r = ultimaFotoDisco && ultimaFotoDisco.resumen;
   if(!r) return avisar('No hay resumen armado: tocá «Armar el resumen».', true);
   if(!r.ok || !window.PierriDisco.controlResumen(r.texto).ok) return avisar('El resumen no pasó el control: no se copia.', true);
+  if(r.modo === 'todo'){ discoCopiadoTodo = true; pintarDisco(ultimaFotoDisco); }
   try{ await navigator.clipboard.writeText(r.texto); avisar('Resumen copiado: pegalo en el chat.'); }
   catch(err){
+    $('discoResumenVer').open = true;
     const sel = getSelection(), rango = document.createRange(); rango.selectNodeContents($('discoResumenTexto')); sel.removeAllRanges(); sel.addRange(rango);
     avisar('Chrome no dejó copiar solo: el resumen quedó marcado, apretá Ctrl+C.');
   }
@@ -3248,7 +3442,7 @@ if(SERVIDOR){
       await cargarDesdeServidor(); }
     catch(err){ avisar('No se pudo cargar la planilla: ' + err.message, true); }
     bs.forEach(b => b.disabled = false); });
-  $('btnArchivos').addEventListener('click', () => verArchivos().catch(err => avisar('Error: ' + err.message, true)));
+  $('btnArchivos').addEventListener('click', () => { if(verDetalle('detPdf')) verArchivos().catch(err => avisar('Error: ' + err.message, true)); });
   $('btnCrearUsuario').addEventListener('click', async () => {
     // Si hubo un error (contraseña corta, usuario repetido) los datos quedan para corregirlos, no se borran.
     if(await usuariosAccion({ accion: 'crear', usuario: $('nuUsuario').value, nombre: $('nuNombre').value, rol: $('nuRol').value, clave: $('nuClave').value })){
@@ -3327,6 +3521,8 @@ if(SERVIDOR){
   $('cargarSub').textContent = 'Abriste esta página sola, sin el programa: acá solo se mira un archivo ya leído. Para cargar PDF y guardarlos, abrí el programa con 2_abrir.bat.';
   ['btnPadron','btnCompletar','btnGuardarConfig','btnCatastro','btnInventario','btnUbicarInv','btnVaciar','btnReleer'].forEach(id => $(id).disabled = true);
   $('btnArchivos').parentElement.classList.add('oculto');   // el informe por archivo necesita el programa
+  // Sin el programa no hay detalle de los PDF: lo que explica qué se puede hacer acá va en la tarjeta misma.
+  $('cajaPdf').querySelector('.fu-nota').append($('cargarSub'), $('origen'));
   // El Padrón y el inventario se cargan con el programa: en vez de un botón gris, lo dice. La lectura con IA, lo mismo.
   ['btnPadron','btnInventario'].forEach(id => { $(id).classList.add('oculto'); $(id).insertAdjacentHTML('afterend', '<span class="mini">Se carga con el programa</span>'); });
   $('invVacio').classList.add('oculto');   // la fila ya dice «Todavía no se cargó ninguno.»
@@ -5105,6 +5301,9 @@ const ultimoArchivo = (archivo, en, mas) => archivo || en ? `Último: <b>${esc(a
 function pintarUltimos(){
   let u = null; for(const r of registros){ if(deLaPlanilla(r) || !r.cargado_en) continue; if(!u || String(r.cargado_en) > String(u.cargado_en)) u = r; }
   $('ultPdf').innerHTML = ultimoArchivo(u && (u.tomo ? u.tomo.archivo : u.archivo), u && u.cargado_en);
+  // La cifra de la tarjeta: las resoluciones leídas, sin las que quedaron sin leer ni las cédulas (cierra con el Resumen).
+  const leidas = registros.filter(r => !deLaPlanilla(r) && r.fuente !== 'texto_incompleto' && r.derivado.tipo_documento !== 'CEDULA_NOTIFICACION').length;
+  $('cifraPdf').innerHTML = `<b>${miles(leidas)}</b> <span>${leidas === 1 ? 'resolución leída' : 'resoluciones leídas'}</span>`;
   const p = resumenSrv.padron || {}; $('ultPadron').innerHTML = ultimoArchivo(p.archivo, p.cargado_en, p.filas ? plural(p.filas, 'fila', 'filas') : '');
   const i = resumenSrv.inventario || {}; $('ultInv').innerHTML = i.cargado ? ultimoArchivo(i.archivo || 'inventario', i.cargado_en, i.total ? plural(i.total, 'expediente', 'expedientes') : '') : ultimoArchivo();
 }
@@ -5142,6 +5341,8 @@ const valorOrden = (r, k) => { const d = r.derivado;
     case 'clasif': return ORDEN_CLASE[cl(d)] ?? null; case 'localidad': { const l = loc(d); return l === '(SIN LOCALIDAD)' ? null : l; } case 'manzana': return mz(d) || null;
     case 'fuente': return ORDEN_FUENTE[r.fuente] ?? null; case 'cargado': return r.cargado_en || null; case 'paso': { const p = proximoPaso(r); return p ? PASOS.indexOf(p) : null; } default: return null; } };
 document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => { if(orden.k === th.dataset.k) orden.asc = !orden.asc; else orden = { k: th.dataset.k, asc: true }; pintarTabla(); }));
+// La tabla tiene tres columnas: lo que no tiene cabecera propia (Lugar, Nombre, Posee desde) se ordena con «Ordenar por».
+$('ordenPor').addEventListener('change', e => { const [k, a] = e.target.value.split(':'); orden = { k, asc: a === '1' }; pagina = 0; pintarTabla(); });
 /**
  * La lista en el orden elegido. La clave de orden se calcula una vez por fila, no en cada comparación. Lo que no tiene
  * el dato va al final; a igual valor, primero lo que tiene fecha de posesión y después por número de expediente.
@@ -5156,6 +5357,7 @@ function ordenar(lista){
 }
 function pintarTabla(){
   document.querySelectorAll('th[data-k]').forEach(th => { th.classList.toggle('orden', th.dataset.k === orden.k); th.classList.toggle('asc', th.dataset.k === orden.k && orden.asc); });
+  $('ordenPor').value = orden.k + ':' + (orden.asc ? 1 : 0);
   const lista = ordenar(vista), total = lista.length;
   // Si la lista se achicó (otro corte, una revisión, el Padrón), la página tiene que seguir existiendo.
   pagina = Math.max(0, Math.min(pagina, Math.ceil(total / POR_PAG) - 1));
@@ -5167,12 +5369,18 @@ function pintarTabla(){
   const g = guardados;
   // La marca hueca entra en las leyendas (la de la lista y la del mapa grande) solo si hay algún PDF sin leer.
   { const hay = registros.some(r => marcaDe(r) === 'sinLeer'); document.querySelectorAll('.ley-sinleer').forEach(e => e.classList.toggle('oculto', !hay)); }
-  $('subTabla').innerHTML = `<b>${miles(total)}</b>${filtrada ? ' de ' + miles(registros.length) : ''} ${(filtrada ? registros.length : total) === 1 ? 'expediente' : 'expedientes'}`
-    + ((hayPlan || nSl) && total ? (nEst === total ? ' · todos estimados con la planilla' : nSl === total ? ' · todos con el PDF sin leer' : !nEst && !nSl ? ' · todos con la resolución leída'
-        : [nEst && `${plural(nEst, 'estimado', 'estimados')} con la planilla`, nSl && `${miles(nSl)} con el PDF sin leer`, total - nEst - nSl && `${miles(total - nEst - nSl)} con la resolución leída`].filter(Boolean).map(t => ' · ' + t).join('')) : '')
-    + (nIA ? ` · primero ${nIA === 1 ? 'la que la IA leyó distinto' : `las ${miles(nIA)} que la IA leyó distinto`} (falta elegir cuál vale)` : '')
-    + (nChoca ? ` · ${nIA ? 'después' : 'primero'} ${nChoca === 1 ? 'la que no coincide' : `las ${miles(nChoca)} que no coinciden`} con la planilla` : '')
-    + (g ? ` · <a href="#" id="volverAntes">${g.desde === 'mapa' ? 'volver al mapa' : 'volver a lo que estaba viendo'}</a>` : '');
+  // Arriba de la tabla, en grande, cuántos son con el nombre del Resultado elegido («6.102 elegibles»); al lado, chico, de
+  // cuántos y de qué está hecho: estimado con la planilla o leído.
+  const NOMBRE_LISTA = { ELEGIBLE: ['elegible', 'elegibles'], NO_ELEGIBLE: ['no elegible', 'no elegibles'], BORDE: ['en el borde', 'en el borde'], SIN_DATO: ['sin fecha', 'sin fecha'] };
+  const [nom1, nomN] = NOMBRE_LISTA[F.elig] || ['expediente', 'expedientes'];
+  const partes = [];
+  if(filtrada) partes.push(`de ${miles(registros.length)}${F.elig in NOMBRE_LISTA ? ' expedientes' : ''}`);
+  if((hayPlan || nSl) && total) partes.push(...(nEst === total ? ['todos estimados con la planilla'] : nSl === total ? ['todos con el PDF sin leer'] : !nEst && !nSl ? ['todos con la resolución leída']
+    : [nEst && `${plural(nEst, 'estimado', 'estimados')} con la planilla`, nSl && `${miles(nSl)} con el PDF sin leer`, total - nEst - nSl && `${miles(total - nEst - nSl)} con la resolución leída`].filter(Boolean)));
+  if(nIA) partes.push(`primero ${nIA === 1 ? 'la que la IA leyó distinto' : `las ${miles(nIA)} que la IA leyó distinto`} (falta elegir cuál vale)`);
+  if(nChoca) partes.push(`${nIA ? 'después' : 'primero'} ${nChoca === 1 ? 'la que no coincide' : `las ${miles(nChoca)} que no coinciden`} con la planilla`);
+  $('subTabla').innerHTML = `<span class="lt-n">${miles(total)} ${total === 1 ? nom1 : nomN}</span> <span class="lt-de">${partes.join(' · ')}`
+    + (g ? `${partes.length ? ' · ' : ''}<a href="#" id="volverAntes">${g.desde === 'mapa' ? 'volver al mapa' : 'volver a lo que estaba viendo'}</a>` : '') + '</span>';
   const va = $('volverAntes'); if(va) va.addEventListener('click', e => { e.preventDefault(); if(g.desde && g.desde !== 'expedientes') ir(g.desde); else restaurarFiltros(); });
   // Lo que se baja es lo que se ve, y el botón lo dice.
   $('expCsv').lastElementChild.textContent = `Bajar en Excel (${miles(total)})`; $('expCsv').disabled = !total;
@@ -5181,21 +5389,23 @@ function pintarTabla(){
   $('vacio').classList.toggle('oculto', total > 0 || !registros.length);
   $('pagInfo').textContent = total ? `${miles(desde + 1)}–${miles(Math.min(desde + POR_PAG, total))} de ${miles(total)}` : '';
   pintarPaginacion(total);
+  // Tres columnas: quién y dónde (el expediente en negrita, el nombre, y en una línea chica el lugar y «Ver en el mapa»); el
+  // resultado con su marca y desde cuándo posee; el próximo paso.
   $('filas').innerHTML = pag.map(r => {
     const d = r.derivado, c = cl(d), est = deLaPlanilla(r), pe = r.planilla_estimaba;
     const marcas = (d.senales || []).filter(s => !/COMPARTID|NOMBRE_SEGUN_OCR/.test(s)).map(senal).concat(r.inventario && (r.inventario.cuenta_coincide === false || r.inventario.resolucion_coincide === false) ? ['difiere del inventario'] : []).join(' · ');
-    const lugar = esc([d.geo && d.geo.dep_nombre, mz(d)].filter(Boolean).join(' · ')), donde = dondeTexto(d, false);
+    const donde = dondeTexto(d, false), lugar = [loc(d) !== '(SIN LOCALIDAD)' && loc(d), d.geo && d.geo.dep_nombre].filter(Boolean).map(esc).join(' · ');
     // Lo que no está en el mapa lo dice así («sin ubicar» es solo lo que no tiene coordenadas): la ficha dice por qué (y
     // el enlace la abre y lo marca).
     const verMapa = enElMapa(r) ? `<a href="#" class="ver-mapa" data-ver-mapa="${esc(r.hash)}" title="Ver este expediente en el mapa">Ver en el mapa</a>`
       : `<a href="#" class="ver-mapa sin-ubicar" data-ver-mapa="${esc(r.hash)}" title="La ficha dice por qué">no está en el mapa</a>`;
+    // Desde cuándo posee: lo estimado con la planilla sale del año de ingreso menos la antigüedad declarada, «año aprox.».
+    const pd = d.posee_desde, aprox = est || d.posee_desde_precision === 'anio';
+    const desde = !pd || cerrado(d) ? '' : 'Posee desde ' + (aprox ? pd.slice(0, 4) + ', año aprox.' : d.posee_desde_precision === 'mes' ? pd.slice(5, 7) + '/' + pd.slice(0, 4) : pd.slice(8, 10) + '/' + pd.slice(5, 7) + '/' + pd.slice(0, 4));
     return `<tr class="fila ${d.revision && d.revision.revisado ? 'rev' : ''}" data-i="${registros.indexOf(r)}">
-      <td class="exp"><span class="nro">${esc(d.expediente || '—')}</span><div class="mini">${esc(d.resolucion_numero ? d.resolucion_numero + '/' + (d.resolucion_anio || '') : '')}</div><div class="mini solo-movil">${esc(d.rogante_principal || '')}${marcas ? '<br>' + esc(marcas) : ''}</div><div class="mini sin-col-lugar">${esc([loc(d), d.geo && d.geo.dep_nombre].filter(Boolean).join(' · '))} · ${verMapa}${donde ? `<span class="donde">${esc(donde)}</span>` : ''}</div></td>
-      <td class="col-rog">${esc(d.rogante_principal || '—')}${d.cantidad_rogantes > 1 ? ` <span class="mini">+${d.cantidad_rogantes - 1}</span>` : ''}${marcas ? `<div class="mini">${esc(marcas)}</div>` : ''}</td>
-      <td><b>${esc(d.posee_desde ? d.posee_desde.slice(0, 4) : '—')}</b><div class="mini">${!d.posee_desde ? '' : d.posee_desde_precision === 'anio' ? 'año aprox.' : d.posee_desde_precision === 'mes' ? 'mes ' + esc(d.posee_desde.slice(5, 7)) : esc(d.posee_desde.slice(8, 10) + '/' + d.posee_desde.slice(5, 7))}</div></td>
-      <td>${tagDe(c, est, certeza(r) === 'controlado', d, marcaDe(r) === 'sinLeer')}${tagInsc(d)}${conDudas(r) ? ' <span class="tag p-r">Con dudas</span>' : ''}${!est && chocaConPlanilla(r) ? `<span class="nota-roja">la planilla estimaba ${esc(nombreClase(pe.clasificacion))}${pe.posee_desde ? ' (' + esc(pe.posee_desde.slice(0, 4)) + ')' : ''}</span>` : ''}</td>
-      <td class="col-sec">${esc(loc(d))}${donde ? `<div class="mini donde">${esc(donde)}</div>` : ''}${lugar ? `<div class="mini">${lugar}</div>` : ''}<div>${verMapa}</div></td>
-      <td>${pildoraPaso(proximoPaso(r))}</td>
+      <td class="exp"><span class="nro">${esc(d.expediente || '—')}</span><div class="fila-nombre">${esc(d.rogante_principal || 'Sin nombre')}${d.cantidad_rogantes > 1 ? ` <span class="mini">+${d.cantidad_rogantes - 1}</span>` : ''}</div>${marcas ? `<div class="mini">${esc(marcas)}</div>` : ''}<div class="mini fila-lugar">${lugar ? `<span>${lugar}</span>` : ''}${donde ? `<span class="donde">${esc(donde)}</span>` : ''}<span>${verMapa}</span></div></td>
+      <td class="res">${tagDe(c, est, certeza(r) === 'controlado', d, marcaDe(r) === 'sinLeer')}${tagInsc(d)}${conDudas(r) ? ' <span class="tag p-r">Con dudas</span>' : ''}${desde ? `<div class="mini fila-desde">${esc(desde)}</div>` : ''}${!est && chocaConPlanilla(r) ? `<span class="nota-roja">la planilla estimaba ${esc(nombreClase(pe.clasificacion))}${pe.posee_desde ? ' (' + esc(pe.posee_desde.slice(0, 4)) + ')' : ''}</span>` : ''}</td>
+      <td class="paso">${pildoraPaso(proximoPaso(r))}</td>
     </tr>`;
   }).join('');
   navRevisar();   // la ficha que estaba abierta ya no está: su «atrás» se saca
@@ -5266,7 +5476,7 @@ function abrirFicha(tr){
   const r = registros[Number(tr.dataset.i)]; if(!r) return null;
   if(visorReg && r.hash !== visorReg) cerrarVisor();
   document.querySelectorAll('#filas tr.det').forEach(x => x.remove());
-  tr.insertAdjacentHTML('afterend', `<tr class="det" data-hash="${esc(r.hash)}"><td colspan="6" class="detalle">${fichaHTML(r)}</td></tr>`);
+  tr.insertAdjacentHTML('afterend', `<tr class="det" data-hash="${esc(r.hash)}"><td colspan="3" class="detalle">${fichaHTML(r)}</td></tr>`);
   const det = tr.nextElementSibling, caja = det.querySelector('.revision'); if(caja) avisoControl(caja);
   pintarBarraControl();
   return det;
@@ -5949,7 +6159,10 @@ function pintarPadron(){
   $('padronLeyendaEst').classList.toggle('oculto', !conPlan);
   const sinPadron = !hayPadron() && !Lr.some(r => r.derivado.inscripcion);
   $('padronQue').classList.toggle('oculto', sinPadron);   // qué quiere decir cada estado, cuando hay estados
+  $('verPadron').classList.toggle('oculto', sinPadron);
   if(sinPadron){
+    verDetalle('detPadron', false);
+    $('cifraPadron').innerHTML = '<p class="mini" style="margin:0">Sin el Padrón no se sabe cuáles figuran inscriptas.</p>';
     $('padronTarjetas').innerHTML = '<p class="mini" style="margin:0">Sin el Padrón no se sabe cuáles figuran inscriptas.</p>'; return; }
   const porE = lista => { const o = {}; for(const r of lista){ const e = estadoInsc(r.derivado); o[e] = (o[e] || 0) + 1; } return o; }, cL = porE(Lr), cE = porE(Er);
   const pre = conPlan ? 'CON_RESOLUCION+' : '';
@@ -5958,6 +6171,9 @@ function pintarPadron(){
   const fila = ([t, e, col]) => { const nl = cL[e] || 0, ne = cE[e] || 0, n = nl + ne;
     const det = conPlan && n ? `<span class="ep-det">${nl ? `<a href="#" data-lista="LEIDA+INSC:${e}">${plural(nl, 'leída', 'leídas')}</a>` : '0 leídas'} · ${ne ? `<a href="#" class="tag p-est" data-lista="ESTIMADA+CON_RESOLUCION+INSC:${e}" title="con resolución según la planilla, todavía sin leerla">${miles(ne)} de la planilla</a>` : '0 de la planilla'}</span>` : '';
     return `<div class="ep${n ? ' clicable' : ''}"${n ? ` data-lista="${pre}INSC:${e}" role="button" tabindex="0" title="Ver cuáles son en Expedientes"` : ''}><b class="${n ? col : 'c-g'}">${miles(n)}</b><span>${t}</span>${det}</div>`; };
+  // La cifra de la tarjeta: las ambiguas, que son las que hay que confirmar a mano; el resto, en «Ver el cruce».
+  const nAmb = (cL.AMBIGUO || 0) + (cE.AMBIGUO || 0);
+  $('cifraPadron').innerHTML = `<b class="${nAmb ? 'c-a' : ''}">${miles(nAmb)}</b> <span>${nAmb === 1 ? 'ambigua: confirmar a mano' : nAmb ? 'ambiguas: confirmar a mano' : 'ambiguas: nada para confirmar a mano'}</span>`;
   const fuera = [sinRes ? plural(sinRes, 'trámite sin resolución (nada que inscribir)', 'trámites sin resolución (nada que inscribir)') : '', cerr ? plural(cerr, 'trámite anulado o archivado', 'anulados o archivados') : ''].filter(Boolean);
   $('padronTarjetas').innerHTML = `<div class="estados-padron">${ESTADOS_PADRON.map(fila).join('')}</div>
     <p class="mini" style="margin:10px 0 0">${conPlan ? `Cuenta ${plural(Lr.length, 'resolución leída', 'resoluciones leídas')} y ${plural(Er.length, 'expediente', 'expedientes')} con resolución según la planilla${fuera.length ? `; no se ${sinRes + cerr === 1 ? 'cuenta' : 'cuentan'} ${fuera.join(' ni ')}` : ''}. ` : ''}El cruce es por nombre: un «no figura» se confirma a mano antes de darlo por no inscripto.</p>`;
@@ -5970,6 +6186,9 @@ async function cargarInventarioVista(){
   const inv = d.inventario || {};
   // Sin CSV, un solo renglón: ni el mapa vacío ni la tabla vacía, ni el botón de Catastro (no tendría nada que ubicar).
   $('invVacio').classList.toggle('oculto', !!inv.cargado); $('invDetalle').classList.toggle('oculto', !inv.cargado); $('btnUbicarInv').classList.toggle('oculto', !inv.cargado);
+  $('verInv').classList.toggle('oculto', !inv.cargado); if(!inv.cargado) verDetalle('detInv', false);
+  $('cifraInv').querySelectorAll('.fu-n').forEach(e => e.remove());
+  if(inv.cargado) $('cifraInv').insertAdjacentHTML('afterbegin', `<b class="fu-n">${miles(Number(inv.con_resolucion) || 0)}</b> <span class="fu-n">con la resolución escaneada</span>`);
   $('ultInv').innerHTML = inv.cargado ? ultimoArchivo(inv.archivo || 'inventario', inv.cargado_en, inv.total ? plural(inv.total, 'expediente', 'expedientes') : '') : ultimoArchivo();
   if(!inv.cargado){ $('invVacio').textContent = puedeCargar() ? 'Es el CSV de expedientes digitalizados que manda la UEST.' : 'Todavía no se cargó el inventario de expedientes digitalizados.';
     $('invTarjetas').innerHTML = ''; $('invLocalidades').innerHTML = ''; $('invSubLoc').textContent = ''; $('invResumen').innerHTML = ''; return; }
