@@ -198,7 +198,7 @@
   }
   async function red(url, opciones) {
     try { return await fetch(url, opciones); }
-    catch (e) { const x = new Error('No hay conexión con GitHub. Revisá internet y volvé a intentar.'); x.red = true; throw x; }
+    catch (e) { const x = new Error('No hay conexión con GitHub. Revisá internet y volvé a intentar.'); x.red = true; x.caido = true; throw x; }
   }
   /**
    * Cuánto esperar si GitHub pidió una pausa (límite de pedidos). null si no es eso, o si la espera es tan larga que
@@ -244,7 +244,7 @@
         await dormir(espera); progreso(PROGRESO, true); continue;
       }
       if (metodo !== 'PATCH' && await esperar5xx(r, fallas5xx)) { fallas5xx++; continue; }
-      const e = new Error(errorGitHub(r.status, j, r.headers)); e.status = r.status; throw e;
+      const e = new Error(errorGitHub(r.status, j, r.headers)); e.status = r.status; e.caido = r.status >= 500; throw e;
     }
   }
   /** Lee un archivo en un commit dado por la API (lo último de verdad). Devuelve null si no existe. */
@@ -256,14 +256,16 @@
       if (!(await esperar5xx(r, fallas))) break;
     }
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error(errorGitHub(r.status, await r.json().catch(() => ({})), r.headers));
+    if (!r.ok) { const e = new Error(errorGitHub(r.status, await r.json().catch(() => ({})), r.headers)); e.status = r.status; e.caido = r.status >= 500; throw e; }
     return r.text();
   }
   /** Lee un archivo de la página publicada. Lo nuevo puede tardar unos minutos en aparecer. */
   async function leerPublicado(ruta) {
     const r = await red(ruta + '?v=' + Date.now(), { cache: 'no-store' });
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error('No se pudo leer ' + ruta + ' (respuesta ' + r.status + ').');
+    // GitHub caído o desbordado: un mensaje en castellano llano, y marcado (caido) para que la pantalla ofrezca probar de nuevo.
+    if (r.status >= 500 || r.status === 429 || r.status === 408) { const e = new Error('GitHub no está respondiendo: probá de nuevo en unos minutos.'); e.status = r.status; e.caido = true; throw e; }
+    if (!r.ok) { const e = new Error('No se pudo leer ' + ruta + ' (respuesta ' + r.status + ').'); e.status = r.status; throw e; }
     return r.text();
   }
   /**
