@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-8LwzWL83nrMsaO+UsR8FlbduCkZ8GoV72DCypgSuNAA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-aFdxopQ3MoLNcW/VCmTkLl/3nVG65GsDVBgD4agkaKI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1139,7 +1139,7 @@ details.que-es>summary:focus-visible{outline:2px solid var(--foco);outline-offse
 #discoEstado:empty{display:none}
 #discoEstado .da-n{font-size:20px;font-weight:600;color:var(--texto-medio);font-variant-numeric:tabular-nums}
 #discoEstado .da-n b{font-size:52px;line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--texto);margin-right:4px}
-#discoEstado .da-que{font-size:14px;color:var(--texto2)}
+#discoEstado .da-que,#discoEstado .da-pag{font-size:14px;color:var(--texto2);font-variant-numeric:tabular-nums}
 #discoEstado .da-falta{font-size:17px;font-weight:700;color:var(--texto)}
 #discoEstado .da-sep{display:none}
 .da-acc{flex-wrap:nowrap}
@@ -1311,17 +1311,17 @@ details.con-cuidado .acciones{margin-top:12px}
         <div class="acciones" style="margin-top:8px"><button id="btnDiscoInput">Elegir la carpeta de esta otra manera</button><button class="sec" id="btnDiscoAltCerrar">Cerrar</button></div>
       </div>
       <div class="disco-avance">
-        <span class="da-rot" id="discoRot">Archivos mirados</span>
+        <span class="da-rot" id="discoRot">Expedientes mirados</span>
         <div class="da-fila"><p id="discoEstado" class="disco-estado" role="status" aria-live="polite"></p><div class="acciones da-acc"><button id="btnDiscoCorrer">Empezar</button><button class="sec oculto" id="btnDiscoPausar">Pausar</button></div></div>
-        <div class="da-barra oculto" id="discoBarra" role="progressbar" aria-label="Archivos mirados" aria-valuemin="0"><i></i></div>
+        <div class="da-barra oculto" id="discoBarra" role="progressbar" aria-label="Expedientes mirados" aria-valuemin="0"><i></i></div>
         <div class="acciones disco-opc" id="discoOpciones">
-          <span class="mini">Qué mirar:</span><button class="chip" data-disco-modo="muestra">Muestra rápida (200 archivos)</button><button class="chip" data-disco-modo="todo">Todo el disco</button>
+          <span class="mini">Qué mirar:</span><button class="chip" data-disco-modo="muestra">Muestra rápida (200 expedientes)</button><button class="chip" data-disco-modo="todo">Todo el disco</button>
           <span class="mini disco-vel">Velocidad:</span><button class="chip" data-disco-vel="despacio">Despacio</button><button class="chip" data-disco-vel="rapido">Rápido</button>
         </div>
         <p class="mini" id="discoAyuda"></p>
       </div>
       <div class="disco-prob oculto" id="discoProbLinea"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span><b id="discoProbN"></b> · <a href="#" id="discoVer" aria-controls="discoProblemas" aria-expanded="false">ver</a></span></div>
-      <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
+      <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Expediente o archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
       <div class="msg oculto" id="discoMensaje"></div>
       <div class="disco-res oculto" id="discoResCaja"><div id="discoResumen"></div><div class="acciones dr-pie"><button class="sec" id="btnDiscoResumen">Armar el resumen</button><span class="mini" id="discoResPie"></span></div></div>
       <details class="disco-mas" id="discoMas"><summary>Más opciones <span>· otra carpeta, el listado de SIPO, borrar</span></summary>
@@ -2522,8 +2522,8 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_tomos.js?v=pljinofcnhfh"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
-<script src="pierri_disco.js?v=dngmljnghaen"></script>
-<script src="pierri_web.js?v=foeogpkpfedm"></script>
+<script src="pierri_disco.js?v=aihbikabgnoe"></script>
+<script src="pierri_web.js?v=elnhbipeighg"></script>
 <script>
 (function(){
 'use strict';
@@ -3255,10 +3255,13 @@ function pintarDisco(f){
   const est = f.estado, corre = est === 'trabajando' || est === 'pausando', otra = est === 'otra_llave';
   const resumiendo = !!(f.avance && f.avance.que === 'resumen'), ocupado = corre || est === 'listando' || est === 'abriendo' || resumiendo;
   const completo = f.total != null && f.total > 0 && f.hechos >= f.total;
-  $('discoSub').textContent = 'Diagnóstico gratis, en esta computadora · ' + (f.mirados ? `${miles(f.mirados)} archivos mirados` : 'nada mirado todavía');
+  $('discoSub').textContent = 'Diagnóstico gratis, en esta computadora · ' + (f.mirados ? `${miles(f.mirados)} ${f.mirados === 1 ? 'expediente mirado' : 'expedientes mirados'}` : 'nada mirado todavía');
   // ── Paso 1: la carpeta (y el listado de SIPO, que es opcional) ──
   $('discoCarpeta').innerHTML = f.carpeta
-    ? `<b>«${esc(f.carpeta.nombre || 'sin nombre')}»</b>` + (f.archivos != null ? ` · ${miles(f.pdfs)} PDF` + (f.archivos !== f.pdfs ? ` (${miles(f.archivos)} archivos)` : '') : '')
+    // «EXPEDIENTES» · 35.007 expedientes (casi un millón y medio de PDF): lo que se mira es el expediente; una carpeta
+    // con un PDF por cara de hoja es uno solo.
+    ? `<b>«${esc(f.carpeta.nombre || 'sin nombre')}»</b>` + (f.archivos != null ? ` · ${miles(f.expedientes)} ${f.expedientes === 1 ? 'expediente' : 'expedientes'} (${miles(f.pdfs)} PDF`
+      + (f.archivos !== f.pdfs ? `, ${miles(f.archivos)} archivos` : '') + ')' : '')
       + (f.listado ? ', con el listado de SIPO' : ', sin el listado de SIPO (opcional, en «Más opciones»)')
       + (f.enEstaVisita ? '' : f.carpeta.tipo === 'lista' ? ' · elegida de la otra manera: hay que volver a elegirla' : ' · «Seguir» vuelve a pedir el permiso para leerla')
     : 'Se elige una vez: después, «Seguir» pide el permiso de nuevo y saltea lo ya mirado.'
@@ -3271,16 +3274,16 @@ function pintarDisco(f){
   if(f.listado) $('discoListado').textContent = `Listado de SIPO cargado: ${miles(f.listado.filas)} expedientes` + (f.listado.sin_expediente ? ` (${miles(f.listado.sin_expediente)} filas sin un expediente que se pueda leer)` : '') + '. Se cruza al armar el resumen, también con lo ya mirado.';
   // ── Pasos 2 a 4: la muestra, todo el disco y el resumen para el chat ──
   const r = f.resumen;
-  const pctTodo = f.modo === 'todo' && f.total ? f.hechos / f.total : f.pdfs ? Math.min(f.mirados, f.pdfs) / f.pdfs : 0;
+  const pctTodo = f.modo === 'todo' && f.total ? f.hechos / f.total : f.expedientes ? Math.min(f.mirados, f.expedientes) / f.expedientes : 0;
   const todoHecho = f.modo === 'todo' && completo;
   const muestraHecha = todoHecho || f.alAzar || (f.modo === 'muestra' && completo);
   const pct = x => Math.floor(x * 100).toLocaleString('es-AR') + ' %';
-  if(muestraHecha) pasoDisco(2, 'hecho', '200 archivos al azar' + (r && r.modo === 'muestra' ? `, el ${fechaDisco(r.en)}` : '') + ' · midió la velocidad');
+  if(muestraHecha) pasoDisco(2, 'hecho', '200 expedientes al azar' + (r && r.modo === 'muestra' ? `, el ${fechaDisco(r.en)}` : '') + ' · midió la velocidad');
   else if(f.modo === 'muestra' && f.carpeta && (corre || f.hechos)) pasoDisco(2, 'curso', `${corre ? 'En curso' : 'En pausa'} · ${miles(f.hechos)} de ${miles(f.total || 200)}`);
-  else pasoDisco(2, f.carpeta && f.modo === 'muestra' ? 'curso' : 'falta', '200 archivos al azar, unos minutos: mide cuánto va a tardar todo');
-  if(todoHecho) pasoDisco(3, 'hecho', `${miles(f.total)} archivos` + (r && r.modo === 'todo' ? `, el ${fechaDisco(r.en)}` : ''));
+  else pasoDisco(2, f.carpeta && f.modo === 'muestra' ? 'curso' : 'falta', '200 expedientes al azar, unos minutos: mide cuánto va a tardar todo');
+  if(todoHecho) pasoDisco(3, 'hecho', `${miles(f.total)} expedientes` + (r && r.modo === 'todo' ? `, el ${fechaDisco(r.en)}` : ''));
   else if(f.modo === 'todo' && f.carpeta) pasoDisco(3, 'curso', f.hechos ? `${corre ? 'En curso' : 'En pausa'} · ${pct(pctTodo)}` : 'Listo para empezar');
-  else pasoDisco(3, 'falta', pctTodo > 0 && f.pdfs ? `Mirado: ${pct(pctTodo)} del disco` : 'Después de la muestra, en «Qué mirar»');
+  else pasoDisco(3, 'falta', pctTodo > 0 && f.expedientes ? `Mirado: ${pct(pctTodo)} del disco` : 'Después de la muestra, en «Qué mirar»');
   const resTodo = todoHecho && r && r.ok && r.modo === 'todo' && !(r.firma && r.firma !== f.firma);
   if(!resTodo) discoCopiadoTodo = false;
   pasoDisco(4, discoCopiadoTodo ? 'hecho' : resTodo ? 'curso' : 'falta', discoCopiadoTodo ? 'Copiado: pegalo en el chat' : resTodo ? 'Tocá «Copiar» en el resumen de abajo' : 'Cuando termine el paso 3');
@@ -3294,7 +3297,7 @@ function pintarDisco(f){
   $('discoAlternativa').classList.toggle('oculto', !(discoAlt === true || ((f.alternativa || listaVieja) && discoAlt !== false)));
   document.querySelectorAll('[data-disco-modo]').forEach(b => { b.classList.toggle('on', b.dataset.discoModo === f.modo); b.disabled = ocupado || otra; });
   document.querySelectorAll('[data-disco-vel]').forEach(b => { b.classList.toggle('on', b.dataset.discoVel === f.velocidad); b.disabled = ocupado || otra; });
-  $('discoAyuda').textContent = (f.modo === 'muestra' ? 'Muestra rápida: 200 archivos, siempre los mismos; tarda unos minutos y mide la velocidad real. ' : tiempoTodoDisco(f))
+  $('discoAyuda').textContent = (f.modo === 'muestra' ? 'Muestra rápida: 200 expedientes enteros, siempre los mismos; tarda unos minutos y mide la velocidad real. ' : tiempoTodoDisco(f))
     + (f.velocidad === 'rapido' ? `Rápido: ${f.procesosRapido} ${f.procesosRapido === 1 ? 'proceso' : 'procesos a la vez'}, para cuando nadie usa la computadora.` : 'Despacio: un proceso, para cuando se usa la computadora.')
     + ' Si se pausa, «Seguir» retoma donde quedó.'
     + (f.conPlanilla ? '' : ' Sin la planilla de trámites cargada: se mira igual. El cruce con la planilla se hace al armar el resumen: si la cargás después, tocá «Armar el resumen».');
@@ -3321,18 +3324,20 @@ function pintarDisco(f){
   else if(est === 'listando') html = esc(av.que === 'midiendo' ? `Midiendo los archivos… ${miles(av.n)} de ${miles(av.de)}` : `Listando archivos… ${miles(av.n || 0)}`);
   else if(av.que === 'resumen') html = 'Armando el resumen…';
   else if(f.total != null){
-    const falta = corre ? (est === 'pausando' ? 'pausando: termina los archivos que están abiertos' : faltaDisco(f.faltaMs)) : completo ? 'completo' : '';
+    const falta = corre ? (est === 'pausando' ? 'pausando: termina los expedientes que están abiertos' : faltaDisco(f.faltaMs)) : completo ? 'completo' : '';
+    // «12.430 expedientes mirados de 35.007 · 534.000 páginas · faltan unas 2 h»
     html = `<span class="da-n"><b>${miles(f.hechos)}</b> de ${miles(f.total)}</span>` + (f.modo === 'muestra' ? '<span class="da-que"> de la muestra rápida</span>' : '')
+      + (f.paginas ? `<span class="da-pag"><span class="da-sep"> · </span>${miles(f.paginas)} ${f.paginas === 1 ? 'página' : 'páginas'}</span>` : '')
       + (falta ? `<span class="da-falta"><span class="da-sep"> · </span>${esc(falta)}</span>` : '');
   }
   $('discoEstado').innerHTML = html;
-  $('discoRot').textContent = f.total == null ? (f.carpeta ? 'Archivos mirados' : 'Primero, elegí la carpeta del disco (paso 1)') : f.modo === 'muestra' ? 'Archivos mirados de la muestra rápida' : 'Archivos mirados de todo el disco';
+  $('discoRot').textContent = f.total == null ? (f.carpeta ? 'Expedientes mirados' : 'Primero, elegí la carpeta del disco (paso 1)') : f.modo === 'muestra' ? 'Expedientes mirados de la muestra rápida' : 'Expedientes mirados de todo el disco';
   $('discoBarra').classList.toggle('oculto', !f.total);
   if(f.total){ const b = $('discoBarra'); b.setAttribute('aria-valuemax', f.total); b.setAttribute('aria-valuenow', f.hechos); b.setAttribute('aria-valuetext', `${miles(f.hechos)} de ${miles(f.total)}`);
     b.firstElementChild.style.width = Math.min(100, f.hechos / f.total * 100) + '%'; }
   // Los problemas: una línea, y la tabla se despliega con «ver».
   $('discoProbLinea').classList.toggle('oculto', !f.problemas);
-  $('discoProbN').textContent = f.problemas === 1 ? '1 archivo con problemas' : `${miles(f.problemas)} archivos con problemas`;
+  $('discoProbN').textContent = f.problemas === 1 ? '1 expediente con problemas' : `${miles(f.problemas)} expedientes con problemas`;
   $('discoVer').textContent = discoVerProblemas ? 'ocultar' : 'ver'; $('discoVer').setAttribute('aria-expanded', discoVerProblemas && f.problemas ? 'true' : 'false');
   $('discoProblemas').classList.toggle('oculto', !(discoVerProblemas && f.problemas));
   const firmaP = discoVerProblemas ? f.problemas + '|' + f.listaProblemas.map(p => p.que.length + p.ruta).join('|') : '';
@@ -3357,7 +3362,7 @@ function pintarDisco(f){
     else if(r.ok && window.PierriDisco.controlResumen(r.texto).ok)
       $('discoResumen').innerHTML = (vieja ? '<div class="msg" id="discoResumenViejo"><b>Este resumen es de antes</b>: tocá «Armar el resumen» para tener el de ahora.</div>' : '')
         + `<div class="dr-cab"><div class="dr-t"><b>${r.modo === 'todo' ? 'Resumen de todo el disco' : r.modo === 'muestra' ? 'Resumen de la muestra' : 'Resumen de una parte del disco'} <span class="mini">· ${esc(fechaDisco(r.en))} · para pegar en el chat</span></b>`
-        + `<span class="mini">Solo cifras, sin datos de nadie · ${esc(cuandoDisco(r.en))} · ${r.modo === 'todo' ? 'todo el disco' : r.modo === 'muestra' ? 'la muestra rápida' : r.conMuestra ? 'una parte del disco; las horas y el costo salen de la muestra rápida' : 'una parte del disco (no es una muestra al azar)'}, ${miles(r.archivos)} PDF mirados${r.conPlanilla ? '' : ' · sin la planilla'}`
+        + `<span class="mini">Solo cifras, sin datos de nadie · ${esc(cuandoDisco(r.en))} · ${r.modo === 'todo' ? 'todo el disco' : r.modo === 'muestra' ? 'la muestra rápida' : r.conMuestra ? 'una parte del disco; las horas y el costo salen de la muestra rápida' : 'una parte del disco (no es una muestra al azar)'}, ${miles(r.archivos)} ${r.archivos === 1 ? 'expediente mirado' : 'expedientes mirados'}${r.conPlanilla ? '' : ' · sin la planilla'}`
         + (f.persistente === false ? ' · si la computadora se queda sin lugar, el navegador puede borrar lo mirado: se vuelve a mirar, gratis' : '')
         + `</span></div><button class="sec" id="btnDiscoCopiar">Copiar</button></div><details class="dr-texto" id="discoResumenVer"><summary>Ver el texto</summary><pre class="resumen-disco" id="discoResumenTexto">${esc(r.texto)}</pre></details>`;
     else $('discoResumen').innerHTML = `<div class="msg err">El resumen tenía algo con forma de dato personal (un expediente, un documento o una fecha) y por eso no se muestra ni se puede copiar: ${esc((r.problemas || []).join(' · ') || 'no pasó el control')}. Avisale a quien mantiene el sistema.</div>`;

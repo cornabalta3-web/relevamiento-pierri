@@ -4,7 +4,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_REGLAS = 'disco-3';
+  const VERSION_REGLAS = 'disco-4';
   const EN_BLANCO_PROPORCION = 0.3;      // una página sin texto útil cuya imagen pesa menos que esto × la mediana del archivo
   const EN_BLANCO_MIN_PAGINAS = 4;       // con menos páginas con imagen, la mediana no dice nada
   const CON_TEXTO_PROPORCION = 0.9;      // CON_TEXTO: el 90 % o más de las páginas no vacías con texto útil
@@ -141,8 +141,9 @@
       cifrado: !!doc.isEncrypted, version: versionPdf(u8) };
   }
 
-  const BYTES_POR_PAGINA = 20;
+  const BYTES_POR_PAGINA = 21;
   const CLASES = ['VACIA', 'TEXTO', 'IMAGEN', 'IMAGEN_OCR'];
+  const LADOS = [null, 'frente', 'dorso'];
   const tope = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
   function empaquetarPaginas(pags) {
     const u8 = new Uint8Array(pags.length * BYTES_POR_PAGINA), dv = new DataView(u8.buffer);
@@ -158,24 +159,27 @@
       dv.setUint32(o + 13, tope(p.imgBytes, 4294967295), true);
       dv.setUint16(o + 17, tope(p.ppp, 65535), true);
       u8[o + 19] = (tope(p.marcas, 127)) | (p.error ? 128 : 0);
+      u8[o + 20] = Math.max(0, LADOS.indexOf(p.lado || null)) | (p.primera ? 4 : 0);
     });
     return u8;
   }
-  function desempaquetarPaginas(u8) {
-    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), out = [];
-    for (let o = 0; o + BYTES_POR_PAGINA <= u8.length; o += BYTES_POR_PAGINA) {
+  function desempaquetarPaginas(u8, bpp) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), out = [], paso = bpp || BYTES_POR_PAGINA;
+    for (let o = 0; o + paso <= u8.length; o += paso) {
       const b4 = u8[o + 4], b8 = u8[o + 8];
       out.push({ ancho: dv.getUint16(o, true), alto: dv.getUint16(o + 2, true), rotacion: (b4 & 3) * 90, calidad: (b4 >> 2) & 3,
         clase: CLASES[(b4 >> 4) & 3], enBlanco: !!(b4 & 64), sinPerfil: !!(b4 & 128), caracteres: dv.getUint16(o + 5, true),
         imagenes: u8[o + 7], filtro: FILTROS[b8 & 7] || null, color: COLORES[(b8 >> 3) & 3] || null, bpc: BPC[(b8 >> 5) & 7] || null,
         imgAncho: dv.getUint16(o + 9, true), imgAlto: dv.getUint16(o + 11, true), imgBytes: dv.getUint32(o + 13, true),
-        ppp: dv.getUint16(o + 17, true), marcas: u8[o + 19] & 127, error: !!(u8[o + 19] & 128) });
+        ppp: dv.getUint16(o + 17, true), marcas: u8[o + 19] & 127, error: !!(u8[o + 19] & 128),
+        lado: paso > 20 ? LADOS[u8[o + 20] & 3] || null : null, primera: paso > 20 ? !!(u8[o + 20] & 4) : false });
     }
     return out;
   }
-  const paginasDe = reg => (reg && reg.pp ? desempaquetarPaginas(deBase64(reg.pp)) : []);
+  const paginasDe = reg => (reg && reg.pp ? desempaquetarPaginas(deBase64(reg.pp), /^disco-[123]$/.test(String(reg.v)) ? 20 : BYTES_POR_PAGINA) : []);
   const yaMirado = (reg, archivo) => !!(reg && archivo && reg.v === VERSION_REGLAS && reg.estado !== 'falla'
-    && reg.tamano === archivo.tamano && (reg.fechaMod == null ? archivo.fechaMod == null : reg.fechaMod === archivo.fechaMod));
+    && (archivo.firma != null ? reg.firma === archivo.firma
+      : reg.tamano === archivo.tamano && (reg.fechaMod == null ? archivo.fechaMod == null : reg.fechaMod === archivo.fechaMod)));
   const conContenido = p => (p.clase !== 'VACIA' || p.sinPerfil) && !p.enBlanco;
 
   const RE_EXP_TEXTO = /Exp(?:ediente|te)\.?\s*(?:N\s*[°ºo*“"'”:.]*)?\s*(\d{3,4})\s*-\s*(\d{4,7})\s*\/\s*(\d{4})/i;
@@ -193,6 +197,64 @@
     const carpetas = String(ruta || '').replace(/\\/g, '/').split('/').slice(0, -1).reverse();
     for (const c of carpetas) { const e = expedienteDeNombre(S, c); if (e) return e; }
     return null;
+  }
+
+  const RE_PREFIJO = /^(\d{1,5})_(?!\d+_)/;
+  const RE_CARA = /(?:^|[_\s-])(Frente|Dorso)[A-Za-z]*?(?:\s*-\s*(\d+))?(?:\s*-\s*(\d+))?[\s\d-]*\.pdf$/i;
+  const nombreDe = ruta => String(ruta || '').replace(/\\/g, '/').split('/').pop();
+  const carpetaDe = ruta => { const p = String(ruta || '').replace(/\\/g, '/').split('/'); p.pop(); return p.join('/'); };
+  function caraDe(nombre) {
+    const m = nombreDe(nombre).match(RE_CARA);
+    if (!m) return { lado: null, hoja: null, segundo: null };
+    return { lado: /^f/i.test(m[1]) ? 'frente' : 'dorso', hoja: m[2] != null ? Number(m[2]) : null, segundo: m[3] != null ? Number(m[3]) : null };
+  }
+  function esArchivoDeCarpeta(nombre) {
+    const n = nombreDe(nombre);
+    return /\.pdf$/i.test(n) && (RE_PREFIJO.test(n) || /^(Frente|Dorso)/i.test(n));
+  }
+  function clavePagina(nombre) {
+    const n = nombreDe(nombre), p = n.match(RE_PREFIJO);
+    if (p) return [0, Number(p[1]), 0, 0];
+    const c = caraDe(n);
+    if (c.lado) return [1, c.hoja == null ? -1 : c.hoja, c.lado === 'frente' ? 0 : 1, c.segundo == null ? -1 : c.segundo];
+    return [2, 0, 0, 0];
+  }
+  function compararPaginas(a, b) {
+    const x = clavePagina(a), y = clavePagina(b);
+    for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return compararRutas(nombreDe(a), nombreDe(b));
+  }
+  const ordenarPaginas = nombres => (nombres || []).slice().sort(compararPaginas);
+  const firmaCarpeta = nombres => `${(nombres || []).length}:${fnv1a(ordenarPaginas(nombres).join('\n')).toString(36)}`;
+  function unidadesDe(archivos) {
+    const carpetas = new Map(), sueltos = [], otros = [];
+    for (const a of archivos || []) {
+      const ruta = String(a.ruta).replace(/\\/g, '/');
+      if (!/\.pdf$/i.test(ruta)) { otros.push(a); continue; }
+      if (!esArchivoDeCarpeta(ruta)) { sueltos.push({ ruta: a.ruta, carpeta: false, archivos: [a] }); continue; }
+      const c = carpetaDe(ruta) || '.';
+      if (!carpetas.has(c)) carpetas.set(c, []);
+      carpetas.get(c).push(a);
+    }
+    const unidades = sueltos;
+    for (const [ruta, lista] of carpetas) unidades.push({ ruta, carpeta: true, archivos: lista.slice().sort((x, y) => compararPaginas(x.ruta, y.ruta)) });
+    unidades.sort((a, b) => compararRutas(a.ruta, b.ruta));
+    return { unidades, otros };
+  }
+
+  function infoPaginas(rutas, sumarA) {
+    const x = sumarA || { archivos: 0, mascaras: [], frentes: 0, dorsos: 0, sin_cara: 0, con_prefijo: 0 };
+    const mascaras = new Map(x.mascaras);
+    for (const r of rutas || []) {
+      const m = mascaraNombre(r);
+      mascaras.set(m, (mascaras.get(m) || 0) + 1);
+      const c = caraDe(r).lado;
+      if (c === 'frente') x.frentes++; else if (c === 'dorso') x.dorsos++; else x.sin_cara++;
+      if (RE_PREFIJO.test(nombreDe(r))) x.con_prefijo++;
+      x.archivos++;
+    }
+    x.mascaras = [...mascaras];
+    return x;
   }
 
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -221,102 +283,206 @@
     return new RegExp(`RESOLUCI[OÓ]N[^\\d]{0,20}?0*${n}(?!\\d)`, 'i').test(texto);
   }
 
-  async function diagnosticarPdf(entrada, deps) {
+  function diagnosticarPdf(entrada, deps) {
+    return diagnosticar({ carpeta: false, ruta: entrada.ruta || entrada.nombre, nombre: entrada.nombre, archivos: [entrada] }, deps);
+  }
+  function diagnosticarCarpeta(entrada, deps) {
+    return diagnosticar({ carpeta: true, ruta: entrada.ruta, firma: entrada.firma, archivos: entrada.archivos || [] }, deps);
+  }
+  class ErrorDeLectura extends Error {}
+
+  async function mirarArchivo(bytes, d, t0, limite) {
+    const T = d.T, x = { estado: null, ms: {} };
+    if (!bytes.length) { x.estado = 'vacio'; return x; }
+    x.version_pdf = versionPdf(bytes);
+    if (!x.version_pdf) { x.estado = 'no_pdf'; return x; }
+    let t = ahora();
+    let perfil = null;
+    try { perfil = d.PDFLib ? await perfilarPdf(bytes, d) : null; } catch (e) { x.perfil_error = nombreError(e); }
+    x.ms.imagenes = Math.round(ahora() - t);
+    t = ahora();
+    let doc;
+    try {
+      doc = await d.pdfjsLib.getDocument(Object.assign({ data: new Uint8Array(bytes), isEvalSupported: false, verbosity: 0,
+        stopAtErrors: false }, d.opcionesPdfjs || {})).promise;
+    } catch (e) {
+      x.ms.abrir = Math.round(ahora() - t);
+      x.error = nombreError(e);
+      if (perfil) x.paginas = perfil.paginas.length;
+      x.estado = e && e.name === 'PasswordException' ? 'con_contrasena' : e && e.name === 'Error' ? 'falla' : 'danado';
+      return x;
+    }
+    x.ms.abrir = Math.round(ahora() - t);
+    try {
+      const n = doc.numPages;
+      x.paginas = n;
+      if (!n) { x.estado = 'vacio'; return x; }
+      if (perfil && !perfil.cifrado) x.meta = { productor: perfil.familia, con_titulo: perfil.con_titulo, con_autor: perfil.con_autor, con_asunto: perfil.con_asunto };
+      else {
+        try {
+          const info = ((await doc.getMetadata()) || {}).info || {};
+          x.meta = { productor: familiaDe(info.Producer, info.Creator), con_titulo: conTexto(info.Title), con_autor: conTexto(info.Author), con_asunto: conTexto(info.Subject) };
+        } catch (e) { x.meta = { productor: 'ninguno' }; }
+      }
+      const usarPerfil = perfil && perfil.paginas.length === n;
+      if (perfil && !usarPerfil) x.perfil_error = 'otra_cantidad_de_paginas';
+      t = ahora();
+      const pags = [], paginas = [];
+      let errores = 0;
+      for (let i = 0; i < n; i++) {
+        let texto = '', vista = null, error = false;
+        try {
+          const pg = await doc.getPage(i + 1);
+          vista = { ancho: Math.abs(pg.view[2] - pg.view[0]), alto: Math.abs(pg.view[3] - pg.view[1]), rotacion: ((pg.rotate % 360) + 360) % 360 };
+          texto = T.textoDeItems((await pg.getTextContent()).items);
+          pg.cleanup();
+        } catch (e) { error = true; errores++; }
+        pags.push(texto);
+        const pf = usarPerfil ? perfil.paginas[i] : null;
+        const calidad = T.calidadTexto(texto);
+        const base = pf || Object.assign({ imagenes: 0, filtro: null, imgAncho: 0, imgAlto: 0, imgBytes: 0, ppp: 0, color: null, bpc: null }, vista || {});
+        const conImagen = base.imagenes > 0;
+        paginas.push(Object.assign({}, base, { calidad, caracteres: texto.length, error, sinPerfil: !pf,
+          clase: conImagen ? (calidad ? 'IMAGEN_OCR' : 'IMAGEN') : (calidad ? 'TEXTO' : 'VACIA'), enBlanco: false, marcas: 0 }));
+        if (ahora() - t0 > limite) { x.ms.texto = Math.round(ahora() - t); x.paginas_leidas = i + 1; x.estado = 'lento'; return x; }
+      }
+      x.ms.texto = Math.round(ahora() - t);
+      if (errores) x.paginas_error = errores;
+      if (errores === n) { x.estado = 'danado'; return x; }
+      x.estado = 'ok'; x.textos = pags; x.objs = paginas;
+      return x;
+    } finally {
+      try { await doc.destroy(); } catch (e) { /* ya estaba cerrado */ }
+    }
+  }
+
+  const ESTADOS_ARCHIVO = ['danado', 'con_contrasena', 'vacio', 'no_pdf'];
+  async function diagnosticar(u, deps) {
     const d = deps || {}, T = d.T, X = d.X, S = d.S;
     if (!T || !X || !S || !d.pdfjsLib) throw new Error('diagnosticarPdf necesita pdf.js (pdfjsLib) y las reglas (T, X y S)');
     const t0 = ahora(), limite = d.limiteMs != null ? d.limiteMs : LIMITE_MS, ms = {};
-    const bytes = aU8(entrada.bytes);
-    const ruta = String(entrada.ruta || entrada.nombre || '').replace(/\\/g, '/');
-    const nombre = entrada.nombre || ruta.split('/').pop();
-    const reg = { v: VERSION_REGLAS, ruta, nombre, tamano: entrada.tamano != null ? entrada.tamano : bytes.length,
-      fechaMod: entrada.fechaMod != null ? entrada.fechaMod : null, huella: null, estado: null, ms,
+    const carpeta = u.carpeta, lista = u.archivos, uno = lista[0] || {};
+    const ruta = String(u.ruta || '').replace(/\\/g, '/');
+    const nombre = carpeta ? nombreDe(ruta) : (u.nombre || nombreDe(ruta));
+    const suma = (k, v) => { if (v != null) ms[k] = (ms[k] || 0) + v; };
+    const reg = { v: VERSION_REGLAS, ruta, nombre, tamano: carpeta ? 0 : null, fechaMod: null, huella: null, estado: null, ms,
       expediente: null, exp_de: null };
-    if (entrada.msLeer != null) ms.leer = Math.round(entrada.msLeer);
-    if (entrada.msLeer != null && Number.isFinite(entrada.leerDesde)) ms.desde = Math.round(entrada.leerDesde);
-    const fin =estado => { reg.estado = estado; ms.total = Math.round(ahora() - t0 + (ms.leer || 0)); return reg; };
+    if (carpeta) Object.assign(reg, { carpeta: true, firma: u.firma != null ? u.firma : firmaCarpeta(lista.map(a => a.nombre || nombreDe(a.ruta))), archivos: lista.length });
+    else { reg.tamano = uno.tamano != null ? uno.tamano : null; reg.fechaMod = uno.fechaMod != null ? uno.fechaMod : null; }
+    if (!carpeta && uno.msLeer != null) ms.leer = Math.round(uno.msLeer);
+    if (!carpeta && uno.msLeer != null && Number.isFinite(uno.leerDesde)) ms.desde = Math.round(uno.leerDesde);
+    const fin = estado => {
+      reg.estado = estado;
+      for (const k of Object.keys(ms)) ms[k] = Math.round(ms[k]);
+      ms.total = Math.round(ahora() - t0 + (carpeta ? 0 : ms.leer || 0));
+      return reg;
+    };
     try {
-      let t = ahora();
-      reg.huella = await huellaDe(bytes, d.digest);
-      ms.huella = Math.round(ahora() - t);
-      const deNombre = expedienteDeNombre(S, nombre), deRuta = deNombre ? null : expedienteDeRuta(S, ruta);
-      const deListado = deNombre || deRuta || typeof d.listado !== 'function' ? null : S.canonExpediente(d.listado(nombre, ruta));
+      const nUno = uno.nombre || nombreDe(uno.ruta || ruta);
+      let deNombre, deRuta;
+      if (carpeta) { deRuta = expedienteDeRuta(S, ruta + '/x'); deNombre = deRuta ? null : expedienteDeNombre(S, nUno); }
+      else { deNombre = expedienteDeNombre(S, nombre); deRuta = deNombre ? null : expedienteDeRuta(S, ruta); }
+      let deListado = null;
+      if (!deNombre && !deRuta && typeof d.listado === 'function') {
+        deListado = S.canonExpediente(d.listado(nombre, ruta)) || (carpeta ? S.canonExpediente(d.listado(nUno, uno.ruta || ruta + '/' + nUno)) : null);
+      }
       if (deNombre) { reg.expediente = deNombre; reg.exp_de = 'nombre'; }
       else if (deRuta) { reg.expediente = deRuta; reg.exp_de = 'ruta'; }
       else if (deListado) { reg.expediente = deListado; reg.exp_de = 'listado'; }
-      if (!bytes.length) return completar(reg, d, S) && fin('vacio');
-      reg.version_pdf = versionPdf(bytes);
-      if (!reg.version_pdf) return completar(reg, d, S) && fin('no_pdf');
 
-      t = ahora();
-      let perfil = null;
-      try { perfil = d.PDFLib ? await perfilarPdf(bytes, d) : null; } catch (e) { reg.perfil_error = nombreError(e); }
-      ms.imagenes = Math.round(ahora() - t);
-
-      t = ahora();
-      let doc;
-      try {
-        doc = await d.pdfjsLib.getDocument(Object.assign({ data: new Uint8Array(bytes), isEvalSupported: false, verbosity: 0,
-          stopAtErrors: false }, d.opcionesPdfjs || {})).promise;
-      } catch (e) {
-        ms.abrir = Math.round(ahora() - t);
-        reg.error = nombreError(e);
-        if (perfil) reg.paginas = perfil.paginas.length;
-        completar(reg, d, S);
-        return fin(e && e.name === 'PasswordException' ? 'con_contrasena' : e && e.name === 'Error' ? 'falla' : 'danado');
-      }
-      ms.abrir = Math.round(ahora() - t);
-      try {
-        const n = doc.numPages;
-        reg.paginas = n;
-        if (!n) { completar(reg, d, S); return fin('vacio'); }
-        if (perfil && !perfil.cifrado) Object.assign(reg, { productor: perfil.familia, con_titulo: perfil.con_titulo, con_autor: perfil.con_autor, con_asunto: perfil.con_asunto });
+      const textos = [], objs = [], huellas = [], mal = {};
+      let primero = null, errores = 0, perfilError = null, xUno = null;
+      for (const a of lista) {
+        const tf = ahora();
+        let bytes, msLeer = a.msLeer, desde = a.leerDesde;
+        if (a.bytes != null) { bytes = aU8(a.bytes); if (!carpeta && reg.tamano == null) reg.tamano = bytes.length; }
         else {
-          try {
-            const info = ((await doc.getMetadata()) || {}).info || {};
-            Object.assign(reg, { productor: familiaDe(info.Producer, info.Creator), con_titulo: conTexto(info.Title), con_autor: conTexto(info.Author), con_asunto: conTexto(info.Subject) });
-          } catch (e) { reg.productor = 'ninguno'; }
+          let l;
+          try { l = await a.leer(); } catch (e) { throw Object.assign(new ErrorDeLectura('lectura'), { causa: e }); }
+          bytes = aU8(l.bytes); msLeer = l.msLeer; desde = l.leerDesde;
+          if (l.tamano != null) a.tamano = l.tamano;
+          if (l.fechaMod != null) a.fechaMod = l.fechaMod;
         }
-        const usarPerfil = perfil && perfil.paginas.length === n;
-        if (perfil && !usarPerfil) reg.perfil_error = 'otra_cantidad_de_paginas';
-        t = ahora();
-        const pags = [], paginas = [];
-        let errores = 0;
-        for (let i = 0; i < n; i++) {
-          let texto = '', vista = null, error = false;
-          try {
-            const pg = await doc.getPage(i + 1);
-            vista = { ancho: Math.abs(pg.view[2] - pg.view[0]), alto: Math.abs(pg.view[3] - pg.view[1]), rotacion: ((pg.rotate % 360) + 360) % 360 };
-            texto = T.textoDeItems((await pg.getTextContent()).items);
-            pg.cleanup();
-          } catch (e) { error = true; errores++; }
-          pags.push(texto);
-          const pf = usarPerfil ? perfil.paginas[i] : null;
-          const calidad = T.calidadTexto(texto);
-          const base = pf || Object.assign({ imagenes: 0, filtro: null, imgAncho: 0, imgAlto: 0, imgBytes: 0, ppp: 0, color: null, bpc: null }, vista || {});
-          const conImagen = base.imagenes > 0;
-          paginas.push(Object.assign({}, base, { calidad, caracteres: texto.length, error, sinPerfil: !pf,
-            clase: conImagen ? (calidad ? 'IMAGEN_OCR' : 'IMAGEN') : (calidad ? 'TEXTO' : 'VACIA'), enBlanco: false, marcas: 0 }));
-          if (ahora() - t0 > limite) { ms.texto = Math.round(ahora() - t); reg.paginas_leidas = i + 1; completar(reg, d, S); return fin('lento'); }
+        if (carpeta) {
+          reg.tamano += a.tamano != null ? a.tamano : bytes.length;
+          if (a.fechaMod != null && (reg.fechaMod == null || a.fechaMod > reg.fechaMod)) reg.fechaMod = a.fechaMod;
+          suma('leer', msLeer);
+          if (ms.desde == null && msLeer != null && Number.isFinite(desde)) ms.desde = Math.round(desde);
         }
-        ms.texto = Math.round(ahora() - t);
-        if (errores) reg.paginas_error = errores;
-        if (errores === n) { completar(reg, d, S); return fin('danado'); }
-        marcarEnBlanco(paginas);
-        const pTexto = pags.slice(0, 3).findIndex(x => T.calidadTexto(x) > 0);
-        const mTexto = pTexto >= 0 ? pags[pTexto].match(RE_EXP_TEXTO) : null;
-        const deTexto = mTexto ? S.canonExpediente(`${mTexto[1]}-${mTexto[2]}/${mTexto[3]}`) : null;
-        if (!reg.expediente && deTexto) { reg.expediente = deTexto; reg.exp_de = 'texto'; }
-        else if (reg.expediente && deTexto && deTexto !== reg.expediente) reg.exp_texto_distinto = true;
-        completar(reg, d, S);
-        ubicar(reg, pags, paginas, d);
-        pags.length = 0;   // el texto no sale de acá
-        reg.clase = claseArchivo(paginas);
-        reg.pp = aBase64(empaquetarPaginas(paginas));
-        return fin('ok');
-      } finally {
-        try { await doc.destroy(); } catch (e) { /* ya estaba cerrado */ }
+        let t = ahora();
+        const h = await huellaDe(bytes, d.digest);
+        suma('huella', ahora() - t);
+        if (bytes.length) huellas.push(h);
+        const x = await mirarArchivo(bytes, d, carpeta ? tf : t0, limite);
+        bytes = null;
+        for (const k of ['imagenes', 'abrir', 'texto']) suma(k, x.ms[k]);
+        if (!carpeta) {
+          xUno = x; reg.huella = h;
+          if (x.estado === 'ok') for (let i = 0; i < x.textos.length; i++) { textos.push(x.textos[i]); objs.push(Object.assign(x.objs[i], { lado: null, primera: i === 0 })); }
+          break;
+        }
+        if (x.estado === 'ok' && x.perfil_error && !perfilError) perfilError = x.perfil_error;
+        if (x.estado === 'lento' || x.estado === 'falla') {
+          if (x.error) reg.error = x.error;
+          if (x.estado === 'lento') reg.paginas_leidas = objs.length + (x.paginas_leidas || 0);
+          reg.paginas = objs.length;
+          completar(reg, d, S);
+          return fin(x.estado);
+        }
+        if (x.estado !== 'ok') { mal[x.estado] = (mal[x.estado] || 0) + 1; continue; }
+        if (!primero) primero = x;
+        const cara = caraDe(a.nombre || a.ruta);
+        x.objs.forEach((p, i) => { p.lado = cara.lado; p.primera = i === 0; });
+        for (let i = 0; i < x.textos.length; i++) { textos.push(x.textos[i]); objs.push(x.objs[i]); }
+        if (x.paginas_error) errores += x.paginas_error;
       }
+
+      if (!carpeta) {
+        const x = xUno;
+        if (x.version_pdf !== undefined) reg.version_pdf = x.version_pdf;
+        if (x.perfil_error) reg.perfil_error = x.perfil_error;
+        if (x.estado !== 'ok') {
+          if (x.error) reg.error = x.error;
+          if (x.paginas != null) reg.paginas = x.paginas;
+          if (x.meta) Object.assign(reg, x.meta);
+          if (x.paginas_leidas != null) reg.paginas_leidas = x.paginas_leidas;
+          if (x.paginas_error) reg.paginas_error = x.paginas_error;
+          completar(reg, d, S);
+          return fin(x.estado);
+        }
+        reg.paginas = x.paginas;
+        Object.assign(reg, x.meta);
+        if (x.paginas_error) reg.paginas_error = x.paginas_error;
+      } else {
+        const malas = Object.keys(mal);
+        if (malas.length) reg.archivos_mal = mal;
+        if (perfilError) reg.perfil_error = perfilError;
+        if (errores) reg.paginas_error = errores;
+        reg.huella = huellas.length ? await huellaDe(new TextEncoder().encode(huellas.join('\n')), d.digest) : null;
+        if (!primero) {
+          reg.paginas = 0;
+          completar(reg, d, S);
+          return fin(!lista.length ? 'vacio' : malas.length === 1 ? malas[0] : 'danado');
+        }
+        reg.version_pdf = primero.version_pdf;
+        Object.assign(reg, primero.meta);
+        reg.paginas = objs.length;
+        if (errores === objs.length) { completar(reg, d, S); return fin('danado'); }
+      }
+      marcarEnBlanco(objs);
+      const pTexto = textos.slice(0, 3).findIndex(x => T.calidadTexto(x) > 0);
+      const mTexto = pTexto >= 0 ? textos[pTexto].match(RE_EXP_TEXTO) : null;
+      const deTexto = mTexto ? S.canonExpediente(`${mTexto[1]}-${mTexto[2]}/${mTexto[3]}`) : null;
+      if (!reg.expediente && deTexto) { reg.expediente = deTexto; reg.exp_de = 'texto'; }
+      else if (reg.expediente && deTexto && deTexto !== reg.expediente) reg.exp_texto_distinto = true;
+      completar(reg, d, S);
+      ubicar(reg, textos, objs, d);
+      textos.length = 0;   // el texto no sale de acá
+      reg.clase = claseArchivo(objs);
+      reg.pp = aBase64(empaquetarPaginas(objs));
+      return fin('ok');
     } catch (e) {
+      if (e instanceof ErrorDeLectura) throw e.causa;
       reg.error = nombreError(e);
       return fin('falla');
     }
@@ -332,7 +498,8 @@
     return true;
   }
   function marcarEnBlanco(paginas) {
-    const pesos = paginas.filter(p => p.imagenes && !p.sinPerfil).map(p => p.imgBytes).sort((a, b) => a - b);
+    const medibles = paginas.filter(p => p.imagenes && !p.sinPerfil), frentes = medibles.filter(p => p.lado === 'frente');
+    const pesos = (frentes.length >= EN_BLANCO_MIN_PAGINAS ? frentes : medibles).map(p => p.imgBytes).sort((a, b) => a - b);
     if (pesos.length < EN_BLANCO_MIN_PAGINAS) return;
     const mediana = pesos[Math.floor(pesos.length / 2)];
     for (const p of paginas) if (p.imagenes && !p.sinPerfil && p.calidad < 2 && p.imgBytes < EN_BLANCO_PROPORCION * mediana) p.enBlanco = true;
@@ -514,7 +681,7 @@
     const dig = s.toUpperCase().match(/\b([A-Z]{2,5}\d{2}-\d{9}-\d{3})\b/);
     return dig ? dig[1] : null;
   }
-  const claveArchivo = a => String(a || '').replace(/\\/g, '/').split('/').pop().toLowerCase().replace(/\.(pdf|tiff?)$/, '');
+  const claveArchivo = a => String(a || '').replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop().toLowerCase().replace(/\.(pdf|tiff?)$/, '');
   const partesArchivo = a => String(a || '').replace(/\\/g, '/').toLowerCase().replace(/\.(pdf|tiff?)$/, '').split('/').filter(Boolean);
   function buscadorListado(listado) {
     const porFinal = new Map(), exps = new Set();
@@ -633,7 +800,9 @@
     const ok = R.filter(r => r.estado === 'ok');
     const grupos = porExpediente(R);
     const K = E.ventanaFinal || TOKENS.ventana_final, KP = E.ventanaPrincipio || TOKENS.ventana_principio;
-    const total = E.totalArchivos || R.length;
+    const total = E.totalExpedientes || E.totalArchivos || R.length;
+    const nArch = l => l.reduce((s, r) => s + (r.carpeta ? r.archivos || 0 : 1), 0);
+    const exps = (n, l) => `${miles(n)} expedientes` + (l && nArch(l) !== n ? ` (${miles(nArch(l))} archivos PDF)` : '');
     linea('RESUMEN DEL DIAGNÓSTICO DEL DISCO (solo cifras, sin datos de nadie)');
     const parcial = E.modo === 'parcial';
     const enMuestra = parcial && E.muestra ? new Set(E.muestra) : null;
@@ -641,10 +810,10 @@
     const conMuestra = !!(RM && RM.length);
     const sinProyectar = parcial && !conMuestra;
     const RP = conMuestra ? RM : R;   // con qué se proyecta
-    linea(`Reglas: ${VERSION_REGLAS} · ` + (E.modo === 'muestra' ? `muestra rápida: ${miles(R.length)} archivos PDF de ${miles(total)}`
-      : parcial ? `una parte del disco, en el orden de las carpetas (no es una muestra al azar): ${miles(R.length)} archivos PDF de ${miles(total)}`
-        + (conMuestra ? ` · las proyecciones salen de la muestra rápida, mirada entera: ${miles(RM.length)} archivos al azar` : '')
-        : `todo el disco: ${miles(R.length)} archivos PDF`));
+    linea(`Reglas: ${VERSION_REGLAS} · ` + (E.modo === 'muestra' ? `muestra rápida: ${exps(R.length, R)} de ${miles(total)}`
+      : parcial ? `una parte del disco, en el orden de las carpetas (no es una muestra al azar): ${exps(R.length, R)} de ${miles(total)}`
+        + (conMuestra ? ` · las proyecciones salen de la muestra rápida, mirada entera: ${miles(RM.length)} expedientes al azar` : '')
+        : `todo el disco: ${exps(R.length, R)}`));
 
     titulo('1. Equipo');
     const eq = E.equipo || {};
@@ -657,42 +826,79 @@
     linea(`- Lectura del disco: mediana ${mbMed != null ? dec(mbMed, 1) + ' MB/s' : 'sin medir'} · percentil 10: ${mbps.length ? dec(percentil(mbps, 10), 1) + ' MB/s' : 'sin medir'}`);
     const tiempos = R.filter(r => r.estado !== 'no_pdf' && r.ms && r.ms.total != null).map(r => r.ms.total);
     const msMed = mediana(tiempos), procesos = tp.procesos;
-    const tiemposExp = grupos.map(g => g.archivos.reduce((s, r) => s + (r.estado !== 'no_pdf' && r.ms && r.ms.total ? r.ms.total : 0), 0)).filter(x => x > 0);
-    linea(`- Por archivo: mediana ${msMed != null ? miles(msMed) + ' ms' : 'sin medir'} · percentil 90: ${tiempos.length ? miles(percentil(tiempos, 90)) + ' ms' : 'sin medir'}`
+    const conPags = R.filter(r => r.estado === 'ok' && r.paginas > 0 && r.ms && r.ms.total != null);
+    const msPag = conPags.length ? conPags.reduce((s, r) => s + r.ms.total, 0) / conPags.reduce((s, r) => s + r.paginas, 0) : null;
+    linea(`- Por expediente: mediana ${msMed != null ? miles(msMed) + ' ms' : 'sin medir'} · percentil 90: ${tiempos.length ? miles(percentil(tiempos, 90)) + ' ms' : 'sin medir'}`
       + ` · promedio: ${tiempos.length ? miles(tiempos.reduce((a, b) => a + b, 0) / tiempos.length) + ' ms' : 'sin medir'}`
-      + ` · por expediente: mediana ${tiemposExp.length ? miles(mediana(tiemposExp)) + ' ms' : 'sin medir'} · percentil 90: ${tiemposExp.length ? miles(percentil(tiemposExp, 90)) + ' ms' : 'sin medir'} · procesos a la vez: ${miles(procesos)}`);
+      + ` · por página: ${msPag != null ? dec(msPag, 1) + ' ms' : 'sin medir'} · procesos a la vez: ${miles(procesos)}`);
     const tpP = conMuestra ? tiempoPorArchivo(RM.filter(r => r.estado !== 'no_pdf' && r.ms && r.ms.total != null), eq.procesos || 1) : tp;
     const mbP = conMuestra ? mediana(lecturasDisco(RM.filter(r => r.estado === 'ok'))) : mbMed;
     if (tpP.ms != null) {
       const cuantos = sinProyectar ? R.length : total;
       const bytesProm = RP.reduce((s, r) => s + (r.tamano || 0), 0) / Math.max(1, RP.length);
       const hProceso = cuantos * tpP.ms / tpP.procesos / 3.6e6, hLectura = mbP ? cuantos * bytesProm / (mbP * 1e6) / 3600 : 0;
-      linea(`- ${sinProyectar ? `Horas de lo mirado, ${miles(cuantos)} archivos (sin proyectar al disco entero: no es una muestra al azar)`
-        : `Horas proyectadas para ${miles(cuantos)} archivos` + (conMuestra ? ' (con la muestra rápida)' : '')}: `
+      linea(`- ${sinProyectar ? `Horas de lo mirado, ${miles(cuantos)} expedientes (sin proyectar al disco entero: no es una muestra al azar)`
+        : `Horas proyectadas para ${miles(cuantos)} expedientes` + (conMuestra ? ' (con la muestra rápida)' : '')}: `
         + `${dec(Math.max(hProceso, hLectura), 1)} h (procesar: ${dec(hProceso, 1)} h; leer el disco: ${mbP ? dec(hLectura, 1) + ' h' : 'sin medir'})`);
     }
 
     titulo('2. Archivos');
-    const todos = E.archivos && E.archivos.length ? E.archivos : R.map(r => ({ ruta: r.ruta, tamano: r.tamano }));
+    let todos = E.archivos && E.archivos.length ? E.archivos : R.filter(r => !r.carpeta).map(r => ({ ruta: r.ruta, tamano: r.tamano }));
+    let CP = E.carpetas || null;
+    if (!CP && E.archivos && E.archivos.length) {
+      const u = unidadesDe(E.archivos), cs = u.unidades.filter(x => x.carpeta);
+      if (cs.length) {
+        const enCarpeta = new Set(cs.flatMap(x => x.archivos.map(a => a.ruta)));
+        todos = E.archivos.filter(a => !enCarpeta.has(a.ruta));
+        CP = { unidades: cs.map(x => ({ ruta: x.ruta, n: x.archivos.length, tamano: x.archivos.reduce((t, a) => t + (a.tamano || 0), 0) })),
+          paginas: infoPaginas(cs.flatMap(x => x.archivos.map(a => a.ruta))) };
+      }
+    }
+    if (!CP && R.some(r => r.carpeta)) CP = { unidades: R.filter(r => r.carpeta).map(r => ({ ruta: r.ruta, n: r.archivos || 0, tamano: r.tamano })), paginas: null };
+    const unidadesCP = CP ? CP.unidades : [];
+    const tamCarpeta = new Map(R.filter(r => r.carpeta && r.tamano).map(r => [r.ruta, r.tamano]));
     const ext = r => { const m = String(r.ruta).toLowerCase().match(/\.([a-z0-9]{1,6})$/); return m ? m[1] : ''; };
     const porExt = contarPor(todos.filter(a => ext(a) !== 'pdf'), a => EXTENSIONES.includes(ext(a)) ? ext(a) : (ext(a) ? 'otra' : 'sin extensión'));
-    const carpetas = new Set(), profMax = todos.reduce((p, a) => {
-      const partes = String(a.ruta).replace(/\\/g, '/').split('/');
-      for (let i = 1; i < partes.length; i++) carpetas.add(partes.slice(0, i).join('/'));
-      return Math.max(p, partes.length - 1);
-    }, 0);
-    const gb = todos.reduce((s, a) => s + (a.tamano || 0), 0) / 1e9;
-    linea(`- Total: ${miles(todos.length)} · PDF: ${miles(todos.filter(a => ext(a) === 'pdf').length)} · otros: ` +
+    const carpetas = new Set(), prof = (p, ruta, extra) => {
+      const partes = String(ruta).replace(/\\/g, '/').split('/');
+      for (let i = 1; i < partes.length + extra; i++) carpetas.add(partes.slice(0, i).join('/'));
+      return Math.max(p, partes.length - 1 + extra);
+    };
+    let profMax = todos.reduce((p, a) => prof(p, a.ruta, 0), 0);
+    for (const c of unidadesCP) if (c.ruta !== '.') profMax = prof(profMax, c.ruta, 1);
+    const archCP = unidadesCP.reduce((t, c) => t + (c.n || 0), 0);
+    let sinMedirCP = 0;
+    const bytesCP = unidadesCP.reduce((t, c) => { const b = c.tamano || tamCarpeta.get(c.ruta); if (!b) sinMedirCP++; return t + (b || 0); }, 0);
+    const gb = (todos.reduce((t, a) => t + (a.tamano || 0), 0) + bytesCP) / 1e9;
+    linea(`- Total: ${miles(todos.length + archCP)} · PDF: ${miles(todos.filter(a => ext(a) === 'pdf').length + archCP)} · otros: ` +
       ([...porExt].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${miles(n)}`).join(', ') || 'ninguno'));
     linea(`- Carpetas: ${miles(carpetas.size)} · profundidad máxima: ${miles(profMax)} · tamaño: ${dec(gb, 1)} GB`
+      + (sinMedirCP ? ` (sin las ${miles(sinMedirCP)} carpetas de páginas que todavía no se miraron: se miden al mirarlas)` : '')
       + (E.salteadas ? ` · subcarpetas que no se dejaron leer (se saltearon): ${miles(E.salteadas)}` : ''));
+    if (unidadesCP.length) {
+      const sueltos = todos.filter(a => ext(a) === 'pdf').length, porExpN = unidadesCP.map(c => c.n || 0);
+      const enUno = sueltos + porExpN.filter(n => n === 1).length, enPaginas = porExpN.filter(n => n > 1);
+      linea(`- Expedientes: ${miles(sueltos + unidadesCP.length)} · en un solo PDF: ${miles(enUno)} · en carpeta de páginas: ${miles(enPaginas.length)}`
+        + (enPaginas.length ? ` (archivos por expediente: mediana ${miles(mediana(enPaginas))} · percentil 90: ${miles(percentil(enPaginas, 90))} · máximo ${miles(Math.max(...enPaginas))})` : ''));
+      const P = CP.paginas;
+      if (P) linea(`- Caras, por el nombre del archivo: frentes ${miles(P.frentes)} · dorsos ${miles(P.dorsos)} · sin cara ${miles(P.sin_cara)}`
+        + ` · con el número de orden adelante: ${miles(P.con_prefijo)} de ${miles(P.archivos)}`);
+    }
 
     titulo('3. Nombres (dígitos → #, letras → a)');
     const mascaras = [...contarPor(R, r => mascaraNombre(r.ruta))].sort((a, b) => b[1] - a[1]);
     let otros = 0;
     for (const [m, c] of mascaras) { if (c >= MINIMO_PARA_MOSTRAR) linea(`- ${m}: ${miles(c)}`); else otros += c; }
     if (otros) linea(`- otros (${miles(otros)})`);
-    const porExp = contarPor(R.filter(r => r.expediente), r => r.expediente);
+    if (CP && CP.paginas && CP.paginas.mascaras.length) {
+      let otrosP = 0;
+      const ms = CP.paginas.mascaras.slice().sort((a, b) => b[1] - a[1]), ls = [];
+      for (const [m, c] of ms) { if (c >= MINIMO_PARA_MOSTRAR) ls.push(`${m}: ${miles(c)}`); else otrosP += c; }
+      if (otrosP) ls.push(`otros (${miles(otrosP)})`);
+      linea(`- Archivos de las carpetas de páginas (todo lo listado): ${ls.join(' · ')}`);
+    }
+    const porExp = new Map();
+    for (const r of R) if (r.expediente) porExp.set(r.expediente, (porExp.get(r.expediente) || 0) + (r.carpeta ? r.archivos || 0 : 1));
     const conN = k => [...porExp.values()].filter(c => (k === 3 ? c >= 3 : c === k)).length;
     linea(`- Expedientes con 1 archivo: ${miles(conN(1))} · con 2: ${miles(conN(2))} · con 3 o más: ${miles(conN(3))}`);
     const deDonde = contarPor(R, r => r.exp_de || 'ninguno');
@@ -746,6 +952,14 @@
     linea(`- KB por página (tamaño del archivo / páginas): mediana ${kb.length ? dec(mediana(kb), 1) : '—'} · percentil 90: ${kb.length ? dec(percentil(kb, 90), 1) : '—'}`);
     const col = contarPor(conImg, p => p.color || 'sin dato');
     linea(`- Grises: ${miles(col.get('gris') || 0)} · color: ${miles(col.get('color') || 0)} · sin dato: ${miles(col.get('sin dato') || 0)} · páginas en blanco probables: ${miles(todasPags.filter(p => p.enBlanco).length)}`);
+    const dorsos = todasPags.filter(p => p.lado === 'dorso'), frentesM = todasPags.filter(p => p.lado === 'frente');
+    if (dorsos.length || frentesM.length) {
+      const kbCara = l => l.filter(p => p.imagenes && !p.sinPerfil).map(p => p.imgBytes / 1024);
+      const kf = kbCara(frentesM), kd = kbCara(dorsos);
+      linea(`- Caras miradas: frentes ${miles(frentesM.length)} (en blanco probables: ${miles(frentesM.filter(p => p.enBlanco).length)}) · dorsos ${miles(dorsos.length)}`
+        + ` (en blanco probables: ${miles(dorsos.filter(p => p.enBlanco).length)}, ${pct(dorsos.filter(p => p.enBlanco).length, dorsos.length)})`
+        + ` · KB de la imagen: frentes mediana ${kf.length ? dec(mediana(kf), 0) : '—'}, dorsos mediana ${kd.length ? dec(mediana(kd), 0) : '—'}`);
+    }
 
     const muestra = E.modo === 'muestra' || parcial;
     titulo('8. Cruce' + (muestra ? ' (solo lo mirado: es una parte del disco, lo que no se miró no cuenta)' : ''));
@@ -903,7 +1117,8 @@
     return { ok: problemas.length === 0, problemas };
   }
 
-  return { perfilarPdf, diagnosticarPdf, paginasDe, empaquetarPaginas, desempaquetarPaginas, porExpediente, situacion,
+  return { perfilarPdf, diagnosticarPdf, diagnosticarCarpeta, paginasDe, unidadesDe, infoPaginas, ordenarPaginas, compararPaginas,
+    caraDe, esArchivoDeCarpeta, firmaCarpeta, empaquetarPaginas, desempaquetarPaginas, porExpediente, situacion,
     resumenDiagnostico, controlResumen, leerListadoSipo, buscadorListado, elegirMuestra, mascaraNombre, fnv1a, familiaDe,
     modoResumen, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
     fechaEnTexto, miles, dec, huellaDe, yaMirado,
