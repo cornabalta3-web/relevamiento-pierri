@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-42P8jtqqHODEfCT580Jwv41h4gBcLAUwDSb+ThQPZ4o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-8LwzWL83nrMsaO+UsR8FlbduCkZ8GoV72DCypgSuNAA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1536,7 +1536,7 @@ details.con-cuidado .acciones{margin-top:12px}
         </div></div>
         <div class="panel panel-lugar"><div class="cabp"><h2 id="hPorLugar">Por lugar</h2><div class="acciones" id="agrupar2"><button class="chip" data-g="departamento">Dpto.</button><button class="chip on" data-g="localidad">Localidad</button><button class="chip" data-g="seccion">Sección</button></div></div>
           <div class="cuerpo ranking" id="ranking2"></div>
-          <div class="cuerpo pie-panel"><div class="acciones"><button id="expKml" class="sec ic" title="Un archivo .kml con los puntos del mapa (los que pasan los filtros), para abrir en Google Maps o Google Earth"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Bajar para Google Maps</span></button><button id="btnCatastro" class="sec">Ubicar en Catastro lo que falta</button></div></div></div>
+          <div class="cuerpo pie-panel"><div class="acciones"><button id="expKml" class="sec ic" title="Un archivo .kml con los puntos del mapa (los que pasan los filtros), para abrir en Google Maps o Google Earth"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Bajar para Google Maps</span></button><button id="expCsvMapa" class="sec ic" disabled title="Un archivo que abre Excel con los expedientes que pasan los filtros y están en la parte del mapa que se ve"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Bajar en Excel lo que se ve</span></button><button id="btnCatastro" class="sec">Ubicar en Catastro lo que falta</button></div></div></div>
       </div>
     </div>
   </section>
@@ -6067,11 +6067,12 @@ const coordExcel = x => x == null || x === '' || !isFinite(Number(x)) ? '' : Num
 /**
  * El nombre del archivo dice lo que trae: el Resultado, el lugar y el próximo paso elegidos, y la fecha
  * («expedientes_elegibles-y-borde_cosquin_08-12-2026.csv»). Nunca lo escrito en el buscador: puede ser un nombre o un DNI.
+ * otroLugar: el lugar si no hay uno en los filtros (el departamento abierto en el mapa grande).
  */
 const ELIG_ARCHIVO = { ELEGIBLE: 'elegibles', BORDE: 'borde', NO_ELEGIBLE: 'no-elegibles', SIN_DATO: 'sin-fecha' };
-function nombreArchivo(base, ext){
+function nombreArchivo(base, ext, otroLugar){
   const pedazo = t => P.normalizarTexto(t).toLowerCase().replace(/ /g, '-').slice(0, 40).replace(/-+$/, '');
-  const lugar = $('fSec').value || $('fLoc').value || $('fDep').value;
+  const lugar = $('fSec').value || $('fLoc').value || $('fDep').value || otroLugar;
   const partes = [base, eligLista().map(x => ELIG_ARCHIVO[x]).join('-y-'), lugar && pedazo(lugar), F.paso && 'paso-' + pedazo(pasoCorto(F.paso.slice(5))),
     F.res === 'SIN_RESOLUCION' ? 'sin-resolucion' : F.res === 'CON_RESOLUCION' ? 'con-resolucion' : '', $('fInsc').value && 'registro-' + pedazo($('fInsc').options[$('fInsc').selectedIndex].text)];
   return partes.filter(Boolean).concat(hoyArchivo()).join('_') + '.' + ext;
@@ -6712,6 +6713,8 @@ function armarMG(){
   if(window.ResizeObserver) new ResizeObserver(() => { if(!MG.mapa || MG.volando) return; const z = m.getZoom(); m.invalidateSize({ animate: false, pan: false }); const t = m.getSize();
     if(t.x && t.y && !MG.dep && MG.enProv && Math.abs(z - MG.zProv) < 0.3) verProvinciaMG({}); }).observe(m.getContainer());
   m.on('dragstart', () => { MG.enProv = false; });
+  // «Bajar en Excel lo que se ve» cuenta de nuevo al terminar de mover, acercar o cambiar de tamaño el mapa.
+  m.on('moveend zoomend resize', programarVisibleMG);
   // «‹ Toda la provincia» y el departamento abierto, arriba a la izquierda del mapa (también en pantalla completa).
   const Ctl = L.Control.extend({ options: { position: 'topleft' }, onAdd(){
     const d = L.DomUtil.create('div', 'leaflet-control mg-ctl oculto'); d.id = 'mgCtl';
@@ -6786,6 +6789,7 @@ function pintarCtlMG(){
   const y = MG.dep && MG.deps.get(MG.dep), p = MG.dep && MG.polis.get(MG.dep);
   $('mgDep').innerHTML = MG.dep ? `<b>${esc(p ? p.nombre : MG.dep)}</b> · ${y ? plural(y.n, 'expediente', 'expedientes') : 'ninguno con estos filtros'}` : '';
   const b = $('leyBurbMG'); if(b) b.classList.toggle('oculto', !(y && prepararGrupos(y, MG.zonas).burbujas.length));
+  programarVisibleMG();
 }
 /** Abre un departamento en el mapa grande: vuela hasta él (o queda donde está) y pone sus expedientes. paso: lo hizo la persona («atrás» vuelve). */
 function abrirDepMG(clave, o = {}){
@@ -6888,6 +6892,7 @@ function pintarMapa(){
     + (nFuera ? ` · <span title="anulados, archivados, lo que no ordena la inscripción y los documentos que van con la estimación de su expediente: no entran en las cifras del Resumen">${plural(nFuera, 'no se cuenta', 'no se cuentan')}</span>` : '')
     + ` · <b>${miles(nMapa)} en el mapa</b>` + (nSin ? ` · <span title="sin parcela de Catastro: no se ${nSin === 1 ? 'dibuja' : 'dibujan'}">${miles(nSin)} sin parcela</span>, ${nSin === 1 ? 'cuenta' : 'cuentan'} en «Por lugar»` : '');
   $('expKml').lastElementChild.textContent = `Bajar para Google Maps (${miles(nMapa)})`; $('expKml').disabled = !nMapa;
+  programarVisibleMG();
   // Qué se ve: el expediente de «Ver en el mapa»; lo que se estaba viendo (al volver de una ficha); el lugar elegido; si
   // solo cambió un botón de Resultado o de Próximo paso, lo mismo con esos filtros; si no, la provincia.
   const pend = pendienteMapa; pendienteMapa = null;
@@ -6906,6 +6911,45 @@ function pintarMapa(){
   if(lugar && abrirDepMG(lugar.clave, { animar: false, ajustar: lugar.ajustar })) return;
   verProvinciaMG({});
 }
+/*
+ * «BAJAR EN EXCEL LO QUE SE VE»: los expedientes que pasan los filtros y están en el recuadro del mapa grande en ese
+ * momento. Con un departamento abierto, lo que el mapa dibuja de él: los que tienen parcela, por su punto (el de la flor
+ * si comparten parcela); los que solo tienen la localidad, si su burbuja está en pantalla o, cuando va corrida al costado
+ * (o junto con otras localidades), si está el punto de su localidad. Lo de los otros departamentos no se dibuja y no
+ * entra. En toda la provincia, lo que cae en el recuadro: cada uno por su parcela o por el punto de su localidad. Los que
+ * no tienen coordenadas no entran nunca (el cartel del botón lo dice). Se cuenta con un recorrido simple, un poco después
+ * de que el mapa deja de moverse; el archivo es el mismo del Excel de la lista, en su orden.
+ */
+function visiblesMG(){
+  const m = MG.mapa, sel = new Set(); let sinUbicar = 0;
+  for(const r of vista) if(!tieneCoord(r.derivado.geo)) sinUbicar++;
+  if(!m || !m.getSize().x || !m.getSize().y) return { sel, sinUbicar };
+  const b = m.getBounds(), y = MG.dep && MG.deps.get(MG.dep);
+  if(!y){ for(const r of vista){ const g = r.derivado.geo; if(tieneCoord(g) && b.contains([Number(g.lat), Number(g.lon)])) sel.add(r); } return { sel, sinUbicar }; }
+  const G = prepararGrupos(y, MG.zonas), t = m.getSize();
+  for(const p of G.sueltos) if(b.contains([p.la, p.lo])) sel.add(p.u.r);
+  const burbs = MG.burbujas && MG.burbujas.length ? MG.burbujas : G.burbujas.map(B => Object.assign({}, B, { partes: [B], dx: 0, dy: 0 }));
+  for(const K of burbs){
+    const c = m.latLngToContainerPoint([K.la, K.lo]), x = c.x + (K.dx || 0), yy = c.y + (K.dy || 0);
+    if(x >= 0 && yy >= 0 && x <= t.x && yy <= t.y){ for(const u of K.items) sel.add(u.r); continue; }
+    for(const B of K.partes || [K]) if(b.contains([B.la, B.lo])) for(const u of B.items) sel.add(u.r);
+  }
+  return { sel, sinUbicar };
+}
+function programarVisibleMG(){ clearTimeout(MG.turnoVis); MG.turnoVis = setTimeout(pintarVisibleMG, 120); }
+function pintarVisibleMG(){
+  clearTimeout(MG.turnoVis); const btn = $('expCsvMapa'); if(!btn) return 0;
+  const { sel, sinUbicar } = mapaVisible() ? visiblesMG() : { sel: new Set(), sinUbicar: 0 }, n = sel.size, p = MG.dep && MG.polis.get(MG.dep);
+  btn.lastElementChild.textContent = `Bajar en Excel lo que se ve (${miles(n)})`; btn.disabled = !n;
+  btn.title = (MG.mapa ? `Un archivo que abre Excel con los expedientes que pasan los filtros y están en la parte del mapa que se ve${p ? ` (de ${p.nombre}, que es lo que el mapa dibuja)` : ''}: los que tienen parcela, por su punto; los que solo tienen la localidad, si su burbuja o el punto de su localidad está en pantalla. Mové o acercá el mapa para elegir otra parte.`
+    : 'El mapa no está disponible.') + (sinUbicar ? ` No ${sinUbicar === 1 ? 'entra el expediente sin ubicar' : `entran los ${miles(sinUbicar)} sin ubicar`} (sin coordenadas).` : '');
+  return n;
+}
+$('expCsvMapa').addEventListener('click', () => {
+  const { sel } = visiblesMG(); if(!sel.size) return;
+  const p = MG.dep && MG.polis.get(MG.dep);
+  descargar('\ufeff' + planillaExcel(ordenar(vista).filter(r => sel.has(r))), nombreArchivo('expedientes_mapa', 'csv', p ? p.nombre : ''), 'text/csv;charset=utf-8');
+});
 // Para las pruebas: qué hay en el mapa grande (los departamentos con su clase, los puntos, las burbujas, el fondo).
 window.PierriMapaGrande = {
   listo(){ return !MG.mapa || (!MG.volando && !(MG.mapa._animatingZoom) && (!MG.dep || MG.puntosDe === MG.dep) && !(MG.lienzo && MG.lienzo.dibujando)); },
@@ -6920,6 +6964,11 @@ window.PierriMapaGrande = {
       ctl: !$('mgCtl').classList.contains('oculto'), ctlTexto: $('mgCtl').textContent, leyenda: $('leyendaDep').textContent, leyendaProv: $('leyendaMapa').classList.contains('mg-prov') };
   },
   aPantalla(la, lo){ const p = MG.mapa.latLngToContainerPoint([la, lo]); return [p.x, p.y]; },
+  /** Las burbujas del departamento abierto, con dónde está cada una en la caja del mapa y el punto de cada localidad. */
+  burbujasPos(){ return (MG.burbujas || []).map(K => { const c = MG.mapa.latLngToContainerPoint([K.la, K.lo]);
+    return { x: c.x + (K.dx || 0), y: c.y + (K.dy || 0), hashes: K.items.map(u => u.r.hash), partes: (K.partes || [K]).map(B => ({ la: B.la, lo: B.lo, hashes: B.items.map(u => u.r.hash) })) }; }); },
+  /** Cuenta ya lo que se ve (sin esperar el retardo) y devuelve el número del botón. */
+  contarVisible(){ return pintarVisibleMG(); },
   /** Dónde está en la caja del mapa el punto de un expediente (o null). */
   punto(hash){ const c = MG.capaPts.getLayers().find(x => x.u.r.hash === hash); if(!c) return null; const p = MG.mapa.latLngToContainerPoint(c.getLatLng()); return [p.x, p.y]; },
   /** El departamento que hay en un lugar del mapa grande. */
