@@ -1876,7 +1876,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=bpdamoahgeba';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=mfdlobcjpdep';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -1929,6 +1929,9 @@
     sello: null,            // el último sello que esta pestaña leyó o escribió (ver nuevoSello)
   };
   const discoTrabajando = () => !!DISCO.corrida || DISCO.estado === 'listando';
+  // La revisión a ojo (ver «Revisar a ojo», más abajo): la muestra armada, la carpeta para ver páginas y lo contado.
+  const REV = { firma: null, muestra: null, armando: null, fuente: null, cuentas: new Map() };
+  const respuestasRevision = () => { const r = DISCO.ajustes.revision; return r && typeof r === 'object' ? r : {}; };
 
   /** Le cuenta al Tablero cómo va. Durante la corrida, como mucho cuatro veces por segundo; los cambios de estado, siempre. */
   function avisarDisco(forzar) {
@@ -2037,7 +2040,7 @@
       problemas, listaProblemas: lista, avance: DISCO.avance,
       procesos: c ? c.procesos.length : 0, conPlanilla: c ? c.conPlanilla : hayPlanilla(),
       listado: a.listado ? { filas: a.listado.filas.length, total: a.listado.total, sin_expediente: a.listado.sin_expediente } : null,
-      resumen: a.resumen || null, firma: firmaDisco(), persistente: DISCO.persistente,
+      resumen: a.resumen || null, firma: firmaDisco(), persistente: DISCO.persistente, revisadas: Object.keys(respuestasRevision()).length,
     };
   }
   const hayPlanilla = () => !!(CACHE && CACHE.sia && (CACHE.sia.filas || []).length);
@@ -2440,7 +2443,7 @@
       // De las carpetas de páginas: lo que hace falta para el resumen (cuántos archivos, máscaras y caras), sin abrir nada.
       let paginas = null;
       for (const cp of carpetas) paginas = window.PierriDisco.infoPaginas(cp.nombres.map(nm => rutaEn(cp, nm)), paginas);
-      DISCO.fuente = f; DISCO.lista = lista; DISCO.carpetasVisita = new Map(carpetas.map(cp => [cp.ruta, cp]));
+      DISCO.fuente = f; DISCO.lista = lista; DISCO.carpetasVisita = new Map(carpetas.map(cp => [cp.ruta, cp])); REV.fuente = null;
       await guardarAjuste('archivos', lista.map(x => ({ ruta: x.ruta, tamano: x.tamano, fechaMod: x.fechaMod })));
       await guardarAjuste('carpetas', { unidades: carpetas.map(cp => ({ ruta: cp.ruta, n: cp.nombres.length, firma: cp.firma })), paginas });
       // El testigo es el de la primera vez: con lo ya mirado, la carpeta es esa.
@@ -2974,16 +2977,26 @@
     finally { soltar(); }
   }
   /** Lo que cambia el resumen: lo mirado, lo listado, el listado de SIPO y la planilla. Si cambió, el guardado es de antes. */
-  function firmaDisco() {
+  function firmaBaseDisco() {
     let ok = 0;
     for (const r of DISCO.registros.values()) if (r.estado === 'ok') ok++;
     const a = DISCO.ajustes, plan = CACHE && CACHE.sia && CACHE.sia.filas ? CACHE.sia.filas.length : 0;
     return [DISCO.registros.size, ok, a.archivos ? a.archivos.length : 0, a.carpetas ? a.carpetas.unidades.length : 0, a.listado ? a.listado.filas.length : 0, plan].join(':');
   }
+  /** La firma, más las respuestas de la revisión a ojo si hay alguna (cambian el punto 14 del resumen). */
+  function firmaDisco() {
+    const r = respuestasRevision(), n = Object.keys(r).length;
+    return firmaBaseDisco() + (n ? ':r' + n + '.' + window.PierriDisco.fnv1a(JSON.stringify(Object.keys(r).sort().map(k => [k, r[k].r, r[k].p || 0]))).toString(36) : '');
+  }
+  /** Los registros que van al resumen y a la revisión a ojo: los de lo listado (o todos, si no hay nada listado). */
+  function registrosDelDisco() {
+    const unidades = unidadesListadas() || [];
+    return unidades.length ? unidades.map(x => DISCO.registros.get(x.ruta)).filter(Boolean) : [...DISCO.registros.values()];
+  }
   /** El resumen, con el candado ya tomado (el botón, el fin de una corrida). */
   async function armarResumen(s) {
     const arch = DISCO.ajustes.archivos || [], unidades = unidadesListadas() || [];
-    const regs = unidades.length ? unidades.map(x => DISCO.registros.get(x.ruta)).filter(Boolean) : [...DISCO.registros.values()];
+    const regs = registrosDelDisco();
     if (!regs.length) throw new Error('Todavía no se miró ningún PDF.');
     // Todo el disco: cada expediente tiene su registro con estas reglas, también los que no se pudieron leer (eso no es una
     // muestra). Si no, 'muestra' solo si se intentó la muestra rápida entera y nada más; lo cortado a mitad de camino es 'parcial'.
@@ -2998,7 +3011,8 @@
     try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
     const extra = { modo, muestra, totalExpedientes: unidades.length || regs.length, archivos: arch.map(x => ({ ruta: x.ruta, tamano: x.tamano })),
       carpetas: DISCO.ajustes.carpetas && DISCO.ajustes.carpetas.unidades.length ? DISCO.ajustes.carpetas : null,
-      equipo: equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0 };
+      equipo: equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0,
+      revision: respuestasRevision() };
     DISCO.avance = { que: 'resumen' }; avisarDisco(true);
     let texto;
     try { texto = (await enProcesoDisco({ tipo: 'resumen', registros: regs, extra })).texto; }
@@ -3012,6 +3026,175 @@
     avisarDisco(true);
     return fotoDisco();
   }
+  // ── Revisar a ojo ──
+  /*
+   * La revisión a ojo (docs/DISENO_embudo_disco.md §6.6): antes de gastar en IA, el administrador mira en esta pantalla
+   * unas páginas que el texto marcó (la resolución, la declaración jurada) y dice si son. La muestra la arma el proceso
+   * del disco (muestraRevision, sobre lo mismo que el resumen); cada página se lee del disco en esta computadora, con el
+   * acceso a la carpeta que ya tiene el panel, y no se sube a ningún lado. Las respuestas quedan en el ajuste «revision»,
+   * cifradas con la LLD como lo demás; al resumen va solo el recuento (punto 14).
+   */
+  function fotoRevision() {
+    const m = REV.muestra, resp = respuestasRevision();
+    return { grupos: m.grupos, casos: m.casos.map(c => Object.assign({}, c, { respuesta: resp[c.id] || null })), recuento: window.PierriDisco.recuentoRevision(m, resp),
+      respuestas: Object.keys(resp).length };
+  }
+  /** La muestra de la revisión (la misma mientras no cambie lo mirado, la planilla o el listado), con las respuestas. */
+  async function revisionDisco() {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) throw new Error('Todavía no se miró nada.');
+    if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
+    if (REV.muestra && REV.firma === firmaBaseDisco()) return fotoRevision();
+    if (!REV.armando) {
+      REV.armando = (async () => {
+        const firma = firmaBaseDisco(), regs = registrosDelDisco();
+        if (!regs.length) throw new Error('Todavía no se miró ningún expediente.');
+        let planilla = null;
+        try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
+        const r = await enProcesoDisco({ tipo: 'revision', registros: regs, extra: { planilla, listado: DISCO.ajustes.listado || null }, respuestas: respuestasRevision() });
+        REV.muestra = r.muestra; REV.firma = firma;
+      })().finally(() => { REV.armando = null; });
+    }
+    await REV.armando;
+    return fotoRevision();
+  }
+  const casoRevision = id => { const c = REV.muestra && REV.muestra.casos.find(x => x.id === id); if (!c) throw new Error('Ese caso ya no está en la revisión: cerrala y volvé a abrirla.'); return c; };
+  /**
+   * Guarda una respuesta: { r: 'si' | 'no' | 'nose', p } (p: la página del expediente, desde 1, solo en «Sí, está en la
+   * página …»). Antes se lee lo guardado, por si otra pestaña respondió otro caso.
+   */
+  async function responderRevision(id, respuesta) {
+    exigir('administrar');
+    if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
+    const c = casoRevision(id), r = respuesta && respuesta.r;
+    if (!['si', 'no', 'nose'].includes(r)) throw new Error('La respuesta tiene que ser sí, no o no sé.');
+    const x = { r, en: ahora() };
+    if (r === 'si' && c.tipo === 'expediente' && respuesta.p != null && String(respuesta.p).trim() !== '') {
+      const p = Number(String(respuesta.p).trim());
+      if (!Number.isInteger(p) || p < 1 || p > c.total) throw new Error(`La página tiene que ser un número del 1 al ${miles(c.total)}, o quedar vacía.`);
+      x.p = p;
+    }
+    let actual = respuestasRevision();
+    try { const sobre = await txDisco('ajustes', 'readonly', st => st.get('revision')); if (sobre) actual = await abrirSobreDisco('ajustes', 'revision', sobre); }
+    catch (e) { /* se suma a lo que hay en la memoria */ }
+    await guardarAjuste('revision', Object.assign({}, actual, { [id]: x }));
+    avisarDisco(true);
+    return fotoRevision();
+  }
+  /** La carpeta para leer las páginas: la de esta visita o la guardada, con el permiso de Chrome y el testigo (§6.5). */
+  async function fuenteParaVer() {
+    if (DISCO.fuente) return DISCO.fuente;
+    if (REV.fuente) return REV.fuente;
+    if (!DISCO.handle) {
+      if (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.tipo === 'lista') {
+        DISCO.alternativa = true; avisarDisco(true);
+        throw new Error('Elegida de la otra manera, la carpeta hay que elegirla de nuevo en cada visita: tocá «Elegir la carpeta de esta otra manera», elegí la misma y volvé a tocar «Ver la página».');
+      }
+      throw new Error('No encuentro la carpeta del disco: elegila otra vez, en «Más opciones».');
+    }
+    if (!(await permisoDeLectura(DISCO.handle))) throw new Error('Chrome no dio permiso para leer la carpeta. Tocá «Ver la página» de nuevo y elegí «Permitir».');
+    const f = fuenteDeCarpeta(DISCO.handle);
+    await comprobarCarpeta(f);
+    REV.fuente = f;
+    return f;
+  }
+  const NO_ESTA_EXP = 'No encuentro este expediente en la carpeta del disco: ¿es la misma carpeta? Elegila otra vez y volvé a tocar «Ver la página».';
+  /** Los archivos de un expediente: sus nombres en el orden de las páginas y cómo pedirle a Chrome cada uno. */
+  async function archivosParaVer(f, reg) {
+    const ruta = reg.ruta, cp = DISCO.carpetasVisita && DISCO.carpetasVisita.get(ruta);
+    if (!reg.carpeta) {
+      if (f.tipo === 'lista') { const x = (DISCO.lista || []).find(a => a.ruta === ruta); if (!x) throw new Error(NO_ESTA_EXP); return { nombres: [nombreDe(ruta)], archivo: () => x.obtener() }; }
+      return { nombres: [nombreDe(ruta)], archivo: () => conPlazoDisco(archivoEnCarpeta(f.handle, ruta)) };
+    }
+    let nombres, dir = null;
+    if (f.tipo === 'lista') { if (!cp) throw new Error(NO_ESTA_EXP); nombres = cp.nombres; }
+    else {
+      dir = f.handle;
+      try {
+        if (ruta !== '.') for (const p of ruta.split('/')) dir = await conPlazoDisco(dir.getDirectoryHandle(p));
+        if (cp) nombres = cp.nombres;
+        else {
+          const ns = [], it = dir.values();
+          for (;;) { const r = await conPlazoDisco(it.next()); if (r.done) break; if (r.value.kind === 'file' && window.PierriDisco.esArchivoDeCarpeta(r.value.name)) ns.push(r.value.name); }
+          nombres = window.PierriDisco.ordenarPaginas(ns);
+        }
+      } catch (e) {
+        if (e.name === 'NotFoundError' || e.name === 'TypeMismatchError') throw new Error(NO_ESTA_EXP);
+        throw e;
+      }
+    }
+    if (reg.firma && window.PierriDisco.firmaCarpeta(nombres) !== reg.firma) throw new Error('Los archivos de este expediente cambiaron desde que se miró: tocá «Mirar lo que cambió» y después volvé a revisarlo.');
+    return { nombres, archivo: async i => (f.tipo === 'lista' ? (await cp.archivos())[i] : conPlazoDisco((await conPlazoDisco(dir.getFileHandle(nombres[i]))).getFile())) };
+  }
+  const nombreDe = ruta => String(ruta || '').split('/').pop();
+  /**
+   * Cuántas páginas aporta cada archivo de una carpeta, como al mirarla: el vacío, el que no es PDF y el que pdf.js no abre
+   * (dañado, con contraseña) no aportan ninguna. Solo hace falta si algún archivo no se pudo abrir (o con reglas viejas).
+   */
+  async function cuentasDePaginas(reg, A) {
+    const k = reg.ruta + '|' + reg.firma;
+    if (REV.cuentas.has(k)) return REV.cuentas.get(k);
+    const lib = await pdfjs(), cuentas = [];
+    for (let i = 0; i < A.nombres.length; i++) {
+      let n = 0;
+      try {
+        const b = new Uint8Array(await (await A.archivo(i)).arrayBuffer());
+        if (b.length && /%PDF-/.test(String.fromCharCode.apply(null, b.subarray(0, 1024)))) {
+          const doc = await lib.getDocument({ data: b, isEvalSupported: false, verbosity: 0 }).promise;
+          n = doc.numPages; await doc.destroy();
+        }
+      } catch (e) { if (ERRORES_LECTURA.includes(e.name) || ERRORES_PERMISO.includes(e.name)) throw e; n = 0; }
+      cuentas.push(n);
+    }
+    REV.cuentas.set(k, cuentas);
+    return cuentas;
+  }
+  /**
+   * Una página de un caso, leída del disco: n es la página del expediente, desde 0. Devuelve los bytes de su archivo (la
+   * página los dibuja con pdf.js), qué página es dentro del archivo y de cuál archivo se trata. No guarda ni sube nada.
+   */
+  async function paginaRevision(id, n, o) {
+    exigir('administrar');
+    const c = casoRevision(id);
+    n = Number(n);
+    if (!Number.isInteger(n) || n < 0 || n >= c.total) throw new Error(`El expediente tiene ${miles(c.total)} páginas.`);
+    let k = 0, j = n;
+    while (k < c.rutas.length - 1 && j >= c.paginas[k]) { j -= c.paginas[k]; k++; }
+    const reg = DISCO.registros.get(c.rutas[k]);
+    if (!reg) throw new Error(NO_ESTA_EXP);
+    let A;
+    try { A = await archivosParaVer(await fuenteParaVer(), reg); }
+    catch (e) {
+      if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Ver la página» de nuevo y elegí «Permitir».');
+      if (ERRORES_LECTURA.includes(e.name)) throw new Error('No se pudo leer del disco: ¿está conectado? Conectalo y volvé a tocar «Ver la página».');
+      throw e;
+    }
+    const pags = window.PierriDisco.paginasDe(reg), info = pags[j] || {};
+    let i = 0, enArchivo = j;
+    if (reg.carpeta) {
+      const primeras = [];
+      pags.forEach((p, x) => { if (p.primera) primeras.push(x); });
+      if (!reg.archivos_mal && primeras.length === A.nombres.length && primeras[0] === 0) {
+        i = primeras.filter(x => x <= j).length - 1; enArchivo = j - primeras[i];
+      } else {
+        const cuentas = await cuentasDePaginas(reg, A);
+        let acum = 0; i = -1;
+        for (let x = 0; x < cuentas.length; x++) { if (j < acum + cuentas[x]) { i = x; enArchivo = j - acum; break; } acum += cuentas[x]; }
+        if (i < 0) throw new Error('No encuentro esa página en los archivos del expediente: tocá «Mirar lo que cambió» y volvé a revisarlo.');
+      }
+    }
+    // Si la pantalla ya tiene abierto ese archivo (o.tengo, su clave), no se vuelve a leer.
+    const clave = c.rutas[k] + '|' + A.nombres[i];
+    let bytes = null;
+    if (!(o && o.tengo === clave)) try { bytes = new Uint8Array(await (await A.archivo(i)).arrayBuffer()); }
+    catch (e) {
+      if (ERRORES_LECTURA.includes(e.name)) throw new Error('No se pudo leer del disco: ¿está conectado? Conectalo y volvé a tocar «Ver la página».');
+      throw e;
+    }
+    return { bytes, clave, nombre: A.nombres[i], enArchivo: enArchivo + 1, archivo: i + 1, archivos: A.nombres.length,
+      pagina: n + 1, total: c.total, enBlanco: !!info.enBlanco, lado: info.lado || null };
+  }
+
   /** «Borrar el diagnóstico de esta computadora»: la base entera (lo mirado, la carpeta, el listado, el resumen). La LLD queda. */
   async function borrarDisco() {
     exigir('administrar');
@@ -3025,6 +3208,7 @@
         r.onblocked = () => mal(new Error('Hay otra pestaña de la web con el disco abierto: cerrala y volvé a tocar.'));
       });
     } finally { soltar(); }
+    Object.assign(REV, { firma: null, muestra: null, fuente: null, cuentas: new Map() });
     Object.assign(DISCO, { estado: 'cerrado', usuario: null, llaves: null, registros: new Map(), ajustes: {}, handle: null, fuente: null, lista: null,
       carpetasVisita: null, mensaje: 'Se borró el diagnóstico de esta computadora.', error: '', alternativa: false, avance: null, muestra: null, _uni: null, sello: null });
     await abrirPanelDisco();
@@ -3045,7 +3229,8 @@
   }
   const disco = { abrir: abrirPanelDisco, foto: fotoDisco, elegirCarpeta: unaPorVez(elegirCarpetaDisco), carpetaDeLista: unaPorVez(carpetaDeListaDisco),
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
-    armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido };
+    armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
+    revision: revisionDisco, responder: responderRevision, pagina: paginaRevision };
 
   // Cerrar la pestaña con PDF leídos sin guardar, mientras se lee o se sube una tanda, o mientras se mira el disco: el navegador pregunta antes.
   window.addEventListener('beforeunload', e => { if (SESION && (hayPendiente() || OCUPADO > 0 || discoTrabajando())) { e.preventDefault(); e.returnValue = ''; } });

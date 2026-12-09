@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-aFdxopQ3MoLNcW/VCmTkLl/3nVG65GsDVBgD4agkaKI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-tfFY6yvKVA1BtT1kZm2B6f642VfDXRa2UtN7dbK2a/s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1174,6 +1174,45 @@ details.disco-mas>summary>span{font-weight:400;color:var(--texto2)}
 details.disco-mas>summary:focus-visible{outline:2px solid var(--foco);outline-offset:2px;border-radius:6px}
 .disco-mas-cuerpo{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px}
 .disco-mas-cuerpo>p{margin:0}
+/* Revisar a ojo: los grupos, cada caso en un renglón y, abierto, la página leída del disco (la hoja sigue siendo papel). */
+.ojo-cuerpo{display:flex;flex-direction:column;gap:14px;padding:6px 0 4px}
+.ojo-cuerpo>p{margin:0;max-width:900px;line-height:1.5}
+#ojoGrupos{display:flex;flex-direction:column;gap:18px}
+#ojoGrupos:empty{display:none}
+.ojo-grupo{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ojo-gcab{display:flex;align-items:flex-start;gap:10px}
+.ojo-letra{flex:none;width:26px;height:26px;border-radius:50%;background:var(--suave);color:var(--texto);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ojo-gcab h3{margin:0;font-size:14px;font-weight:700;line-height:1.35;color:var(--texto)}
+.ojo-gcab .mini{display:block;margin-top:1px}
+.ojo-casos{list-style:none;margin:0;padding:0;border:1px solid var(--linea);border-radius:var(--r3);min-width:0}
+.ojo-caso+.ojo-caso{border-top:1px solid var(--linea)}
+.ojo-caso.abierto{background:var(--suave)}
+.ojo-fila{display:grid;grid-template-columns:minmax(140px,max-content) minmax(0,1fr) max-content max-content;align-items:center;gap:6px 14px;padding:8px 12px}
+.ojo-exp{font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ojo-q{font-size:13.5px;color:var(--texto);min-width:0;line-height:1.4}
+.ojo-q .mini{white-space:nowrap}
+.ojo-est{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--blanco);border:1px solid var(--linea);color:var(--texto2);white-space:nowrap;justify-self:start}
+.ojo-est.r-si{background:var(--info2);border-color:transparent;color:var(--info)}
+.ojo-est.r-no{background:var(--ambar2);border-color:transparent;color:var(--ambar)}
+.ojo-est.r-nose{background:var(--suave);color:var(--texto)}
+.ojo-visor{padding:2px 12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ojo-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ojo-pag{font-weight:700;font-variant-numeric:tabular-nums;color:var(--texto)}
+.ojo-irg{display:inline-flex;align-items:center;gap:8px}
+.ojo-ir{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--texto2)}
+.ojo-ir input,.ojo-resp input{width:5.5em;min-height:36px}
+.ojo-arch{margin:0;overflow-wrap:anywhere}
+.ojo-marca{font-weight:700;color:var(--info)}
+.ojo-hoja{max-width:780px;max-height:78vh;overflow:auto;border:1px solid var(--linea);border-radius:var(--r2);background:#fff;min-height:120px}
+.ojo-hoja canvas{display:block;width:100%;height:auto}
+.ojo-hoja .ojo-leyendo{margin:0;padding:16px;font-size:14px;color:#3A4150}
+.ojo-preg{display:flex;flex-direction:column;gap:8px;max-width:780px}
+.ojo-preg>b{font-size:15px;color:var(--texto)}
+.ojo-resp{gap:8px 10px;align-items:center}
+.ojo-resp button{min-height:40px}
+.ojo-resp button[aria-pressed="true"]{background:var(--marca);border-color:var(--marca);color:#fff}
+.ojo-guardado{font-size:13px;color:var(--texto2)}
+.ojo-guardado:empty{display:none}
 #btnDiscoBorrar,button.sec.peligro{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 45%,var(--linea2))}
 #btnDiscoBorrar:not(:disabled):hover,button.sec.peligro:not(:disabled):hover{background:var(--rojo2);border-color:var(--rojo)}
 /* Configuración: arriba, en grande, el criterio en uso; quien no lo puede cambiar no ve los campos. */
@@ -1205,6 +1244,16 @@ details.con-cuidado .acciones{margin-top:12px}
   .disco-pasos .dp>*:not(.dp-ic){grid-column:2}
   .disco-pasos .dp-ic{grid-row:1 / span 3}
   .da-acc{width:100%} .da-acc button{flex:1}
+  .ojo-fila{grid-template-columns:minmax(0,1fr) max-content;padding:10px 12px}
+  .ojo-q{grid-column:1 / -1}
+  .ojo-q .mini{white-space:normal}
+  .ojo-fila>button{grid-column:1 / -1;width:100%}
+  .ojo-visor{padding:2px 10px 12px}
+  /* Pasar páginas: «Anterior», la página y «Siguiente» en un renglón; lo demás, abajo. */
+  .ojo-nav{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content}
+  .ojo-pag{text-align:center;font-size:14px}
+  .ojo-nav>:nth-child(n+4){grid-column:1 / -1}
+  .ojo-hoja{max-height:70vh}
   .criterio-frase b{font-size:19px}
 }
 /* ─ Fin de CARGAR Y CONFIGURACIÓN ─
@@ -1328,6 +1377,16 @@ details.con-cuidado .acciones{margin-top:12px}
       <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Expediente o archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
       <div class="msg oculto" id="discoMensaje"></div>
       <div class="disco-res oculto" id="discoResCaja"><div id="discoResumen"></div><div class="acciones dr-pie"><button class="sec" id="btnDiscoResumen">Armar el resumen</button><span class="mini" id="discoResPie"></span></div></div>
+      <!-- Revisar a ojo: una muestra chica y fija de lo mirado; cada página se lee del disco y se ve solo acá. La dibuja
+           pintarOjo con lo que devuelve window.PIERRI_WEB.disco.revision(). -->
+      <details class="disco-mas disco-ojo oculto" id="discoOjo"><summary>Revisar a ojo <span id="discoOjoSub"></span></summary>
+        <div class="ojo-cuerpo">
+          <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">Las páginas se leen del disco y se ven <b>solo en esta computadora</b>: no se suben a ningún lado ni van a la IA. Lo único que sale es el recuento de las respuestas, que se suma al resumen.</p></div>
+          <p class="mini" id="ojoAyuda">Antes de gastar en IA, ver si lo que encontró el texto es de verdad. Son unos casos de lo ya mirado, siempre los mismos. En cada uno, tocá «Ver la página», mirala y contestá.</p>
+          <div class="msg oculto" id="ojoMensaje" role="status"></div>
+          <div id="ojoGrupos"></div>
+        </div>
+      </details>
       <details class="disco-mas" id="discoMas"><summary>Más opciones <span>· otra carpeta, el listado de SIPO, borrar</span></summary>
         <div class="disco-mas-cuerpo">
           <p class="mini">Borrar no toca el disco ni GitHub: lo mirado se vuelve a mirar, gratis. Mientras se mira, estas opciones esperan a la pausa.</p>
@@ -2526,8 +2585,8 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_tomos.js?v=pljinofcnhfh"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
-<script src="pierri_disco.js?v=aihbikabgnoe"></script>
-<script src="pierri_web.js?v=elnhbipeighg"></script>
+<script src="pierri_disco.js?v=plhongfcfibe"></script>
+<script src="pierri_web.js?v=hmoafnoekgfb"></script>
 <script>
 (function(){
 'use strict';
@@ -3319,6 +3378,11 @@ function pintarDisco(f){
   $('btnDiscoCarpeta').textContent = f.carpeta ? 'Elegir la carpeta otra vez' : 'Elegir la carpeta del disco';
   $('discoAltBoton').textContent = '«' + $('btnDiscoCarpeta').textContent + '»';
   $('btnDiscoResumen').disabled = ocupado || otra || !f.mirados;
+  // Revisar a ojo: con algo mirado. Si se borró lo mirado, se cierra y se olvida lo armado.
+  const conOjo = !!f.mirados && !otra;
+  $('discoOjo').classList.toggle('oculto', !conOjo);
+  if(!conOjo){ if(OJO.datos || $('discoOjo').open){ cerrarCasoOjo(); OJO.datos = null; $('ojoGrupos').innerHTML = ''; $('discoOjo').open = false; } }
+  $('discoOjoSub').textContent = '· ' + (f.revisadas ? `${miles(f.revisadas)} ${f.revisadas === 1 ? 'respuesta guardada' : 'respuestas guardadas'}` : 'ver si lo que encontró el texto es de verdad');
   $('btnDiscoBorrar').disabled = ocupado;
   // La cifra grande: «12.430 de 35.007» y, a la derecha, cuánto falta. Solo cifras y texto fijo. (El texto entero, con los
   // separadores escondidos, se lee como una línea: «12.430 de 35.007 · faltan unas 2 h».)
@@ -3391,7 +3455,7 @@ $('btnDiscoCorrer').addEventListener('click', () => accionDisco(d => d.correr({}
 $('btnDiscoPausar').addEventListener('click', () => accionDisco(d => d.pausar()));
 $('btnDiscoResumen').addEventListener('click', () => accionDisco(d => d.armarResumen()));
 $('btnDiscoBorrar').addEventListener('click', () => {
-  if(!confirm('¿Borrar el diagnóstico del disco de esta computadora? Se pierde lo mirado (se puede volver a mirar, gratis), la carpeta elegida, el listado de SIPO y el resumen. Del disco y de GitHub no se toca nada.')) return;
+  if(!confirm('¿Borrar el diagnóstico del disco de esta computadora? Se pierde lo mirado (se puede volver a mirar, gratis), la carpeta elegida, el listado de SIPO, el resumen y las respuestas de la revisión a ojo. Del disco y de GitHub no se toca nada.')) return;
   discoFirmaResumen = null; discoFirmaProblemas = ''; discoVerProblemas = false;
   accionDisco(d => d.borrar());
 });
@@ -3408,6 +3472,170 @@ $('discoResumen').addEventListener('click', async e => {
     const sel = getSelection(), rango = document.createRange(); rango.selectNodeContents($('discoResumenTexto')); sel.removeAllRanges(); sel.addRange(rango);
     avisar('Chrome no dejó copiar solo: el resumen quedó marcado, apretá Ctrl+C.');
   }
+});
+// ── Revisar a ojo ──
+// La muestra y las respuestas las tiene el motor (window.PIERRI_WEB.disco: revision, responder, pagina). Acá se dibujan
+// los grupos y, del caso abierto, la página: el motor la lee del disco y acá se dibuja con pdf.js en un canvas. Nada se sube.
+var OJO = { datos: null, abierto: null, pagina: 0, tarea: 0, doc: null, docClave: null };   // var: pintarDisco puede correr antes de llegar acá
+const ESTADO_OJO = { si: 'Sí', no: 'No', nose: 'No sé' };
+const casoOjo = id => OJO.datos && OJO.datos.casos.find(c => c.id === id);
+function textoRespOjo(c){
+  const r = c.respuesta; if(!r) return 'Sin responder';
+  if(c.tipo === 'expediente') return r.r === 'si' ? (r.p ? `Sí, en la página ${miles(r.p)}` : 'Sí, está') : r.r === 'no' ? 'No está' : 'No sé';
+  return ESTADO_OJO[r.r] || 'Sin responder';
+}
+const dondeOjo = c => c.desde == null ? `${miles(c.total)} ${c.total === 1 ? 'página' : 'páginas'}`
+  : c.hasta > c.desde ? `páginas ${miles(c.desde + 1)} a ${miles(c.hasta + 1)} de ${miles(c.total)}` : `página ${miles(c.desde + 1)} de ${miles(c.total)}`;
+function filaOjo(c){
+  return `<div class="ojo-fila"><span class="ojo-exp">${esc(c.expediente || 'sin número')}</span><span class="ojo-q">${esc(c.pregunta)} <span class="mini">· ${esc(dondeOjo(c))}</span></span>`
+    + `<span class="ojo-est${c.respuesta ? ' r-' + esc(c.respuesta.r) : ''}">${esc(textoRespOjo(c))}</span><button class="sec" data-ojo-ver>${OJO.abierto === c.id ? 'Cerrar' : 'Ver la página'}</button></div>`;
+}
+function cabOjo(gr){
+  const cs = OJO.datos.casos.filter(c => c.g === gr.g), hechos = cs.filter(c => c.respuesta).length;
+  return `${miles(cs.length)} ${cs.length === 1 ? 'caso' : 'casos'}${gr.elegibles > cs.length ? ` de ${miles(gr.elegibles)}` : ''} · ${miles(hechos)} ${hechos === 1 ? 'contestado' : 'contestados'}`;
+}
+function pintarOjo(){
+  const d = OJO.datos; if(!d) return;
+  // F (la planilla registra la resolución y no apareció) y cualquier grupo sin casos no se muestran.
+  const grupos = d.grupos.filter(g => g.casos > 0);
+  const total = d.casos.length, hechos = d.casos.filter(c => c.respuesta).length;
+  $('ojoAyuda').textContent = total ? `Antes de gastar en IA, ver si lo que encontró el texto es de verdad: ${miles(total)} casos de lo ya mirado, siempre los mismos (${miles(hechos)} contestados). En cada uno, tocá «Ver la página», mirala y contestá.`
+    : 'Todavía no hay casos para mirar: ningún expediente mirado tiene texto.';
+  $('ojoGrupos').innerHTML = grupos.map(gr => `<section class="ojo-grupo" data-ojo-g="${esc(gr.g)}"><div class="ojo-gcab"><span class="ojo-letra" aria-hidden="true">${esc(gr.g)}</span><div><h3>${esc(gr.titulo)}</h3><span class="mini" data-ojo-gsub>${esc(cabOjo(gr))}</span></div></div>`
+    + `<ul class="ojo-casos">${d.casos.filter(c => c.g === gr.g).map(c => `<li class="ojo-caso${OJO.abierto === c.id ? ' abierto' : ''}" data-ojo-id="${esc(c.id)}">${filaOjo(c)}</li>`).join('')}</ul></section>`).join('');
+  if(OJO.abierto){ const c = casoOjo(OJO.abierto); if(c) armarVisorOjo(c); else cerrarCasoOjo(); }
+}
+const liOjo = id => [...document.querySelectorAll('#ojoGrupos [data-ojo-id]')].find(li => li.dataset.ojoId === id);
+/** Después de contestar: el renglón y la cabecera del grupo, sin redibujar la página abierta. */
+function actualizarCasoOjo(id){
+  const c = casoOjo(id), li = liOjo(id); if(!c || !li) return;
+  const est = li.querySelector('.ojo-est'); est.className = 'ojo-est' + (c.respuesta ? ' r-' + c.respuesta.r : ''); est.textContent = textoRespOjo(c);
+  const gr = OJO.datos.grupos.find(g => g.g === c.g), sec = li.closest('.ojo-grupo');
+  if(gr && sec) sec.querySelector('[data-ojo-gsub]').textContent = cabOjo(gr);
+  const v = $('ojoVisor');
+  if(v) v.querySelectorAll('[data-ojo-r]').forEach(b => b.setAttribute('aria-pressed', c.respuesta && c.respuesta.r === b.dataset.ojoR ? 'true' : 'false'));
+  const hechos = OJO.datos.casos.filter(x => x.respuesta).length;
+  $('ojoAyuda').textContent = $('ojoAyuda').textContent.replace(/\([\d.]+ contestados?\)/, `(${miles(hechos)} contestados)`);
+}
+async function abrirOjo(){
+  const d = discoWeb(); if(!d) return;
+  const m = $('ojoMensaje');
+  if(!OJO.datos){ m.className = 'msg'; m.textContent = 'Armando la muestra con lo ya mirado…'; }
+  try{
+    OJO.datos = await d.revision();
+    m.className = 'msg oculto'; m.textContent = '';
+    pintarOjo();
+  }catch(err){ m.className = 'msg err'; m.textContent = 'No se pudo armar la revisión: ' + err.message; }
+}
+$('discoOjo').addEventListener('toggle', () => { if($('discoOjo').open) abrirOjo(); });
+function cerrarCasoOjo(){
+  OJO.tarea++;
+  const v = $('ojoVisor'); if(v) v.remove();
+  const li = OJO.abierto && liOjo(OJO.abierto);
+  if(li){ li.classList.remove('abierto'); const b = li.querySelector('[data-ojo-ver]'); if(b) b.textContent = 'Ver la página'; }
+  OJO.abierto = null;
+  if(OJO.doc){ try{ OJO.doc.destroy(); }catch(e){} }
+  OJO.doc = null; OJO.docClave = null;
+}
+/** El visor, adentro del renglón del caso: arriba, pasar páginas; la página; abajo, la pregunta y las respuestas. */
+function armarVisorOjo(c){
+  const li = liOjo(c.id); if(!li) return;
+  const v0 = $('ojoVisor'); if(v0) v0.remove();
+  li.classList.add('abierto'); li.querySelector('[data-ojo-ver]').textContent = 'Cerrar';
+  const exp = c.tipo === 'expediente', r = c.respuesta;
+  const pres = k => `aria-pressed="${r && r.r === k ? 'true' : 'false'}"`;
+  const v = document.createElement('div'); v.className = 'ojo-visor'; v.id = 'ojoVisor';
+  v.innerHTML = `<div class="ojo-nav"><button class="sec" data-ojo-nav="-1">‹ Anterior</button><span class="ojo-pag" id="ojoPag" aria-live="polite"></span><button class="sec" data-ojo-nav="1">Siguiente ›</button>`
+    + (exp ? `<span class="ojo-irg"><label class="ojo-ir">Ir a la página <input id="ojoIr" type="text" inputmode="numeric" autocomplete="off"></label><button class="sec" data-ojo-ir>Ir</button></span>`
+      : `<button class="sec" data-ojo-marcada>Volver a lo marcado</button>`) + `</div>`
+    + `<p class="mini ojo-arch" id="ojoArch"></p><div class="ojo-hoja" id="ojoHoja"></div>`
+    + `<div class="ojo-preg"><b>${esc(c.pregunta)}</b><div class="acciones ojo-resp">`
+    + (exp ? `<button class="sec" data-ojo-r="si" ${pres('si')}>Sí, está en la página</button><input id="ojoP" type="text" inputmode="numeric" autocomplete="off" aria-label="En qué página está (se puede dejar vacío)" value="${r && r.p ? r.p : ''}"><button class="sec" data-ojo-r="no" ${pres('no')}>No está</button><button class="sec" data-ojo-r="nose" ${pres('nose')}>No sé</button>`
+      : `<button class="sec" data-ojo-r="si" ${pres('si')}>Sí</button><button class="sec" data-ojo-r="no" ${pres('no')}>No</button><button class="sec" data-ojo-r="nose" ${pres('nose')}>No sé</button>`)
+    + `</div><div class="acciones"><button class="sec" data-ojo-sig>Siguiente caso ›</button><span class="ojo-guardado" id="ojoGuardado" role="status"></span></div></div>`;
+  li.appendChild(v);
+  mostrarPaginaOjo();
+}
+function pintarNavOjo(c){
+  const n = OJO.pagina, marcada = c.desde != null && n >= c.desde && n <= c.hasta;
+  $('ojoPag').textContent = `Página ${miles(n + 1)} de ${miles(c.total)}`;
+  const v = $('ojoVisor');
+  v.querySelector('[data-ojo-nav="-1"]').disabled = n <= 0;
+  v.querySelector('[data-ojo-nav="1"]').disabled = n >= c.total - 1;
+  const bm = v.querySelector('[data-ojo-marcada]'); if(bm) bm.disabled = marcada;
+}
+/** Lee la página del disco (el motor) y la dibuja. Si el archivo es el mismo que ya está abierto, no lo vuelve a leer. */
+async function mostrarPaginaOjo(){
+  const c = casoOjo(OJO.abierto); if(!c) return;
+  const yo = ++OJO.tarea, n = OJO.pagina;
+  pintarNavOjo(c);
+  const hoja = $('ojoHoja');
+  if(!hoja.querySelector('canvas')) hoja.innerHTML = '<p class="ojo-leyendo">Leyendo la página del disco…</p>';
+  $('ojoArch').textContent = 'Leyendo la página del disco…';
+  if(c.tipo === 'expediente'){ const p = $('ojoP'); if(p && !p.matches(':focus') && !(c.respuesta && c.respuesta.p && p.value)) p.value = String(n + 1); }
+  try{
+    // El motor primero: el permiso de Chrome para leer la carpeta se pide con el clic recién hecho.
+    const r = await discoWeb().pagina(c.id, n, { tengo: OJO.docClave });
+    if(yo !== OJO.tarea) return;
+    const lib = await window.PIERRI_WEB.pdfjs();
+    if(r.bytes){
+      if(OJO.doc){ try{ OJO.doc.destroy(); }catch(e){} OJO.doc = null; OJO.docClave = null; }
+      OJO.doc = await lib.getDocument({ data: r.bytes, isEvalSupported: false, verbosity: 0 }).promise; OJO.docClave = r.clave;
+    }
+    if(yo !== OJO.tarea) return;
+    const pg = await OJO.doc.getPage(r.enArchivo);
+    const ancho = Math.max(280, Math.min(780, hoja.clientWidth || 780)) * (window.devicePixelRatio || 1);
+    const vp = pg.getViewport({ scale: Math.min(3, ancho / pg.getViewport({ scale: 1 }).width) });
+    const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    cv.setAttribute('aria-label', `Página ${r.pagina} del expediente`); cv.dataset.archivo = r.nombre; cv.dataset.enArchivo = r.enArchivo; cv.dataset.pagina = r.pagina;
+    await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    if(yo !== OJO.tarea) return;
+    hoja.innerHTML = ''; hoja.appendChild(cv); hoja.scrollTop = 0;
+    const marcada = c.desde != null && n >= c.desde && n <= c.hasta;
+    $('ojoArch').innerHTML = (r.archivos > 1 ? `Archivo ${esc(r.nombre)} (${miles(r.archivo)} de ${miles(r.archivos)})` : `Archivo ${esc(r.nombre)}`)
+      + (r.archivos > 1 && r.enArchivo === 1 ? '' : ` · página ${miles(r.enArchivo)} del archivo`)
+      + (r.lado ? ` · ${r.lado === 'dorso' ? 'dorso' : 'frente'}` : '') + (r.enBlanco ? ' · probablemente en blanco' : '')
+      + (c.desde != null ? (marcada ? ` · <span class="ojo-marca">marcada por el texto como ${c.tema === 'ddjj' ? 'la declaración jurada' : 'la resolución'}</span>` : ' · fuera de lo marcado') : '');
+  }catch(err){
+    if(yo !== OJO.tarea) return;
+    hoja.innerHTML = ''; $('ojoArch').innerHTML = `<span class="msg err" style="display:block">${esc(err.message)}</span>`;
+  }
+}
+function irOjo(n){ const c = casoOjo(OJO.abierto); if(!c) return; OJO.pagina = Math.max(0, Math.min(c.total - 1, n)); mostrarPaginaOjo(); }
+function verCasoOjo(id){
+  const c = casoOjo(id); if(!c) return;
+  if(OJO.abierto === id){ cerrarCasoOjo(); return; }
+  cerrarCasoOjo();
+  OJO.abierto = id; OJO.pagina = c.desde != null ? c.desde : 0;
+  armarVisorOjo(c);
+}
+$('ojoGrupos').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const li = b.closest('[data-ojo-id]'); if(!li) return;
+  const id = li.dataset.ojoId, c = casoOjo(id); if(!c) return;
+  if(b.hasAttribute('data-ojo-ver')) return verCasoOjo(id);
+  if(b.dataset.ojoNav) return irOjo(OJO.pagina + Number(b.dataset.ojoNav));
+  if(b.hasAttribute('data-ojo-marcada')) return irOjo(c.desde);
+  if(b.hasAttribute('data-ojo-ir')){ const n = Number(String($('ojoIr').value).trim()); if(!Number.isInteger(n) || n < 1 || n > c.total) return avisar(`Escribí una página del 1 al ${miles(c.total)}.`, true); return irOjo(n - 1); }
+  if(b.hasAttribute('data-ojo-sig')){
+    const lista = OJO.datos.casos, i = lista.findIndex(x => x.id === id);
+    const sig = lista.slice(i + 1).find(x => !x.respuesta) || lista.slice(0, i).find(x => !x.respuesta) || lista[i + 1];
+    if(!sig) return avisar('Era el último caso.');
+    verCasoOjo(sig.id);
+    const l2 = liOjo(sig.id); if(l2) try{ l2.scrollIntoView({ block: 'start' }); }catch(x){}
+    return;
+  }
+  if(b.dataset.ojoR){
+    const p = c.tipo === 'expediente' && b.dataset.ojoR === 'si' ? String(($('ojoP') || {}).value || '').trim() : '';
+    try{
+      OJO.datos = await discoWeb().responder(id, { r: b.dataset.ojoR, p });
+      actualizarCasoOjo(id);
+      $('ojoGuardado').textContent = 'Guardado en esta computadora.';
+    }catch(err){ avisar(err.message, true); }
+  }
+});
+$('ojoGrupos').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.id === 'ojoIr'){ e.preventDefault(); const b = document.querySelector('#ojoVisor [data-ojo-ir]'); if(b) b.click(); }
 });
 async function arrancarConSesion(){
   let yo;

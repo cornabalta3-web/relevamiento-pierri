@@ -24,6 +24,8 @@
  *   { tipo: 'listado', id, bytes }       → { tipo: 'listado', id, listado }       el listado de SIPO, leído acá y no en la
  *                                                                                  página (como las planillas de Excel)
  *   { tipo: 'resumen', id, registros, extra } → { tipo: 'resumen', id, texto }
+ *   { tipo: 'revision', id, registros, extra, respuestas } → { tipo: 'revision', id, muestra }   la muestra de la revisión
+ *                                                        a ojo (muestraRevision): los casos, con las rutas y las páginas
  *   Si algo falla fuera del PDF: { tipo: 'error', id, error }. Si falla 'preparar' (no se pudo bajar pdf.js), con
  *   id: 'preparar': la página lo trata como un proceso que no arrancó.
  */
@@ -32,7 +34,7 @@
 // solo canonExpediente y enMuestra, que no lo necesitan.
 self.PierriCore = self.PierriCore || {};
 // armar_web.js les agrega la huella de su versión (?v=...): el navegador no puede mezclar un proceso nuevo con reglas viejas.
-const MODULOS_DISCO = ["pierri_texto.js?v=lbkppphnbjfm","pierri_tomos.js?v=pljinofcnhfh","pierri_sia.js?v=hngimbdfalil","pierri_disco.js?v=aihbikabgnoe"];
+const MODULOS_DISCO = ["pierri_texto.js?v=lbkppphnbjfm","pierri_tomos.js?v=pljinofcnhfh","pierri_sia.js?v=hngimbdfalil","pierri_disco.js?v=plhongfcfibe"];
 importScripts('vendor/pdflib/pdf-lib.min.js', ...MODULOS_DISCO);
 
 let PDFJS = null, PLANILLA = null, LISTADO = null, LIMITE = null;
@@ -108,6 +110,8 @@ self.addEventListener('message', async e => {
       responder({ tipo: 'listado', id: m.id, listado: self.PierriDisco.leerListadoSipo(m.bytes, self.XLSX) });
     } else if (m.tipo === 'resumen') {
       responder({ tipo: 'resumen', id: m.id, texto: self.PierriDisco.resumenDiagnostico(m.registros, m.extra) });
+    } else if (m.tipo === 'revision') {
+      responder({ tipo: 'revision', id: m.id, muestra: self.PierriDisco.muestraRevision(m.registros, m.extra, m.respuestas) });
     }
   } catch (err) {
     // Solo el nombre del error: el mensaje podría traer un pedazo del archivo.

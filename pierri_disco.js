@@ -1059,6 +1059,12 @@
     if (conMuestra) linea(`- Proyectado con la muestra rápida (${miles(RM.length)} archivos al azar), no con lo mirado en el orden de las carpetas.`);
     const kbP = conMuestra ? RM.filter(r => r.estado === 'ok' && r.paginas).map(r => r.tamano / 1024 / r.paginas) : kb;
     for (const l of proyeccion(conMuestra ? porExpediente(RM) : grupos, E, K, KP, sinProyectar ? 1 : total / Math.max(1, RP.length), kbP.length ? mediana(kbP) : 172.9)) linea(l);
+
+    const resp = E.revision && typeof E.revision === 'object' ? E.revision : null;
+    if (resp && Object.values(resp).some(respuestaValida)) {
+      titulo('14. Revisión a ojo (las páginas se miraron solo en esta computadora; acá van las respuestas contadas)');
+      for (const l of lineasRevision(recuentoRevision(muestraDeGrupos(grupos, resp), resp))) linea(l);
+    }
     return L.join('\n');
   }
 
@@ -1097,6 +1103,102 @@
     return out;
   }
 
+  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5 };
+  const GRUPOS_REVISION = [
+    { g: 'A', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y la planilla no la registra' },
+    { g: 'B', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y no tiene el número ni la fecha que trae la planilla' },
+    { g: 'C', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, con el número o la fecha de la planilla (de control)' },
+    { g: 'D', tema: 'ddjj', tipo: 'pagina', titulo: 'Declaración jurada encontrada' },
+    { g: 'E', tema: 'ddjj', tipo: 'expediente', titulo: 'Con texto, y sin declaración jurada encontrada' },
+    { g: 'F', tema: 'resolucion', tipo: 'expediente', titulo: 'La planilla registra la resolución y no apareció, con todo el expediente con texto' },
+  ];
+  const RESPUESTAS_REVISION = ['si', 'no', 'nose'];
+  const TRAMOS_PRINCIPIO = [[1, 6, '1 a 6'], [7, 12, '7 a 12'], [13, 36, '13 a 36'], [37, Infinity, '37 o más']];
+  const TRAMOS_FINAL = [[0, 2, '0 a 2'], [3, 5, '3 a 5'], [6, 8, '6 a 8'], [9, 15, '9 a 15'], [16, Infinity, '16 o más']];
+  function gruposDeRevision(g) {
+    const out = [], r = g.resolucion, gr = grupoDe(g.planilla);
+    if (r && gr !== 'con_resolucion') out.push('A');
+    if (r && r.coincide === false) out.push('B');
+    if (r && r.coincide === true) out.push('C');
+    if (g.ddjj) out.push('D');
+    if (g.ok && g.con_texto_util && !g.ddjj) out.push('E');
+    if (gr === 'con_resolucion' && g.situacion === 'no_aparece_todo_con_texto') out.push('F');
+    return out;
+  }
+  const respuestaValida = x => !!(x && RESPUESTAS_REVISION.includes(x.r));
+  function muestraDeGrupos(grupos, respuestas) {
+    const resp = respuestas || {}, por = new Map(GRUPOS_REVISION.map(x => [x.g, []]));
+    for (const g of grupos || []) {
+      if (!g.ok) continue;
+      const lista = gruposDeRevision(g);
+      if (!lista.length) continue;
+      const clave = g.expediente || g.clave, orden = fnv1a('revision|' + clave);
+      const ok = g.archivos.filter(r => r.estado === 'ok');
+      const paginas = ok.map(r => r.paginas || 0), antes = paginas.map((_, i) => paginas.slice(0, i).reduce((a, b) => a + b, 0));
+      const total = paginas.reduce((a, b) => a + b, 0);
+      for (const k of lista) {
+        const c = { id: k + '|' + clave, g: k, expediente: g.expediente || null, rutas: ok.map(r => r.ruta), paginas, total, desde: null, hasta: null, orden };
+        const r = g.resolucion;
+        if ('ABC'.includes(k)) { c.desde = antes[r.archivo] + r.desde; c.hasta = antes[r.archivo] + r.hasta; }
+        if (k === 'D') c.desde = c.hasta = antes[g.ddjj.archivo] + g.ddjj.pagina;
+        por.get(k).push(c);
+      }
+    }
+    const casos = [], salida = [];
+    for (const def of GRUPOS_REVISION) {
+      const lista = por.get(def.g), cupo = Math.max(0, CUPOS_REVISION[def.g] | 0);
+      const conResp = lista.filter(c => respuestaValida(resp[c.id])), sin = lista.filter(c => !respuestaValida(resp[c.id]));
+      sin.sort((a, b) => a.orden - b.orden || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      const elegidos = conResp.concat(sin.slice(0, Math.max(0, cupo - conResp.length)));
+      elegidos.sort((a, b) => compararRutas(a.expediente || a.rutas[0], b.expediente || b.rutas[0]));
+      for (const c of elegidos) {
+        delete c.orden;
+        c.tema = def.tema; c.tipo = def.tipo;
+        c.pregunta = def.tipo === 'expediente' ? (def.tema === 'ddjj' ? '¿Hay una declaración jurada en el expediente?' : '¿Está la resolución en el expediente?')
+          : def.tema === 'ddjj' ? '¿Esta página es la declaración jurada?' : c.hasta > c.desde ? '¿Estas páginas son la resolución?' : '¿Esta página es la resolución?';
+        casos.push(c);
+      }
+      salida.push(Object.assign({}, def, { cupo, elegibles: lista.length, casos: elegidos.length }));
+    }
+    return { casos, grupos: salida };
+  }
+  function muestraRevision(registros, extra, respuestas) {
+    return muestraDeGrupos(porExpediente(cruzarAlArmar(registros || [], extra || {})), respuestas);
+  }
+  function recuentoRevision(muestra, respuestas) {
+    const resp = respuestas || {};
+    return muestra.grupos.filter(x => x.casos).map(def => {
+      const cs = muestra.casos.filter(c => c.g === def.g);
+      const x = { g: def.g, titulo: def.titulo, tipo: def.tipo, tema: def.tema, elegibles: def.elegibles, casos: cs.length, si: 0, no: 0, nose: 0, falta: 0, tramos: null, sin_pagina: 0, primer_tercio: 0 };
+      if (def.tipo === 'expediente') x.tramos = (def.tema === 'ddjj' ? TRAMOS_PRINCIPIO : TRAMOS_FINAL).map(([a, b, t]) => [a, b, t, 0]);
+      for (const c of cs) {
+        const r = resp[c.id];
+        if (!respuestaValida(r)) { x.falta++; continue; }
+        x[r.r]++;
+        if (r.r !== 'si' || !x.tramos) continue;
+        const p = Number(r.p);
+        if (!Number.isInteger(p) || p < 1 || p > c.total) { x.sin_pagina++; continue; }
+        const v = def.tema === 'ddjj' ? p : c.total - p;
+        const t = x.tramos.find(([a, b]) => v >= a && v <= b);
+        if (t) t[3]++;
+        if (p - 1 < c.total / 3) x.primer_tercio++;
+      }
+      return x;
+    });
+  }
+  function lineasRevision(recuento) {
+    return recuento.map(x => {
+      const si = x.tipo === 'expediente' ? 'sí, está' : 'sí', no = x.tipo === 'expediente' ? 'no está' : 'no';
+      let l = `- ${x.g}. ${x.titulo}: ${miles(x.casos)} ${x.casos === 1 ? 'caso' : 'casos'} (de ${miles(x.elegibles)}) · ${si} ${miles(x.si)} · ${no} ${miles(x.no)} · no sé ${miles(x.nose)} · sin responder ${miles(x.falta)}`;
+      if (x.tramos && x.si) {
+        l += ` · dónde estaba, ${x.tema === 'ddjj' ? 'contando desde el principio' : 'páginas que siguen hasta el final'}: ${x.tramos.map(([, , t, n]) => `${t}: ${miles(n)}`).join(' · ')}`
+          + (x.sin_pagina ? ` · sin decir dónde: ${miles(x.sin_pagina)}` : '')
+          + (x.tema === 'ddjj' ? ` · en el primer tercio del expediente: ${miles(x.primer_tercio)}` : '');
+      }
+      return l;
+    });
+  }
+
   const MESES_RE = '(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)';
   const CONTROLES = [
     [/\d{3,4}-\d{4,7}/g, 'algo con forma de expediente'],
@@ -1106,10 +1208,15 @@
     [/(?<!\d)\d{4}-\d{1,2}-\d{1,2}(?!\d)/g, 'una fecha con día y mes'],
     [new RegExp(`(?<!\\d)\\d{1,2}\\s*(?:de\\s+)?${MESES_RE}\\b`, 'gi'), 'una fecha con día y mes'],
   ];
+  const CONTROLES_REVISION = [
+    [/\bp(?:[áa]g(?:ina)?s?)?\.?\s*(?:n[°º.]*\s*)?\d/gi, 'la página de un caso'],
+  ];
   function controlResumen(texto) {
     const problemas = [], lineas = String(texto == null ? '' : texto).split('\n');
+    let enRevision = false;
     lineas.forEach((l, i) => {
-      for (const [re, que] of CONTROLES) {
+      if (/^\d+\.\s/.test(l)) enRevision = /^\d+\.\s+Revisión a ojo/i.test(l);
+      for (const [re, que] of enRevision ? CONTROLES.concat(CONTROLES_REVISION) : CONTROLES) {
         re.lastIndex = 0;
         if (re.test(l)) problemas.push(`renglón ${i + 1}: ${que} (${l.slice(0, 80).replace(/\d/g, '#')})`);
       }
@@ -1121,6 +1228,7 @@
     caraDe, esArchivoDeCarpeta, firmaCarpeta, empaquetarPaginas, desempaquetarPaginas, porExpediente, situacion,
     resumenDiagnostico, controlResumen, leerListadoSipo, buscadorListado, elegirMuestra, mascaraNombre, fnv1a, familiaDe,
     modoResumen, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
+    muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision,
     fechaEnTexto, miles, dec, huellaDe, yaMirado,
     VERSION_REGLAS,
     EN_BLANCO_PROPORCION,
@@ -1131,5 +1239,7 @@
     CLASES,
     FILTROS,
     PRECIOS,
-    TOKENS };
+    TOKENS,
+    CUPOS_REVISION,
+    GRUPOS_REVISION };
 });
