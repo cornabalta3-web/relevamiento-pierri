@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-tfFY6yvKVA1BtT1kZm2B6f642VfDXRa2UtN7dbK2a/s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-oUyqXRPPM0DGQu7X1+DWdm/y7uFe/+XiN0lM5gBPKvY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1169,6 +1169,14 @@ details.que-es>summary:focus-visible{outline:2px solid var(--foco);outline-offse
 .dr-pie{gap:8px 12px}
 .dr-pie .mini:empty{display:none}
 details.disco-mas{border-top:1px solid var(--linea);padding-top:4px}
+/* La línea del sistema: si lo mirado ya está guardado en GitHub, o qué falta. */
+.disco-sis{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--texto2)}
+.disco-sis>svg{flex:none;margin-top:1px;color:var(--acento)}
+.disco-sis.ds-mal{color:var(--texto)}
+.disco-sis.ds-mal>svg{color:var(--ambar)}
+.disco-borrar{display:flex;flex-direction:column;gap:8px;background:var(--rojo2);color:var(--texto);border-color:color-mix(in srgb,var(--rojo) 30%,transparent)}
+.disco-borrar p,.disco-borrar ul{margin:0}
+.disco-borrar ul{padding-left:20px;display:flex;flex-direction:column;gap:4px}
 details.disco-mas>summary{cursor:pointer;min-height:40px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;font-weight:600;color:var(--texto-medio)}
 details.disco-mas>summary>span{font-weight:400;color:var(--texto2)}
 details.disco-mas>summary:focus-visible{outline:2px solid var(--foco);outline-offset:2px;border-radius:6px}
@@ -1350,7 +1358,7 @@ details.con-cuidado .acciones{margin-top:12px}
          lo mirado con Pausar/Seguir, los problemas y el resumen plegados, y lo que se usa poco en «Más opciones». Sus
          textos e ids los controla pruebas/prueba_panel_disco.js: acá cambia solo el aspecto y el orden. -->
     <div class="panel caja ancha oculto" id="cajaDisco"><div class="cabp disco-cab"><div class="disco-tit"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></svg></span><div class="disco-tit-t"><h2>Disco de SIPO</h2><span class="sub" id="discoSub"></span></div></div><span class="disco-pill" id="discoPill"></span></div><div class="cuerpo">
-      <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">De los PDF no se sube nada y no se usa la IA. Lo mirado queda cifrado en este navegador; del disco no se cambia nada. <span id="discoPerfil"><b>Solo en el perfil de Chrome «Relevamiento»</b>, sin otras páginas de github.io abiertas en ese perfil: comparten el permiso para leer la carpeta.</span></p></div>
+      <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">De los PDF no se sube nada y no se usa la IA. Lo mirado se guarda cifrado en este navegador y en el sistema (GitHub), para verlo desde otra computadora de administración; del disco no se cambia nada. <span id="discoPerfil"><b>Solo en el perfil de Chrome «Relevamiento»</b>, sin otras páginas de github.io abiertas en ese perfil: comparten el permiso para leer la carpeta.</span></p></div>
       <ol class="disco-pasos" aria-label="Pasos del diagnóstico">
         <li class="dp" id="discoPaso1"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>1. Elegir la carpeta del disco</span><span class="dp-d" id="discoCarpeta"></span><div class="dp-acc" id="discoPaso1Acc"><span class="disco-carpeta-acc" id="discoCarpetaAcc"><button id="btnDiscoCarpeta">Elegir la carpeta del disco</button><a href="#" class="mini" id="discoOtraManera">¿Chrome no deja elegir la carpeta?</a></span></div></li>
         <li class="dp" id="discoPaso2"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>2. Mirar una muestra</span><span class="dp-d"></span></li>
@@ -1372,6 +1380,7 @@ details.con-cuidado .acciones{margin-top:12px}
           <span class="mini disco-vel">Velocidad:</span><button class="chip" data-disco-vel="despacio">Despacio</button><button class="chip" data-disco-vel="rapido">Rápido</button>
         </div>
         <p class="mini" id="discoAyuda"></p>
+        <p class="disco-sis oculto" id="discoSistema" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span id="discoSistemaT"></span></p>
       </div>
       <div class="disco-prob oculto" id="discoProbLinea"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span><b id="discoProbN"></b> · <a href="#" id="discoVer" aria-controls="discoProblemas" aria-expanded="false">ver</a></span></div>
       <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Expediente o archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
@@ -1381,7 +1390,7 @@ details.con-cuidado .acciones{margin-top:12px}
            pintarOjo con lo que devuelve window.PIERRI_WEB.disco.revision(). -->
       <details class="disco-mas disco-ojo oculto" id="discoOjo"><summary>Revisar a ojo <span id="discoOjoSub"></span></summary>
         <div class="ojo-cuerpo">
-          <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">Las páginas se leen del disco y se ven <b>solo en esta computadora</b>: no se suben a ningún lado ni van a la IA. Lo único que sale es el recuento de las respuestas, que se suma al resumen.</p></div>
+          <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">Las páginas se leen del disco y se ven <b>solo en esta computadora</b>: no se suben a ningún lado ni van a la IA. Las respuestas se guardan cifradas en el sistema; al resumen va solo el recuento.</p></div>
           <p class="mini" id="ojoAyuda">Antes de gastar en IA, ver si lo que encontró el texto es de verdad. Son unos casos de lo ya mirado, siempre los mismos. En cada uno, tocá «Ver la página», mirala y contestá.</p>
           <div class="msg oculto" id="ojoMensaje" role="status"></div>
           <div id="ojoGrupos"></div>
@@ -1389,8 +1398,16 @@ details.con-cuidado .acciones{margin-top:12px}
       </details>
       <details class="disco-mas" id="discoMas"><summary>Más opciones <span>· otra carpeta, el listado de SIPO, borrar</span></summary>
         <div class="disco-mas-cuerpo">
-          <p class="mini">Borrar no toca el disco ni GitHub: lo mirado se vuelve a mirar, gratis. Mientras se mira, estas opciones esperan a la pausa.</p>
-          <div class="acciones" id="discoMasAcc"><button class="sec" id="btnDiscoListado">Cargar el listado de SIPO (opcional)</button><button class="sec" id="btnDiscoBorrar">Borrar el diagnóstico de esta computadora</button></div>
+          <p class="mini">Borrar no toca el disco: lo mirado se vuelve a mirar, gratis. Mientras se mira, estas opciones esperan a la pausa.</p>
+          <div class="acciones" id="discoMasAcc"><button class="sec" id="btnDiscoListado">Cargar el listado de SIPO (opcional)</button><button class="sec" id="btnDiscoBorrar" aria-controls="discoBorrarCaja" aria-expanded="false">Borrar el diagnóstico…</button></div>
+          <div class="msg disco-borrar oculto" id="discoBorrarCaja" role="group" aria-labelledby="discoBorrarT">
+            <p id="discoBorrarT"><b>¿Dónde lo borro?</b> Se pierde lo mirado, la carpeta elegida, el listado de SIPO, el resumen y las respuestas de la revisión a ojo. El disco no se toca.</p>
+            <ul>
+              <li><b>Solo en esta computadora:</b> lo guardado en el sistema queda y se vuelve a traer.<span id="discoBorrarPend"></span></li>
+              <li><b>En esta computadora y en el sistema:</b> se borra también lo guardado en GitHub; las otras computadoras de administración lo borran cuando abran esta pantalla.</li>
+            </ul>
+            <div class="acciones"><button class="sec peligro" id="btnDiscoBorrarAca">Solo en esta computadora</button><button class="sec peligro" id="btnDiscoBorrarSistema">En esta computadora y en el sistema</button><button class="sec" id="btnDiscoBorrarNo">Cancelar</button></div>
+          </div>
           <p class="mini oculto" id="discoListado" style="margin:0"></p>
         </div>
       </details>
@@ -2585,8 +2602,8 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_tomos.js?v=pljinofcnhfh"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
-<script src="pierri_disco.js?v=plhongfcfibe"></script>
-<script src="pierri_web.js?v=hmoafnoekgfb"></script>
+<script src="pierri_disco.js?v=jfmhadfhilek"></script>
+<script src="pierri_web.js?v=amlmblgihlne"></script>
 <script>
 (function(){
 'use strict';
@@ -3318,7 +3335,7 @@ function pintarDisco(f){
   const est = f.estado, corre = est === 'trabajando' || est === 'pausando', otra = est === 'otra_llave';
   const resumiendo = !!(f.avance && f.avance.que === 'resumen'), ocupado = corre || est === 'listando' || est === 'abriendo' || resumiendo;
   const completo = f.total != null && f.total > 0 && f.hechos >= f.total;
-  $('discoSub').textContent = 'Diagnóstico gratis, en esta computadora · ' + (f.mirados ? `${miles(f.mirados)} ${f.mirados === 1 ? 'expediente mirado' : 'expedientes mirados'}` : 'nada mirado todavía');
+  $('discoSub').textContent = 'Diagnóstico gratis · ' + (f.mirados ? `${miles(f.mirados)} ${f.mirados === 1 ? 'expediente mirado' : 'expedientes mirados'}` : 'nada mirado todavía');
   // ── Paso 1: la carpeta (y el listado de SIPO, que es opcional) ──
   $('discoCarpeta').innerHTML = f.carpeta
     // «EXPEDIENTES» · 35.007 expedientes (casi un millón y medio de PDF): lo que se mira es el expediente; una carpeta
@@ -3326,12 +3343,13 @@ function pintarDisco(f){
     ? `<b>«${esc(f.carpeta.nombre || 'sin nombre')}»</b>` + (f.archivos != null ? ` · ${miles(f.expedientes)} ${f.expedientes === 1 ? 'expediente' : 'expedientes'} (${miles(f.pdfs)} PDF`
       + (f.archivos !== f.pdfs ? `, ${miles(f.archivos)} archivos` : '') + ')' : '')
       + (f.listado ? ', con el listado de SIPO' : ', sin el listado de SIPO (opcional, en «Más opciones»)')
-      + (f.enEstaVisita ? '' : f.carpeta.tipo === 'lista' ? ' · elegida de la otra manera: hay que volver a elegirla' : ' · «Seguir» vuelve a pedir el permiso para leerla')
+      + (f.enEstaVisita ? '' : f.carpeta.tipo === 'lista' ? ' · elegida de la otra manera: hay que volver a elegirla' : f.sinDiscoAca ? ' · <b>el disco está en otra computadora</b>: acá se ve lo guardado en el sistema' : ' · «Seguir» vuelve a pedir el permiso para leerla')
     : 'Se elige una vez: después, «Seguir» pide el permiso de nuevo y saltea lo ya mirado.'
       + (est === 'sin_llave' && YO && !YO.web_token ? ' <b>Falta el permiso de GitHub en esta computadora</b>: cargalo en Configuración antes de elegir la carpeta (la primera vez se guarda ahí la llave para cifrar lo mirado).' : '');
   pasoDisco(1, f.carpeta ? 'hecho' : 'curso');
   // «Elegir la carpeta» va en el paso 1 hasta que haya una; después, «Elegir la carpeta otra vez» va en «Más opciones».
-  const lugarCarpeta = f.carpeta ? $('discoMasAcc') : $('discoPaso1Acc');
+  // Sin el disco en esta computadora (lo mirado vino del sistema), el botón sigue a la vista: es como se mira desde acá.
+  const lugarCarpeta = f.carpeta && !f.sinDiscoAca ? $('discoMasAcc') : $('discoPaso1Acc');
   if($('discoCarpetaAcc').parentElement !== lugarCarpeta) lugarCarpeta.prepend($('discoCarpetaAcc'));
   $('discoListado').classList.toggle('oculto', !f.listado);
   if(f.listado) $('discoListado').textContent = `Listado de SIPO cargado: ${miles(f.listado.filas)} expedientes` + (f.listado.sin_expediente ? ` (${miles(f.listado.sin_expediente)} filas sin un expediente que se pueda leer)` : '') + '. Se cruza al armar el resumen, también con lo ya mirado.';
@@ -3360,22 +3378,22 @@ function pintarDisco(f){
   $('discoAlternativa').classList.toggle('oculto', !(discoAlt === true || ((f.alternativa || listaVieja) && discoAlt !== false)));
   document.querySelectorAll('[data-disco-modo]').forEach(b => { b.classList.toggle('on', b.dataset.discoModo === f.modo); b.disabled = ocupado || otra; });
   document.querySelectorAll('[data-disco-vel]').forEach(b => { b.classList.toggle('on', b.dataset.discoVel === f.velocidad); b.disabled = ocupado || otra; });
-  $('discoAyuda').textContent = (f.modo === 'muestra' ? 'Muestra rápida: 200 expedientes enteros, siempre los mismos; tarda unos minutos y mide la velocidad real. ' : tiempoTodoDisco(f))
+  $('discoAyuda').textContent = (f.sinDiscoAca ? 'Para seguir mirando o ver una página desde esta computadora, enchufá el disco acá y elegí la carpeta (paso 1). ' : '') + (f.modo === 'muestra' ? 'Muestra rápida: 200 expedientes enteros, siempre los mismos; tarda unos minutos y mide la velocidad real. ' : tiempoTodoDisco(f))
     + (f.velocidad === 'rapido' ? `Rápido: ${f.procesosRapido} ${f.procesosRapido === 1 ? 'proceso' : 'procesos a la vez'}, para cuando nadie usa la computadora.` : 'Despacio: un proceso, para cuando se usa la computadora.')
     + ' Si se pausa, «Seguir» retoma donde quedó.'
     + (f.conPlanilla ? '' : ' Sin la planilla de trámites cargada: se mira igual. El cruce con la planilla se hace al armar el resumen: si la cargás después, tocá «Armar el resumen».');
   $('btnDiscoCorrer').classList.toggle('oculto', corre);
-  $('btnDiscoCorrer').disabled = ocupado || otra || !f.carpeta || listaVieja;
+  $('btnDiscoCorrer').disabled = ocupado || otra || !f.carpeta || listaVieja || f.sinDiscoAca;
   // «Empezar» sin nada mirado; «Seguir» con algo pendiente; con todo mirado, en segundo plano, para buscar lo nuevo.
   $('btnDiscoCorrer').textContent = !f.hechos ? 'Empezar' : completo ? 'Mirar lo que cambió' : 'Seguir';
   // Un solo botón lleno: «Elegir la carpeta» hasta que haya una; después, «Empezar» o «Seguir».
   $('btnDiscoCorrer').classList.toggle('sec', completo || !f.carpeta);
-  $('btnDiscoCarpeta').classList.toggle('sec', !!f.carpeta);
+  $('btnDiscoCarpeta').classList.toggle('sec', !!f.carpeta && !f.sinDiscoAca);
   $('btnDiscoPausar').classList.toggle('oculto', !corre);
   $('btnDiscoPausar').disabled = est === 'pausando';
   $('btnDiscoPausar').textContent = est === 'pausando' ? 'Pausando…' : 'Pausar';
   ['btnDiscoCarpeta', 'btnDiscoListado', 'btnDiscoInput'].forEach(id => { $(id).disabled = ocupado || otra; });
-  $('btnDiscoCarpeta').textContent = f.carpeta ? 'Elegir la carpeta otra vez' : 'Elegir la carpeta del disco';
+  $('btnDiscoCarpeta').textContent = f.carpeta && !f.sinDiscoAca ? 'Elegir la carpeta otra vez' : 'Elegir la carpeta del disco';
   $('discoAltBoton').textContent = '«' + $('btnDiscoCarpeta').textContent + '»';
   $('btnDiscoResumen').disabled = ocupado || otra || !f.mirados;
   // Revisar a ojo: con algo mirado. Si se borró lo mirado, se cierra y se olvida lo armado.
@@ -3384,6 +3402,14 @@ function pintarDisco(f){
   if(!conOjo){ if(OJO.datos || $('discoOjo').open){ cerrarCasoOjo(); OJO.datos = null; $('ojoGrupos').innerHTML = ''; $('discoOjo').open = false; } }
   $('discoOjoSub').textContent = '· ' + (f.revisadas ? `${miles(f.revisadas)} ${f.revisadas === 1 ? 'respuesta guardada' : 'respuestas guardadas'}` : 'ver si lo que encontró el texto es de verdad');
   $('btnDiscoBorrar').disabled = ocupado;
+  ['btnDiscoBorrarAca', 'btnDiscoBorrarSistema'].forEach(id => { $(id).disabled = ocupado; });
+  if(ocupado) mostrarBorrarDisco(false);
+  pintarSistemaDisco(f);
+  // Revisar a ojo: si lo mirado o las respuestas cambiaron (otra computadora, por el sistema), la muestra se vuelve a pedir.
+  if(OJO.datos && OJO.firma && f.firma !== OJO.firma){
+    if(!$('discoOjo').open) OJO.datos = null;
+    else if(!OJO.abierto && !OJO.pidiendo) abrirOjo();
+  }
   // La cifra grande: «12.430 de 35.007» y, a la derecha, cuánto falta. Solo cifras y texto fijo. (El texto entero, con los
   // separadores escondidos, se lee como una línea: «12.430 de 35.007 · faltan unas 2 h».)
   const av = f.avance || {};
@@ -3436,6 +3462,44 @@ function pintarDisco(f){
     else $('discoResumen').innerHTML = `<div class="msg err">El resumen tenía algo con forma de dato personal (un expediente, un documento o una fecha) y por eso no se muestra ni se puede copiar: ${esc((r.problemas || []).join(' · ') || 'no pasó el control')}. Avisale a quien mantiene el sistema.</div>`;
   }
 }
+/** «hace 3 min», para la línea del sistema. */
+function haceCuanto(iso){
+  const ms = Date.now() - new Date(iso).getTime();
+  if(!(ms >= 0)) return 'hace un momento';
+  const min = Math.floor(ms / 60000);
+  if(min < 1) return 'hace un momento';
+  if(min < 60) return `hace ${min} min`;
+  if(min < 24 * 60){ const h = Math.floor(min / 60); return `hace ${h} ${h === 1 ? 'hora' : 'horas'}`; }
+  return 'el ' + cuandoDisco(iso);
+}
+/** La línea del sistema: guardado en GitHub hace cuánto, o qué falta guardar y que se reintenta solo. */
+function lineaSistemaDisco(f){
+  const s = f.sistema; if(!s) return null;
+  const pend = [];
+  if(s.expedientes) pend.push(`${miles(s.expedientes)} ${s.expedientes === 1 ? 'expediente' : 'expedientes'}`);
+  if(s.respuestas) pend.push('las respuestas de la revisión');
+  // Lo demás, con su nombre (el resumen, el listado de SIPO, la lista de la carpeta) si es uno solo.
+  const NOMBRE_AJUSTE = { resumen: 'el resumen', listado: 'el listado de SIPO', archivos: 'la lista de la carpeta', carpetas: 'la lista de la carpeta', carpeta: 'la lista de la carpeta' };
+  const otros = [...new Set((s.otros || []).map(n => NOMBRE_AJUSTE[n] || 'los últimos cambios'))];
+  if(otros.length && !pend.length) pend.push(otros.length === 1 ? otros[0] : 'los últimos cambios');
+  const falta = pend.join(' y '), nada = !f.mirados && !falta;   // sin nada mirado ni pendiente, la línea no hace falta
+  if(s.estado === 'trayendo') return { t: 'Trayendo lo guardado en el sistema…' + (s.avance && s.avance.de > 1 ? ` (${miles(s.avance.n)} de ${miles(s.avance.de)} partes)` : '') };
+  if(!s.conToken || s.estado === 'sin_token') return nada ? null : { mal: true, t: (falta ? `Sin guardar en el sistema: ${falta}.` : 'Sin conexión con el sistema.') + ' Falta el permiso de GitHub en esta computadora: cargalo en Configuración.' };
+  if(s.estado === 'error') return { mal: true, t: falta ? `Sin guardar en el sistema: ${falta}, se reintenta solo.` : 'No se pudo traer lo guardado en el sistema: se reintenta solo.', title: s.error };
+  if(s.estado === 'subiendo') return { t: `Guardando en el sistema${falta ? ': ' + falta : ''}…` };
+  if(nada) return null;
+  if(!s.ok) return falta ? { t: `Todavía sin guardar en el sistema: ${falta}.` } : null;
+  return { t: `Guardado en el sistema ${haceCuanto(s.ok)}` + (falta ? ` · ${falta} por guardar` : '') };
+}
+function pintarSistemaDisco(f){
+  const l = f && f.estado !== 'otra_llave' ? lineaSistemaDisco(f) : null, p = $('discoSistema');
+  p.classList.toggle('oculto', !l);
+  p.classList.toggle('ds-mal', !!(l && l.mal));
+  $('discoSistemaT').textContent = l ? l.t : '';
+  if(l && l.title) p.title = 'GitHub: ' + l.title; else p.removeAttribute('title');
+}
+// «hace 3 min» cambia solo con el tiempo: se vuelve a escribir cada medio minuto mientras se ve la caja.
+setInterval(() => { if(ultimaFotoDisco && puedeDisco() && !$('cajaDisco').classList.contains('oculto')) pintarSistemaDisco(ultimaFotoDisco); }, 30000);
 async function accionDisco(fn){
   const d = discoWeb(); if(!d) return;
   try{ const f = await fn(d); if(f) pintarDisco(f); }
@@ -3454,11 +3518,23 @@ document.querySelectorAll('[data-disco-vel]').forEach(b => b.addEventListener('c
 $('btnDiscoCorrer').addEventListener('click', () => accionDisco(d => d.correr({})));
 $('btnDiscoPausar').addEventListener('click', () => accionDisco(d => d.pausar()));
 $('btnDiscoResumen').addEventListener('click', () => accionDisco(d => d.armarResumen()));
-$('btnDiscoBorrar').addEventListener('click', () => {
-  if(!confirm('¿Borrar el diagnóstico del disco de esta computadora? Se pierde lo mirado (se puede volver a mirar, gratis), la carpeta elegida, el listado de SIPO, el resumen y las respuestas de la revisión a ojo. Del disco y de GitHub no se toca nada.')) return;
+// Borrar: primero la pregunta, a la vista y con las dos opciones (solo acá, o acá y en el sistema).
+function mostrarBorrarDisco(si){
+  $('discoBorrarCaja').classList.toggle('oculto', !si);
+  $('btnDiscoBorrar').setAttribute('aria-expanded', si ? 'true' : 'false');
+  if(!si) return;
+  const s = ultimaFotoDisco && ultimaFotoDisco.sistema, n = s ? s.expedientes : 0;
+  $('discoBorrarPend').textContent = n ? ` Ojo: ${n === 1 ? '1 expediente mirado acá todavía no se guardó' : `${miles(n)} expedientes mirados acá todavía no se guardaron`} en el sistema, y ${n === 1 ? 'se pierde' : 'se pierden'}.` : '';
+}
+$('btnDiscoBorrar').addEventListener('click', () => mostrarBorrarDisco($('discoBorrarCaja').classList.contains('oculto')));
+$('btnDiscoBorrarNo').addEventListener('click', () => { mostrarBorrarDisco(false); $('btnDiscoBorrar').focus(); });
+function borrarDisco(sistema){
+  mostrarBorrarDisco(false);
   discoFirmaResumen = null; discoFirmaProblemas = ''; discoVerProblemas = false;
-  accionDisco(d => d.borrar());
-});
+  accionDisco(d => d.borrar({ sistema }));
+}
+$('btnDiscoBorrarAca').addEventListener('click', () => borrarDisco(false));
+$('btnDiscoBorrarSistema').addEventListener('click', () => borrarDisco(true));
 $('discoVer').addEventListener('click', e => { e.preventDefault(); discoVerProblemas = !discoVerProblemas; pintarDisco(ultimaFotoDisco); });
 $('discoResumen').addEventListener('click', async e => {
   if(e.target.id !== 'btnDiscoCopiar') return;
@@ -3476,7 +3552,7 @@ $('discoResumen').addEventListener('click', async e => {
 // ── Revisar a ojo ──
 // La muestra y las respuestas las tiene el motor (window.PIERRI_WEB.disco: revision, responder, pagina). Acá se dibujan
 // los grupos y, del caso abierto, la página: el motor la lee del disco y acá se dibuja con pdf.js en un canvas. Nada se sube.
-var OJO = { datos: null, abierto: null, pagina: 0, tarea: 0, doc: null, docClave: null };   // var: pintarDisco puede correr antes de llegar acá
+var OJO = { datos: null, abierto: null, pagina: 0, tarea: 0, doc: null, docClave: null, firma: null, pidiendo: false };   // var: pintarDisco puede correr antes de llegar acá
 const ESTADO_OJO = { si: 'Sí', no: 'No', nose: 'No sé' };
 const casoOjo = id => OJO.datos && OJO.datos.casos.find(c => c.id === id);
 function textoRespOjo(c){
@@ -3521,11 +3597,14 @@ async function abrirOjo(){
   const d = discoWeb(); if(!d) return;
   const m = $('ojoMensaje');
   if(!OJO.datos){ m.className = 'msg'; m.textContent = 'Armando la muestra con lo ya mirado…'; }
+  OJO.pidiendo = true;
   try{
     OJO.datos = await d.revision();
+    OJO.firma = d.foto().firma;
     m.className = 'msg oculto'; m.textContent = '';
     pintarOjo();
   }catch(err){ m.className = 'msg err'; m.textContent = 'No se pudo armar la revisión: ' + err.message; }
+  finally{ OJO.pidiendo = false; }
 }
 $('discoOjo').addEventListener('toggle', () => { if($('discoOjo').open) abrirOjo(); });
 function cerrarCasoOjo(){
@@ -3629,8 +3708,9 @@ $('ojoGrupos').addEventListener('click', async e => {
     const p = c.tipo === 'expediente' && b.dataset.ojoR === 'si' ? String(($('ojoP') || {}).value || '').trim() : '';
     try{
       OJO.datos = await discoWeb().responder(id, { r: b.dataset.ojoR, p });
+      OJO.firma = discoWeb().foto().firma;
       actualizarCasoOjo(id);
-      $('ojoGuardado').textContent = 'Guardado en esta computadora.';
+      $('ojoGuardado').textContent = 'Guardado. En unos segundos, también en el sistema.';
     }catch(err){ avisar(err.message, true); }
   }
 });

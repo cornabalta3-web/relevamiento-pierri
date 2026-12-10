@@ -1062,7 +1062,7 @@
 
     const resp = E.revision && typeof E.revision === 'object' ? E.revision : null;
     if (resp && Object.values(resp).some(respuestaValida)) {
-      titulo('14. Revisión a ojo (las páginas se miraron solo en esta computadora; acá van las respuestas contadas)');
+      titulo('14. Revisión a ojo (las páginas se miraron solo en la computadora del disco; acá van las respuestas contadas)');
       for (const l of lineasRevision(recuentoRevision(muestraDeGrupos(grupos, resp), resp))) linea(l);
     }
     return L.join('\n');

@@ -1858,15 +1858,17 @@
   // ───────────── El disco: el diagnóstico gratis (docs/DISENO_embudo_disco.md §6) ─────────────
   /*
    * Solo el administrador, y en la computadora del disco. Recorre los PDF de una carpeta de esta computadora con pdf.js y
-   * pdf-lib, en procesos aparte (pierri_disco_worker.js), sin IA, sin subir nada y sin escribir nada en el disco: lo
-   * único que escribe en GitHub es la llave del disco (LLD), una vez, adentro de la bóveda del administrador.
+   * pdf-lib, en procesos aparte (pierri_disco_worker.js), sin IA, sin subir ningún PDF ni su texto y sin escribir nada en
+   * el disco. En GitHub escribe la llave del disco (LLD), una vez, adentro de la bóveda del administrador, y lo mirado,
+   * cifrado con esa llave, en la rama «disco» (ver «En el sistema», más abajo).
    *
    * Lo que se mira es el expediente: una carpeta con un PDF por cara de hoja (la entrega de SIPO, §6.2) se mira entera,
    * como un solo PDF, y deja un solo registro; cualquier otro PDF es un expediente solo (unidadesDe, pierri_disco.js). Lo
    * listado guarda los archivos sueltos con su tamaño y, de cada carpeta de páginas, la ruta, cuántos archivos y la firma
    * de sus nombres: el millón y medio de archivos de la entrega no se mide uno por uno al listar, ni tiene un registro cada uno.
    *
-   * Lo que mira de cada expediente queda en IndexedDB («pierri_disco»), cifrado con la LLD: todos los sitios de GitHub Pages
+   * Lo que mira de cada expediente queda en IndexedDB («pierri_disco»), cifrado con la LLD (y se sube al sistema, también
+   * cifrado con ella, para verlo desde otra computadora de administración): todos los sitios de GitHub Pages
    * de la cuenta comparten el almacenamiento del navegador (§2). No se cifra con la DEK porque la DEK cambia al desactivar
    * a alguien o cambiar una contraseña, y lo guardado no se podría abrir más; la LLD viaja en la bóveda, que se vuelve a
    * sellar entera en cada cambio. La clave de cada archivo en IndexedDB no es su ruta sino una huella HMAC de la ruta: las
@@ -1876,7 +1878,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=mfdlobcjpdep';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=chfkjcdmdnjg';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -1890,7 +1892,7 @@
   const ERRORES_PERMISO = ['NotAllowedError', 'SecurityError'];
   // Carpetas del sistema que Windows pone en la raíz de un disco y que no se pueden leer: ni se intenta.
   const CARPETAS_DEL_SISTEMA = /^(\$RECYCLE\.BIN|System Volume Information|\$Recycle\.Bin|RECYCLER|Config\.Msi)$/i;
-  const OTRA_LLAVE = 'Lo guardado en esta computadora no se puede abrir. Tocá «Borrar el diagnóstico de esta computadora» y volvé a mirar el disco: es gratis.';
+  const OTRA_LLAVE = 'Lo guardado en esta computadora no se puede abrir. Tocá «Borrar el diagnóstico» (en «Más opciones») y elegí «Solo en esta computadora»: lo guardado en el sistema se vuelve a traer, y lo que falte se vuelve a mirar, gratis.';
   const PROBLEMAS_DISCO = {
     danado: 'está dañado o incompleto: no se pudo abrir',
     con_contrasena: 'tiene contraseña: no se puede abrir sin ella',
@@ -1927,6 +1929,7 @@
     corrida: null, avance: null, mensaje: '', error: '', alternativa: false, arrancando: false,
     wake: null, wakeOk: null, persistente: null, ultimoAviso: 0, muestra: null,
     sello: null,            // el último sello que esta pestaña leyó o escribió (ver nuevoSello)
+    pendientes: new Set(),  // rutas de los expedientes mirados acá que todavía no se guardaron en el sistema (GitHub)
   };
   const discoTrabajando = () => !!DISCO.corrida || DISCO.estado === 'listando';
   // La revisión a ojo (ver «Revisar a ojo», más abajo): la muestra armada, la carpeta para ver páginas y lo contado.
@@ -2041,6 +2044,9 @@
       procesos: c ? c.procesos.length : 0, conPlanilla: c ? c.conPlanilla : hayPlanilla(),
       listado: a.listado ? { filas: a.listado.filas.length, total: a.listado.total, sin_expediente: a.listado.sin_expediente } : null,
       resumen: a.resumen || null, firma: firmaDisco(), persistente: DISCO.persistente, revisadas: Object.keys(respuestasRevision()).length,
+      // Lo mirado vino del sistema y la carpeta no se eligió en esta computadora: el disco está en otra.
+      sinDiscoAca: !DISCO.fuente && !DISCO.handle && !!(a.carpeta && a.carpeta.tipo === 'carpeta'),
+      sistema: fotoSistema(),
     };
   }
   const hayPlanilla = () => !!(CACHE && CACHE.sia && (CACHE.sia.filas || []).length);
@@ -2071,12 +2077,16 @@
     if (lld) s.lld = lld;
     return lld;
   }
-  /** De la LLD salen dos llaves no extraíbles: una para cifrar (AES-GCM) y otra para la clave de cada archivo (HMAC). */
+  /**
+   * De la LLD salen tres llaves no extraíbles: una para cifrar en esta computadora (AES-GCM), otra para la clave de cada
+   * archivo (HMAC) y otra para cifrar lo que se guarda en el sistema (GitHub).
+   */
   async function llavesDelDisco(lld) {
     const base = await S.importKey('raw', desb64(lld.k), 'HKDF', false, ['deriveKey']);
     const hk = info => ({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: te.encode('relevamiento-pierri:disco:' + info) });
     return { aes: await S.deriveKey(hk('datos'), base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']),
-      hmac: await S.deriveKey(hk('claves'), base, { name: 'HMAC', hash: 'SHA-256', length: 256 }, false, ['sign']) };
+      hmac: await S.deriveKey(hk('claves'), base, { name: 'HMAC', hash: 'SHA-256', length: 256 }, false, ['sign']),
+      sistema: await S.deriveKey(hk('sistema'), base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']) };
   }
   // El almacén y la clave van como datos adicionales: un sobre no se puede pasar a otra clave sin que se note.
   const aadDisco = (almacen, clave) => te.encode(almacen + '/' + clave);
@@ -2092,8 +2102,9 @@
   // ── IndexedDB ──
   function abrirBaseDisco() {
     return new Promise((ok, mal) => {
-      const r = indexedDB.open(BASE_DISCO, 1);
-      r.onupgradeneeded = () => { for (const n of ['archivos', 'ajustes', 'carpeta']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
+      // Versión 2: suma «subir», las claves (HMAC) de lo mirado que todavía no se guardó en el sistema.
+      const r = indexedDB.open(BASE_DISCO, 2);
+      r.onupgradeneeded = () => { for (const n of ['archivos', 'ajustes', 'carpeta', 'subir']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
       r.onsuccess = () => {
         const db = r.result;
         // Otra pestaña borra el diagnóstico: esta suelta la base para no trabarla.
@@ -2116,6 +2127,16 @@
       t.onabort = () => mal(t.error || new Error('el navegador no lo guardó'));
     });
   }
+  /** Una transacción de escritura sobre varios almacenes a la vez (todo o nada). */
+  function txVarios(almacenes, hacer) {
+    return new Promise((ok, mal) => {
+      const t = DISCO.db.transaction(almacenes, 'readwrite');
+      hacer(t);
+      t.oncomplete = () => ok();
+      t.onerror = () => mal(t.error);
+      t.onabort = () => mal(t.error || new Error('el navegador no lo guardó'));
+    });
+  }
   function leerAlmacen(almacen) {
     return new Promise((ok, mal) => {
       const t = DISCO.db.transaction(almacen, 'readonly'), st = t.objectStore(almacen), k = st.getAllKeys(), v = st.getAll();
@@ -2123,15 +2144,34 @@
       t.onerror = () => mal(t.error);
     });
   }
-  async function guardarAjuste(nombre, valor) {
+  /**
+   * Guarda un ajuste, cifrado. Los que van al sistema (SIS_CHICOS y SIS_GRANDES) quedan anotados con su hora y como
+   * pendientes de subir, salvo que vengan del sistema (o.pend === false, con la hora de allá en o.en).
+   */
+  async function guardarAjuste(nombre, valor, o) {
     const sobre = await sellarDisco('ajustes', nombre, valor);
     await txDisco('ajustes', 'readwrite', st => st.put(sobre, nombre));
     DISCO.ajustes[nombre] = valor;
+    if (SIS_CHICOS.includes(nombre) || SIS_GRANDES.includes(nombre)) {
+      const sl = sisLocal(), pend = !(o && o.pend === false);
+      sl.en[nombre] = (o && o.en) || ahora();
+      sl.pend = sl.pend.filter(x => x !== nombre);
+      if (pend) sl.pend.push(nombre);
+      await guardarSisLocal();
+      if (pend) cambioParaElSistema(nombre);
+    }
   }
+  /**
+   * Un expediente mirado: su registro, con la hora (en, para juntar con lo de otras computadoras), y la marca de que falta
+   * subirlo al sistema, en la misma transacción. La subida no se espera: la corrida sigue.
+   */
   async function guardarRegistro(reg) {
+    reg = Object.assign({}, reg, { en: ahora() });
     const k = await claveDeRuta(reg.ruta), sobre = await sellarDisco('archivos', k, reg);
-    await txDisco('archivos', 'readwrite', st => st.put(sobre, k));   // cada archivo, en su propia transacción
+    await txVarios(['archivos', 'subir'], t => { t.objectStore('archivos').put(sobre, k); t.objectStore('subir').put(1, k); });   // cada archivo, en su propia transacción
     DISCO.registros.set(reg.ruta, reg);
+    DISCO.pendientes.add(reg.ruta);
+    miradoParaElSistema();
   }
   /**
    * Abre la base con la LLD y trae a la memoria lo guardado. Un control conocido, cifrado con la LLD, dice si lo
@@ -2152,6 +2192,7 @@
       await guardarAjuste('control', { k: 'relevamiento-pierri:disco', creado: ahora() });
     }
     await cargarDeLaBase(nombres, sobres);
+    if (!DISCO.ajustes.sistema) await primeraVezConElSistema();
     DISCO.avance = null; DISCO.estado = 'listo'; avisarDisco(true);
   }
   /** Trae a la memoria los ajustes, los registros y la carpeta guardados (al abrir, y al retomar si otra pestaña cambió algo). */
@@ -2163,11 +2204,14 @@
       try { ajustes[nombres[i]] = await abrirSobreDisco('ajustes', nombres[i], sobres[i]); } catch (e) { /* uno roto no traba el resto */ }
     }
     const [claves, regs] = await leerAlmacen('archivos');
+    const rutaDe = new Map();
     for (let i = 0; i < regs.length; i += 500) {
       const parte = await Promise.all(regs.slice(i, i + 500).map((sobre, j) => abrirSobreDisco('archivos', claves[i + j], sobre).catch(() => null)));
-      for (const r of parte) if (r && r.ruta) registros.set(r.ruta, r);
+      parte.forEach((r, j) => { if (r && r.ruta) { registros.set(r.ruta, r); rutaDe.set(claves[i + j], r.ruta); } });
       DISCO.avance = { que: 'abriendo', n: Math.min(i + 500, regs.length), de: regs.length }; avisarDisco();
     }
+    const [marcas] = await leerAlmacen('subir');
+    DISCO.pendientes = new Set(marcas.map(k => rutaDe.get(k)).filter(Boolean));
     DISCO.ajustes = ajustes; DISCO.registros = registros;
     DISCO.handle = (await txDisco('carpeta', 'readonly', st => st.get('carpeta'))) || null;
     const sello = (await txDisco('carpeta', 'readonly', st => st.get('sello'))) || null;
@@ -2200,12 +2244,15 @@
     if (!lld) { DISCO.estado = 'sin_llave'; avisarDisco(true); return false; }
     await prepararBaseDisco(s, lld);
     if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
+    // Recién abierta: se trae lo guardado en el sistema (lo mirado en otra computadora) y se sube lo pendiente. No se espera.
+    SISTEMA.desde = Date.now();
+    sincronizar();
     return true;
   }
   /** Al entrar a «Cargar y cruzar»: abre lo guardado, sin crear la llave (eso es al elegir la carpeta o cargar el listado). */
   async function abrirPanelDisco() {
     const s = exigir('administrar');
-    if (DISCO.db && DISCO.usuario === s.usuario) return fotoDisco();
+    if (DISCO.db && DISCO.usuario === s.usuario) { if (!discoTrabajando()) sincronizar(); return fotoDisco(); }   // cada vez que se entra, lo nuevo del sistema
     if (!DISCO.abriendo) {
       DISCO.abriendo = asegurarBaseDisco(s, false)
         .catch(e => { if (DISCO.estado !== 'otra_llave') { DISCO.estado = 'cerrado'; DISCO.error = 'No se pudo abrir el diagnóstico guardado: ' + e.message; } })
@@ -2216,7 +2263,12 @@
 
   // ── La carpeta ──
   /** El candado entre pestañas: una sola trabaja con el disco. Devuelve la función que lo suelta. */
-  function tomarCandado() {
+  async function tomarCandado() {
+    // Si esta misma pestaña está trayendo lo guardado en el sistema (tiene el candado unos segundos), se espera.
+    while (SISTEMA.trayendo) await SISTEMA.trayendo.catch(() => {});
+    return candadoDisco();
+  }
+  function candadoDisco() {
     if (!navigator.locks) return Promise.resolve(() => {});
     return new Promise((ok, mal) => {
       navigator.locks.request('pierri_disco', { ifAvailable: true }, lock => {
@@ -2592,6 +2644,7 @@
     if (!DISCO.fuente) {
       if (!DISCO.handle) {
         if (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.tipo === 'lista') { DISCO.alternativa = true; avisarDisco(true); throw new Error('Elegida de la otra manera, la carpeta hay que elegirla de nuevo en cada visita: tocá «Elegir la carpeta de esta otra manera» y elegí la misma.'); }
+        if (DISCO.ajustes.carpeta) throw new Error(SIN_DISCO_ACA + ' Para mirar desde esta, enchufalo acá y elegí la carpeta (paso 1).');
         throw new Error('Primero elegí la carpeta del disco.');
       }
     }
@@ -2923,6 +2976,9 @@
     if (c.listaCambio) { try { await guardarAjuste('archivos', DISCO.ajustes.archivos); } catch (e) { /* se corrige al volver a listar */ } }
     // Nada quedó abierto: lo que estaba a medias al pausar no tiene registro y se vuelve a mirar.
     try { await c.cadena.catch(() => {}); await guardarAjuste('en_curso', []); } catch (e) { /* al retomar cuenta como una caída: se vuelve a probar al final */ }
+    // El equipo con que se miró (navegador, núcleos, Wake Lock, procesos): el resumen lo dice igual aunque se arme en otra
+    // computadora, con lo guardado en el sistema.
+    try { await guardarAjuste('ultima', Object.assign({}, DISCO.ajustes.ultima || {}, { equipo: equipoDisco() })); } catch (e) { /* el resumen usa el de esta computadora */ }
     try { await nuevoSello(); } catch (e) { /* las otras pestañas vuelven a leer igual: el sello quedó «en curso» */ }
     DISCO.corrida = null; DISCO.estado = 'listo';
     soltarWakeLock();
@@ -2933,6 +2989,7 @@
     if (!c.parar) { try { await armarResumen(c.sesion); } catch (e) { DISCO.error = 'No se pudo armar el resumen: ' + e.message; } }
     try { c.soltar(); } catch (e) { /* ya estaba suelto */ }
     avisarDisco(true);
+    sincronizar();   // al pausar o terminar, lo que falta se guarda en el sistema enseguida
   }
   // Wake Lock: que la pantalla no se apague mientras corre. Chrome lo suelta cuando la página deja de verse: se vuelve a pedir.
   async function pedirWakeLock() {
@@ -3011,7 +3068,7 @@
     try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
     const extra = { modo, muestra, totalExpedientes: unidades.length || regs.length, archivos: arch.map(x => ({ ruta: x.ruta, tamano: x.tamano })),
       carpetas: DISCO.ajustes.carpetas && DISCO.ajustes.carpetas.unidades.length ? DISCO.ajustes.carpetas : null,
-      equipo: equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0,
+      equipo: (DISCO.ajustes.ultima && DISCO.ajustes.ultima.equipo) || equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0,
       revision: respuestasRevision() };
     DISCO.avance = { que: 'resumen' }; avisarDisco(true);
     let texto;
@@ -3090,6 +3147,8 @@
         DISCO.alternativa = true; avisarDisco(true);
         throw new Error('Elegida de la otra manera, la carpeta hay que elegirla de nuevo en cada visita: tocá «Elegir la carpeta de esta otra manera», elegí la misma y volvé a tocar «Ver la página».');
       }
+      // Lo mirado vino del sistema: el disco está (o estuvo) enchufado en otra computadora.
+      if (DISCO.ajustes.carpeta) throw new Error(SIN_DISCO_ACA + ' Para ver la página, enchufalo en esta, elegí la carpeta (paso 1) y volvé a tocar «Ver la página».');
       throw new Error('No encuentro la carpeta del disco: elegila otra vez, en «Más opciones».');
     }
     if (!(await permisoDeLectura(DISCO.handle))) throw new Error('Chrome no dio permiso para leer la carpeta. Tocá «Ver la página» de nuevo y elegí «Permitir».');
@@ -3195,10 +3254,49 @@
       pagina: n + 1, total: c.total, enBlanco: !!info.enBlanco, lado: info.lado || null };
   }
 
-  /** «Borrar el diagnóstico de esta computadora»: la base entera (lo mirado, la carpeta, el listado, el resumen). La LLD queda. */
-  async function borrarDisco() {
-    exigir('administrar');
+  /**
+   * «Borrar el diagnóstico». Siempre el de esta computadora: la base entera (lo mirado, la carpeta, el listado, el resumen,
+   * las respuestas). Con o.sistema, también lo guardado en GitHub: el índice pasa a una generación nueva, vacía, y la vieja
+   * queda anotada como borrada, para que las otras computadoras de administración borren su copia cuando abran el panel.
+   * Sin o.sistema, lo guardado en el sistema queda y se vuelve a traer. La LLD queda siempre.
+   */
+  async function borrarDisco(o) {
+    const s = exigir('administrar');
     if (discoTrabajando()) throw new Error('Pausá antes de borrar.');
+    const enSistema = !!(o && o.sistema);
+    if (enSistema) {
+      exigirToken();
+      // La llave del sistema sale de la LLD: con lo de acá cerrado (o de otra llave), igual se abre.
+      if (!DISCO.llaves) { try { await asegurarBaseDisco(s, false); } catch (e) { /* otra llave: las llaves quedan igual */ } }
+    }
+    SISTEMA.pausa = true;   // nada se sube ni se trae mientras se borra
+    try {
+      while (SISTEMA.corriendo) await SISTEMA.corriendo.catch(() => {});
+      if (enSistema) {
+        if (!DISCO.llaves) throw new Error('Primero abrí el diagnóstico.');
+        await ocupado(() => transaccionRama(RAMA_DISCO, async estado => {
+          let idx = null;
+          try { idx = await abrirDelSistema(SIS_INDICE, await estado.leer(SIS_INDICE)); } catch (e) { idx = null; }   // ilegible: se pisa igual
+          const archivos = {};
+          if (idx) {
+            for (const p of idx.partes || []) archivos[SIS_DIR + p.nombre] = null;
+            for (const n of Object.keys(idx.grandes || {})) if (SIS_GRANDES.includes(n)) archivos[SIS_DIR + n + '.enc'] = null;
+          }
+          const borrados = [...new Set([].concat((idx && idx.borrados) || [], idx && idx.gen ? [idx.gen] : [], sisLocal().gen ? [sisLocal().gen] : []))];
+          archivos[SIS_INDICE] = await sellarSistema(SIS_INDICE, indiceVacio({ borrados, borrado: ahora() }));
+          return archivos;
+        }, 'Diagnóstico del disco: borrado'));
+      }
+      await borrarLocal();
+    } finally { SISTEMA.pausa = false; }
+    DISCO.mensaje = enSistema ? 'Se borró el diagnóstico de esta computadora y del sistema.' : 'Se borró el diagnóstico de esta computadora. Lo guardado en el sistema se vuelve a traer.';
+    await abrirPanelDisco();
+    DISCO.mensaje = enSistema ? 'Se borró el diagnóstico de esta computadora y del sistema.' : 'Se borró el diagnóstico de esta computadora. Lo guardado en el sistema se vuelve a traer.';
+    avisarDisco(true);
+    return fotoDisco();
+  }
+  /** Borra la base del disco de esta computadora y deja el panel cerrado (después se vuelve a abrir). */
+  async function borrarLocal() {
     const soltar = await tomarCandado();
     try {
       if (DISCO.db) { DISCO.db.close(); DISCO.db = null; }
@@ -3208,13 +3306,418 @@
         r.onblocked = () => mal(new Error('Hay otra pestaña de la web con el disco abierto: cerrala y volvé a tocar.'));
       });
     } finally { soltar(); }
+    clearTimeout(SISTEMA.timer);
+    Object.assign(SISTEMA, { estado: 'nada', error: '', timer: null, intento: 0, avance: null, nuevos: 0 });
+    ULTIMO_INDICE = null;
     Object.assign(REV, { firma: null, muestra: null, fuente: null, cuentas: new Map() });
     Object.assign(DISCO, { estado: 'cerrado', usuario: null, llaves: null, registros: new Map(), ajustes: {}, handle: null, fuente: null, lista: null,
-      carpetasVisita: null, mensaje: 'Se borró el diagnóstico de esta computadora.', error: '', alternativa: false, avance: null, muestra: null, _uni: null, sello: null });
-    await abrirPanelDisco();
-    DISCO.mensaje = 'Se borró el diagnóstico de esta computadora.';
+      carpetasVisita: null, mensaje: '', error: '', alternativa: false, avance: null, muestra: null, _uni: null, sello: null, pendientes: new Set() });
+  }
+
+  // ── En el sistema: lo mirado, cifrado con la LLD, en GitHub ──
+  /*
+   * Lo mirado de cada expediente (con el detalle por página) y los ajustes que hacen falta para que el panel, la muestra
+   * de la revisión, las respuestas y el resumen salgan iguales en otra computadora de administración se guardan en GitHub,
+   * en la rama «disco», que no se publica en la página. Todo va comprimido y cifrado con una llave que sale de la LLD (que
+   * está en la bóveda): solo lo abre un administrador. Los PDF y su texto no suben nunca; en los nombres de los archivos y
+   * en los mensajes de los commits no va ningún expediente ni ninguna ruta.
+   *
+   *   datos/disco/indice.enc     la generación, la lista de partes, los ajustes chicos (la carpeta y su testigo, las
+   *                              preferencias, la última corrida con su equipo, el resumen y las respuestas de la revisión)
+   *                              y la hora de los grandes
+   *   datos/disco/000001.enc …   las partes: registros de expedientes. Solo se agregan: cada guardado sube una parte con lo
+   *                              mirado desde el anterior, y quien lee se queda, de cada expediente, con lo mirado con las
+   *                              reglas más nuevas y, a igual reglas, con lo más reciente. Cuando hay muchas (o más
+   *                              repetidos que vivos), una computadora que tiene todo las vuelve a armar y borra las viejas
+   *   datos/disco/archivos.enc, carpetas.enc, listado.enc   lo listado de la carpeta y el listado de SIPO: se reescriben
+   *                              solo cuando cambian
+   *
+   * No son trozos fijos repartidos por una huella del expediente: con 1.000 expedientes mirados entre guardado y guardado,
+   * una huella al azar toca casi todos los trozos, cada guardado los reescribiría casi enteros (el historial del
+   * repositorio crecería cientos de MB por pasada) y serían cien escrituras por guardado contra las 500 por hora que deja
+   * GitHub. Con partes que se agregan, cada guardado son cinco o seis escrituras y el historial crece como los datos (la
+   * decisión del §3.11 del diseño).
+   *
+   * Dos computadoras a la vez no se pisan: cada guardado lee el índice del último commit, agrega su parte y junta los
+   * ajustes (gana el más nuevo; las respuestas de la revisión, la más nueva de cada caso); si otra guardó en el medio,
+   * GitHub rechaza el avance de la rama y se vuelve a armar sobre lo nuevo. Si GitHub no responde, lo pendiente queda
+   * marcado en esta computadora (el almacén «subir» y el ajuste «sistema») y se reintenta solo, cada vez más espaciado.
+   */
+  const RAMA_DISCO = REPO.ramaDisco || 'disco';
+  const SIS_DIR = 'datos/disco/';
+  const SIS_INDICE = SIS_DIR + 'indice.enc';
+  const SIS_CHICOS = ['carpeta', 'preferencias', 'ultima', 'resumen', 'revision'];   // van adentro del índice
+  const SIS_GRANDES = ['archivos', 'carpetas', 'listado'];                             // cada uno en su archivo
+  const SUBIDA = Object.assign({
+    // Mirando todo el disco (unos 500 expedientes por minuto con «Despacio» y 850 con «Rápido», §6.2), cada 1.000 son
+    // 30 a 50 guardados por hora: 150 a 300 escrituras, por debajo de las 500 por hora que deja GitHub. Con 300 se pasaría.
+    cadaExpedientes: 1000,            // se guarda en el sistema cada 1.000 expedientes mirados…
+    cadaMs: 5 * 60 * 1000,            // …o cada 5 minutos, lo que llegue primero; y al pausar o terminar
+    respuestasMs: 8000,               // 8 segundos después de la última respuesta de la revisión: 20 seguidas, un solo guardado
+    ajustesMs: 3000,                  // después de elegir la carpeta, cargar el listado o armar el resumen
+    reintentosMs: [30000, 60000, 120000, 300000],   // GitHub no responde: se vuelve a probar, cada vez más espaciado
+    parteCruda: 3 * 1024 * 1024,      // una parte: hasta 3 MB de JSON sin comprimir (unos 0,3 a 1 MB cifrada)
+    juntarPartes: 60,                 // con 60 partes o más, se vuelven a armar
+    trayendoALaVez: 4,                // partes que se bajan a la vez al traer
+  }, window.__discoSistemaPrueba || {});   // las pruebas achican los tiempos
+  const SIN_DISCO_ACA = 'El disco está enchufado en otra computadora: acá se ve lo guardado en el sistema.';
+  const SISTEMA = { estado: 'nada', error: '', timer: null, cuando: 0, intento: 0, corriendo: null, otraVez: false, trayendo: null, desde: Date.now(),
+    nuevos: 0, avance: null, pausa: false };
+  /** Lo que esta computadora sabe del sistema (ajuste «sistema», cifrado, no se sube): generación, partes ya traídas, horas y pendientes. */
+  function sisLocal() {
+    const a = DISCO.ajustes;
+    if (!a.sistema || typeof a.sistema !== 'object') a.sistema = { gen: null, traidas: [], en: {}, pend: [], ok: null };
+    const x = a.sistema;
+    if (!Array.isArray(x.traidas)) x.traidas = [];
+    if (!x.en || typeof x.en !== 'object') x.en = {};
+    if (!Array.isArray(x.pend)) x.pend = [];
+    return x;
+  }
+  async function guardarSisLocal() {
+    const sobre = await sellarDisco('ajustes', 'sistema', sisLocal());
+    await txDisco('ajustes', 'readwrite', st => st.put(sobre, 'sistema'));
+  }
+  /** La primera vez con esta versión: lo ya mirado en esta computadora (y sus ajustes) queda para subir. */
+  async function primeraVezConElSistema() {
+    const sl = sisLocal();
+    sl.pend = SIS_CHICOS.concat(SIS_GRANDES).filter(n => DISCO.ajustes[n] != null);
+    for (const n of sl.pend) sl.en[n] = sl.en[n] || ahora();
+    const regs = [...DISCO.registros.values()];
+    for (let i = 0; i < regs.length; i += 500) {
+      const ks = await Promise.all(regs.slice(i, i + 500).map(r => claveDeRuta(r.ruta)));
+      await txVarios(['subir'], t => { for (const k of ks) t.objectStore('subir').put(1, k); });
+    }
+    for (const r of regs) DISCO.pendientes.add(r.ruta);
+    await guardarSisLocal();
+  }
+  const nReglas = v => { const m = String(v || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : 0; };
+  /** ¿El registro r (del sistema) le gana al de esta computadora l? Las reglas más nuevas y, a igual reglas, lo más reciente. */
+  function ganaRemoto(r, l) {
+    if (!l) return true;
+    const a = nReglas(r.v), b = nReglas(l.v);
+    if (a !== b) return a > b;
+    return String(r.en || '') > String(l.en || '');
+  }
+  const masNuevo = (a, b) => !!a && (!b || String(a) > String(b));
+  /** Las respuestas de la revisión de dos lados: de cada caso, la más reciente. */
+  function juntarRevision(a, b) {
+    const out = Object.assign({}, a && typeof a === 'object' ? a : {});
+    for (const [id, x] of Object.entries(b && typeof b === 'object' ? b : {})) if (x && (!out[id] || masNuevo(x.en, out[id].en))) out[id] = x;
+    return out;
+  }
+  /** Las respuestas, para comparar sin que importe el orden. */
+  const firmaRev = o => JSON.stringify(Object.keys(o && typeof o === 'object' ? o : {}).sort().map(k => [k, o[k]]));
+  const indiceVacio = extra => Object.assign({ v: 1, gen: hex(azar(8)), borrados: [], partes: [], ajustes: {}, grandes: {}, en: ahora() }, extra || {});
+  /** Cifra para el sistema: JSON, gzip y AES-GCM con la llave del sistema (de la LLD); la ruta va como dato adicional. */
+  async function sellarSistema(ruta, valor) {
+    const iv = azar(12);
+    const datos = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode('sistema/' + ruta) }, DISCO.llaves.sistema, await comprimir(JSON.stringify(valor))));
+    return JSON.stringify({ v: 1, iv: b64(iv), datos: b64(datos) });
+  }
+  async function abrirDelSistema(ruta, texto) {
+    if (!texto) return null;
+    let plano;
+    try {
+      const sobre = JSON.parse(texto);
+      plano = await S.decrypt({ name: 'AES-GCM', iv: desb64(sobre.iv), additionalData: te.encode('sistema/' + ruta) }, DISCO.llaves.sistema, desb64(sobre.datos));
+    } catch (e) { throw new Error('Lo guardado en el sistema no se puede abrir con la llave del disco.'); }
+    return JSON.parse(await descomprimir(new Uint8Array(plano)));
+  }
+  /** Reparte los registros en partes de hasta SUBIDA.parteCruda bytes de JSON. */
+  function enPartes(regs) {
+    const out = [];
+    let cur = [], n = 0;
+    for (const r of regs) {
+      const t = JSON.stringify(r).length;
+      if (cur.length && n + t > SUBIDA.parteCruda) { out.push(cur); cur = []; n = 0; }
+      cur.push(r); n += t;
+    }
+    if (cur.length) out.push(cur);
+    return out;
+  }
+  /**
+   * Una escritura en otra rama (la del disco): como transaccion, pero si la rama no existe la crea, sin padre. Lo que
+   * construir devuelve en null se borra.
+   */
+  async function transaccionRama(rama, construir, mensaje) {
+    const token = tokenGuardado();
+    if (!token) throw new Error('Falta el permiso de GitHub para guardar: cargalo en Configuración.');
+    for (let intento = 0; intento < 4; intento++) {
+      let head = null, arbolBase = null;
+      try { head = await punta(token, rama); arbolBase = (await gh(token, 'GET', `/git/commits/${head}`)).tree.sha; }
+      catch (e) { if (!e.sinRama) throw e; }
+      const estado = { token, head, leer: ruta => (head ? leerEn(token, ruta, head) : Promise.resolve(null)) };
+      const archivos = await construir(estado);
+      const arbol = [];
+      for (const [ruta, texto] of Object.entries(archivos)) {
+        if (texto == null) { if (head) arbol.push({ path: ruta, mode: '100644', type: 'blob', sha: null }); continue; }
+        const blob = await gh(token, 'POST', '/git/blobs', { content: texto, encoding: 'utf-8' });
+        arbol.push({ path: ruta, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      const t = await gh(token, 'POST', '/git/trees', arbolBase ? { base_tree: arbolBase, tree: arbol } : { tree: arbol });
+      const c = await gh(token, 'POST', '/git/commits', { message: mensaje, tree: t.sha, parents: head ? [head] : [] });
+      try {
+        if (head) { if (await avanzarRama(token, rama, head, c.sha)) return estado; continue; }
+        await gh(token, 'POST', '/git/refs', { ref: `refs/heads/${rama}`, sha: c.sha });
+        return estado;
+      } catch (e) {
+        if (e.red) { const x = new Error('Se cortó la conexión justo al guardar en el sistema: se vuelve a probar (guardar dos veces lo mismo no duplica nada).'); x.red = true; x.caido = true; throw x; }
+        if (e.status === 422 || e.status === 409) continue;
+        throw e;
+      }
+    }
+    throw new Error('GitHub no aceptó el cambio: otra computadora estaba guardando al mismo tiempo, varias veces seguidas. Se vuelve a probar.');
+  }
+  /** ¿Se puede hablar con el sistema? La base abierta con la LLD, sin otra llave, con un administrador. */
+  const sistemaPosible = () => !!(DISCO.db && DISCO.llaves && SESION && puede(SESION, 'administrar') && !SISTEMA.pausa
+    && !['cerrado', 'abriendo', 'otra_llave', 'sin_llave'].includes(DISCO.estado));
+  const hayParaSubir = () => DISCO.pendientes.size > 0 || sisLocal().pend.length > 0;
+  /** Vuelve a probar dentro de ms (con debounce: corre la hora aunque ya hubiera una más cercana). */
+  function programarSistema(ms, debounce) {
+    const cuando = Date.now() + ms;
+    if (SISTEMA.timer && !debounce && SISTEMA.cuando <= cuando) return;
+    clearTimeout(SISTEMA.timer);
+    SISTEMA.cuando = cuando;
+    SISTEMA.timer = setTimeout(() => { SISTEMA.timer = null; sincronizar(); }, Math.max(0, ms));
+  }
+  /** Un expediente mirado: se sube cada SUBIDA.cadaExpedientes o cada SUBIDA.cadaMs, lo que llegue primero. */
+  function miradoParaElSistema() {
+    SISTEMA.nuevos++;
+    if (SISTEMA.nuevos >= SUBIDA.cadaExpedientes || Date.now() - SISTEMA.desde >= SUBIDA.cadaMs) sincronizar();
+    else if (!SISTEMA.timer) programarSistema(SISTEMA.desde + SUBIDA.cadaMs - Date.now());
+  }
+  /** Un ajuste que va al sistema cambió: las respuestas, con espera corta (debounce); lo demás, enseguida. */
+  function cambioParaElSistema(nombre) {
+    if (nombre === 'revision') programarSistema(SUBIDA.respuestasMs, true);
+    else if (!discoTrabajando()) programarSistema(SUBIDA.ajustesMs);
+  }
+  /** Trae y sube, de a una vez por pestaña. Nunca tira: los errores quedan en SISTEMA y se reintenta solo. */
+  function sincronizar() {
+    if (SISTEMA.corriendo) { SISTEMA.otraVez = true; return SISTEMA.corriendo; }
+    clearTimeout(SISTEMA.timer); SISTEMA.timer = null;
+    SISTEMA.corriendo = (async () => {
+      try { do { SISTEMA.otraVez = false; await unaSincronizacion(); } while (SISTEMA.otraVez && SISTEMA.estado !== 'error' && sistemaPosible()); }
+      finally { SISTEMA.corriendo = null; }
+    })();
+    return SISTEMA.corriendo;
+  }
+  const BORRADO = 'borrado-en-el-sistema';
+  async function unaSincronizacion() {
+    if (!sistemaPosible()) return;
+    if (!tokenGuardado()) { SISTEMA.estado = 'sin_token'; avisarDisco(true); return; }
+    SISTEMA.nuevos = 0; SISTEMA.desde = Date.now();
+    try {
+      // Traer: con la base quieta (sin corrida en ninguna pestaña). Mirando, solo se sube.
+      const idx = DISCO.estado === 'listo' && !discoTrabajando() ? await traerDelSistema() : null;
+      if (hayParaSubir() || debeJuntar()) await subirAlSistema();
+      else if (idx && sistemaPosible()) { sisLocal().ok = ahora(); await guardarSisLocal(); }   // al día con el sistema
+      SISTEMA.intento = 0; SISTEMA.error = ''; SISTEMA.estado = 'listo';
+    } catch (e) {
+      SISTEMA.avance = null;
+      if (e && e.message === BORRADO) {
+        // Borrado en el sistema desde otra computadora: se borra también acá (lo mirado acá ya estaba en el sistema).
+        if (discoTrabajando()) {   // se borra al terminar la corrida (lo mirado en el medio no se sube)
+          SISTEMA.estado = 'error'; SISTEMA.error = 'se borró en el sistema desde otra computadora';
+          programarSistema(SUBIDA.reintentosMs[0]); avisarDisco(true); return;
+        }
+        try {
+          await borrarLocal();
+          await abrirPanelDisco();
+          DISCO.mensaje = 'Se borró el diagnóstico guardado en el sistema desde otra computadora: también se borró de esta.';
+        } catch (x) { SISTEMA.estado = 'error'; SISTEMA.error = x.message; }
+        avisarDisco(true);
+        return;
+      }
+      SISTEMA.estado = 'error'; SISTEMA.error = (e && e.message) || 'no se pudo';
+      programarSistema(SUBIDA.reintentosMs[Math.min(SISTEMA.intento, SUBIDA.reintentosMs.length - 1)], true);
+      SISTEMA.intento++;
+    }
     avisarDisco(true);
-    return fotoDisco();
+  }
+  // Juntar las partes: sin corrida, con todo lo del sistema ya traído, y con muchas partes o muchos repetidos.
+  let ULTIMO_INDICE = null;
+  function debeJuntar(idx) {
+    const x = idx || ULTIMO_INDICE;
+    if (!x || discoTrabajando() || !x.partes.length) return false;
+    const traidas = new Set(sisLocal().traidas);
+    if (!x.partes.every(p => traidas.has(p.nombre))) return false;
+    const suma = x.partes.reduce((a, p) => a + (p.n || 0), 0);
+    return x.partes.length >= SUBIDA.juntarPartes || suma > 2 * DISCO.registros.size + 1000;
+  }
+  /** Guarda en esta computadora lo que vino del sistema y ganó, en tandas; lo que estaba pendiente de subir ya no lo está. */
+  async function escribirDelSistema(regs) {
+    for (let i = 0; i < regs.length; i += 500) {
+      const parte = regs.slice(i, i + 500);
+      const ks = await Promise.all(parte.map(r => claveDeRuta(r.ruta)));
+      const sobres = await Promise.all(parte.map((r, j) => sellarDisco('archivos', ks[j], r)));
+      await txVarios(['archivos', 'subir'], t => { parte.forEach((r, j) => { t.objectStore('archivos').put(sobres[j], ks[j]); t.objectStore('subir').delete(ks[j]); }); });
+      for (const r of parte) { DISCO.registros.set(r.ruta, r); DISCO.pendientes.delete(r.ruta); }
+    }
+  }
+  /**
+   * Los ajustes del índice que son más nuevos que los de acá (las respuestas: juntadas caso por caso). Devuelve si cambió
+   * algo. Con una corrida en marcha, solo las respuestas.
+   */
+  async function aplicarAjustes(idx) {
+    const sl = sisLocal();
+    let cambio = false;
+    for (const n of SIS_CHICOS) {
+      const r = idx.ajustes && idx.ajustes[n];
+      if (!r) continue;
+      if (n === 'revision') {
+        const local = DISCO.ajustes.revision || {}, junto = juntarRevision(local, r.valor);
+        if (firmaRev(junto) === firmaRev(local)) continue;
+        // Si acá había respuestas que allá no están, sigue pendiente de subir.
+        const igualAlla = firmaRev(junto) === firmaRev(r.valor);
+        await guardarAjuste('revision', junto, { pend: !igualAlla, en: masNuevo(r.en, sl.en.revision) ? r.en : sl.en.revision });
+        cambio = true;
+        continue;
+      }
+      if (discoTrabajando() || !masNuevo(r.en, sl.en[n])) continue;
+      await guardarAjuste(n, r.valor, { pend: false, en: r.en });
+      cambio = true;
+    }
+    return cambio;
+  }
+  /**
+   * Trae lo guardado en el sistema: las partes que esta computadora no tiene, los ajustes más nuevos y los grandes que
+   * cambiaron. Con el candado del disco: si otra pestaña está trabajando, queda para después.
+   */
+  async function traerDelSistema() {
+    const token = tokenGuardado();
+    let head;
+    try { head = await punta(token, RAMA_DISCO); } catch (e) { if (e.sinRama) return null; throw e; }
+    const leer = ruta => leerEn(token, ruta, head);
+    const idx = await abrirDelSistema(SIS_INDICE, await leer(SIS_INDICE));
+    if (!idx) return null;
+    ULTIMO_INDICE = idx;
+    const borrada = () => { const g = sisLocal().gen; return !!g && idx.gen !== g && (idx.borrados || []).includes(g); };
+    if (borrada()) throw new Error(BORRADO);
+    // Sin nada nuevo allá, no hace falta el candado (no se traba a quien toca «Empezar» en ese momento).
+    const sl0 = sisLocal(), traidas0 = new Set(sl0.traidas);
+    const hayNuevo = idx.partes.some(p => !traidas0.has(p.nombre)) || sl0.gen !== idx.gen
+      || SIS_GRANDES.some(n => idx.grandes && idx.grandes[n] && masNuevo(idx.grandes[n].en, sl0.en[n]))
+      || SIS_CHICOS.some(n => { const r = idx.ajustes && idx.ajustes[n]; return r && (n === 'revision' ? firmaRev(juntarRevision(DISCO.ajustes.revision, r.valor)) !== firmaRev(DISCO.ajustes.revision) : masNuevo(r.en, sl0.en[n])); });
+    if (!hayNuevo) return idx;
+    let listo;
+    SISTEMA.trayendo = new Promise(ok => { listo = ok; });
+    let soltar = null;
+    try {
+      try { soltar = await candadoDisco(); } catch (e) { return idx; }   // otra pestaña trabaja con el disco: después
+      if (DISCO.corrida) return idx;
+      await alDiaDisco();   // si otra pestaña cambió lo guardado, primero eso (cambia DISCO.ajustes: sl se toma después)
+      if (borrada()) throw new Error(BORRADO);
+      const sl = sisLocal();
+      let cambio = false;
+      const traidas = new Set(sl.traidas.filter(n => idx.partes.some(p => p.nombre === n)));
+      const faltan = idx.partes.filter(p => !traidas.has(p.nombre));
+      if (faltan.length || SIS_GRANDES.some(n => idx.grandes && idx.grandes[n] && masNuevo(idx.grandes[n].en, sl.en[n]))) { SISTEMA.estado = 'trayendo'; avisarDisco(true); }
+      for (let i = 0; i < faltan.length; i += SUBIDA.trayendoALaVez) {
+        SISTEMA.avance = { n: i, de: faltan.length }; avisarDisco();
+        const tanda = faltan.slice(i, i + SUBIDA.trayendoALaVez);
+        const contenidos = await Promise.all(tanda.map(async p => abrirDelSistema(SIS_DIR + p.nombre, await leer(SIS_DIR + p.nombre))));
+        const ganan = new Map();
+        for (const c of contenidos) for (const r of (c && c.registros) || []) {
+          if (!r || typeof r.ruta !== 'string') continue;
+          if (ganaRemoto(r, ganan.get(r.ruta) || DISCO.registros.get(r.ruta))) ganan.set(r.ruta, r);
+        }
+        if (ganan.size) { await escribirDelSistema([...ganan.values()]); cambio = true; }
+        for (const p of tanda) traidas.add(p.nombre);
+        sl.traidas = [...traidas]; await guardarSisLocal();   // por si se corta: lo traído no se vuelve a bajar
+      }
+      SISTEMA.avance = null;
+      for (const n of SIS_GRANDES) {
+        const g = idx.grandes && idx.grandes[n];
+        if (!g || !masNuevo(g.en, sisLocal().en[n])) continue;
+        const v = await abrirDelSistema(SIS_DIR + n + '.enc', await leer(SIS_DIR + n + '.enc'));
+        if (v) { await guardarAjuste(n, v.valor, { pend: false, en: g.en }); cambio = true; }
+      }
+      if (await aplicarAjustes(idx)) cambio = true;
+      if (sl.gen !== idx.gen) {
+        // Una generación que no es la de acá ni está borrada (no debería pasar): lo de acá se sube entero, por las dudas.
+        if (sl.gen) await primeraVezConElSistema();
+        sisLocal().gen = idx.gen;
+      }
+      sisLocal().traidas = [...traidas];
+      await guardarSisLocal();
+      if (cambio) { DISCO._uni = null; await nuevoSello(); }
+      return idx;
+    } finally {
+      SISTEMA.avance = null;
+      if (soltar) soltar();
+      SISTEMA.trayendo = null; listo();
+      avisarDisco(true);
+    }
+  }
+  /**
+   * Sube lo pendiente: una parte nueva con los expedientes mirados desde el último guardado (o todas armadas de nuevo,
+   * si toca juntar), los ajustes que cambiaron y el índice. Lo que se mira mientras tanto queda para el próximo.
+   */
+  async function subirAlSistema() {
+    const sl0 = sisLocal();
+    const rutas = [...DISCO.pendientes];
+    const regs = rutas.map(r => DISCO.registros.get(r)).filter(Boolean);
+    const ens = new Map(regs.map(r => [r.ruta, r.en]));
+    const pendAj = sl0.pend.slice(), ajEn = Object.assign({}, sl0.en), gen0 = sl0.gen, valores = {};
+    for (const n of pendAj) valores[n] = DISCO.ajustes[n];
+    SISTEMA.estado = 'subiendo'; avisarDisco(true);
+    const hecho = {};
+    await transaccionRama(RAMA_DISCO, async estado => {
+      const archivos = {};
+      const idx = (await abrirDelSistema(SIS_INDICE, await estado.leer(SIS_INDICE))) || indiceVacio({ gen: gen0 || hex(azar(8)) });
+      for (const k of ['partes', 'borrados']) if (!Array.isArray(idx[k])) idx[k] = [];
+      for (const k of ['ajustes', 'grandes']) if (!idx[k] || typeof idx[k] !== 'object') idx[k] = {};
+      if (gen0 && idx.gen !== gen0 && idx.borrados.includes(gen0)) throw new Error(BORRADO);
+      const juntar = debeJuntar(idx);
+      const aEscribir = juntar ? [...DISCO.registros.values()] : regs;
+      let num = idx.partes.reduce((m, p) => Math.max(m, parseInt(p.nombre, 10) || 0), 0);
+      const nuevas = [];
+      for (const grupo of enPartes(aEscribir)) {
+        const nombre = String(++num).padStart(6, '0') + '.enc';
+        archivos[SIS_DIR + nombre] = await sellarSistema(SIS_DIR + nombre, { registros: grupo });
+        nuevas.push({ nombre, n: grupo.length });
+      }
+      if (juntar) for (const p of idx.partes) archivos[SIS_DIR + p.nombre] = null;
+      idx.partes = (juntar ? [] : idx.partes).concat(nuevas);
+      for (const n of pendAj) {
+        if (valores[n] === undefined) continue;
+        if (SIS_CHICOS.includes(n)) {
+          const r = idx.ajustes[n];
+          if (n === 'revision') idx.ajustes[n] = { en: r && masNuevo(r.en, ajEn[n]) ? r.en : ajEn[n], valor: juntarRevision(r && r.valor, valores[n]) };
+          else if (!r || masNuevo(ajEn[n], r.en)) idx.ajustes[n] = { en: ajEn[n], valor: valores[n] };
+        } else if (!idx.grandes[n] || masNuevo(ajEn[n], idx.grandes[n].en)) {
+          archivos[SIS_DIR + n + '.enc'] = await sellarSistema(SIS_DIR + n + '.enc', { valor: valores[n] });
+          idx.grandes[n] = { en: ajEn[n] };
+        }
+      }
+      idx.en = ahora();
+      archivos[SIS_INDICE] = await sellarSistema(SIS_INDICE, idx);
+      Object.assign(hecho, { idx, nuevas, juntar });
+      return archivos;
+    }, 'Diagnóstico del disco');
+    // Guardado: lo que no cambió mientras subía deja de estar pendiente.
+    const listos = rutas.filter(r => { const x = DISCO.registros.get(r); return x && x.en === ens.get(r); });
+    const ks = await Promise.all(listos.map(claveDeRuta));
+    if (ks.length) await txVarios(['subir'], t => { for (const k of ks) t.objectStore('subir').delete(k); });
+    for (const r of listos) DISCO.pendientes.delete(r);
+    ULTIMO_INDICE = hecho.idx;
+    const sl = sisLocal();   // de nuevo: mientras subía, otra acción pudo volver a leer los ajustes
+    const traidasAntes = hecho.juntar ? [] : sl.traidas;
+    // Las partes de otras computadoras que todavía no se trajeron siguen sin traer; las propias ya están acá.
+    sl.traidas = [...new Set(traidasAntes.filter(n => hecho.idx.partes.some(p => p.nombre === n)).concat(hecho.nuevas.map(p => p.nombre)))];
+    sl.gen = hecho.idx.gen;
+    sl.pend = sl.pend.filter(n => !(pendAj.includes(n) && sl.en[n] === ajEn[n]));
+    sl.ok = ahora();
+    await guardarSisLocal();
+    // Lo más nuevo de allá (las respuestas de otra computadora, un resumen) se trae ya; las partes, en el próximo traer.
+    if (await aplicarAjustes(hecho.idx)) { try { await nuevoSello(); } catch (e) { /* las otras pestañas lo leen igual al traer */ } }
+    if (!discoTrabajando() && hecho.idx.partes.some(p => !sl.traidas.includes(p.nombre))) SISTEMA.otraVez = true;
+  }
+  /** Para el panel: cómo está el guardado en el sistema. */
+  function fotoSistema() {
+    const sl = DISCO.ajustes.sistema || {}, pend = Array.isArray(sl.pend) ? sl.pend : [];
+    return { estado: SISTEMA.estado, ok: sl.ok || null, error: SISTEMA.error, avance: SISTEMA.avance, expedientes: DISCO.pendientes.size,
+      respuestas: pend.includes('revision'), otros: pend.filter(n => n !== 'revision'), conToken: !!tokenGuardado() };
   }
   /**
    * Una acción del panel a la vez en esta pestaña. Un segundo toque mientras arranca la primera (el permiso, los testigos,
@@ -3227,7 +3730,7 @@
       try { return await fn(...a); } finally { DISCO.arrancando = false; }
     };
   }
-  const disco = { abrir: abrirPanelDisco, foto: fotoDisco, elegirCarpeta: unaPorVez(elegirCarpetaDisco), carpetaDeLista: unaPorVez(carpetaDeListaDisco),
+  const disco = { sincronizar: () => sincronizar().then(fotoDisco), abrir: abrirPanelDisco, foto: fotoDisco, elegirCarpeta: unaPorVez(elegirCarpetaDisco), carpetaDeLista: unaPorVez(carpetaDeListaDisco),
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
     revision: revisionDisco, responder: responderRevision, pagina: paginaRevision };
