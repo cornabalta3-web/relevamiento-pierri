@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-oUyqXRPPM0DGQu7X1+DWdm/y7uFe/+XiN0lM5gBPKvY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-fC4bXMO+rgwlkerhuSvqAjsKJZnpPb1v8ROZfMNyZ0o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1221,6 +1221,43 @@ details.disco-mas>summary:focus-visible{outline:2px solid var(--foco);outline-of
 .ojo-resp button[aria-pressed="true"]{background:var(--marca);border-color:var(--marca);color:#fff}
 .ojo-guardado{font-size:13px;color:var(--texto2)}
 .ojo-guardado:empty{display:none}
+/* Los documentos de cada expediente, leídos por texto: una pasada aparte, en un recuadro dentro de la caja del disco. */
+.disco-docs{border:1px solid var(--linea);border-radius:var(--r3);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.dd-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px}
+.dd-cab>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 320px}
+.dd-cab h3{margin:0;font-size:15px;font-weight:700;color:var(--texto)}
+.dd-cab .mini{margin:0;max-width:900px;line-height:1.5}
+#discoDocsEstado{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;min-width:0;font-size:15px;color:var(--texto)}
+#discoDocsEstado .da-n{font-size:17px;font-weight:600;color:var(--texto-medio);font-variant-numeric:tabular-nums}
+#discoDocsEstado .da-n b{font-size:32px;line-height:1;font-weight:800;color:var(--texto);margin-right:4px}
+#discoDocsEstado .da-que,#discoDocsEstado .da-pag{font-size:14px;color:var(--texto2);font-variant-numeric:tabular-nums}
+#discoDocsEstado .da-falta{font-size:15px;font-weight:700;color:var(--texto)}
+#discoDocsEstado .da-sep{display:none}
+#discoDocsAyuda{margin:0;max-width:900px;line-height:1.5}
+/* En la ficha: los documentos leídos por texto, con el resumen de indicios propuesto arriba y la aclaración. */
+#filas details.ficha-docs .fd-aviso{margin:0 0 8px;padding:8px 12px;border-radius:var(--r2);background:var(--info2);color:var(--texto);font-size:12.5px;line-height:1.5}
+#filas details.ficha-docs ul.fd-ind{margin:0 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:4px;line-height:1.45}
+#filas details.ficha-docs .fd-estado{margin:0}
+#filas details.ficha-docs .fd-sub{margin:4px 0 6px;font-size:13px}
+#filas details.ficha-docs details.fd-otros{margin-top:10px}
+#filas details.ficha-docs details.fd-otros>summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--texto-medio);min-height:32px;display:list-item;padding:4px 0}
+#filas details.ficha-docs table{font-size:12.5px}
+#filas details.ficha-docs td{vertical-align:top}
+#filas details.ficha-docs td.fd-pag{white-space:nowrap;font-variant-numeric:tabular-nums}
+#filas details.ficha-docs .fd-c{color:var(--texto2)}
+#filas details.ficha-docs tr.fd-sin td{color:var(--texto2)}
+#filas details.ficha-docs .fd-visor{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+#filas details.ficha-docs .fd-visor .ojo-hoja{max-height:70vh}
+/* En el teléfono, cada documento en un renglón propio: páginas y tipo arriba, fechas, «menciona» y el botón abajo. */
+@media (max-width:600px){
+  #filas details.ficha-docs .tabla-scroll{overflow:visible;border:0}
+  #filas details.ficha-docs table,#filas details.ficha-docs tbody,#filas details.ficha-docs tr,#filas details.ficha-docs td{display:block;width:auto}
+  #filas details.ficha-docs thead{display:none}
+  #filas details.ficha-docs tr{padding:10px 0;border-top:1px solid var(--linea)}
+  #filas details.ficha-docs td{padding:2px 0;border:0}
+  #filas details.ficha-docs td.fd-pag{font-weight:700;color:var(--texto)}
+  #filas details.ficha-docs td button{margin-top:6px;width:100%}
+}
 #btnDiscoBorrar,button.sec.peligro{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 45%,var(--linea2))}
 #btnDiscoBorrar:not(:disabled):hover,button.sec.peligro:not(:disabled):hover{background:var(--rojo2);border-color:var(--rojo)}
 /* Configuración: arriba, en grande, el criterio en uso; quien no lo puede cambiar no ve los campos. */
@@ -1384,6 +1421,17 @@ details.con-cuidado .acciones{margin-top:12px}
       </div>
       <div class="disco-prob oculto" id="discoProbLinea"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span><b id="discoProbN"></b> · <a href="#" id="discoVer" aria-controls="discoProblemas" aria-expanded="false">ver</a></span></div>
       <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Expediente o archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
+      <!-- Los documentos de cada expediente, leídos por texto: una pasada aparte, sobre lo ya mirado (pierri_documentos.js).
+           La dibuja pintarDocsDisco con lo que avisa pierri_web.js (fotoDisco().documentos). -->
+      <section class="disco-docs oculto" id="discoDocs" aria-labelledby="discoDocsT">
+        <div class="dd-cab"><div><h3 id="discoDocsT">Los documentos de cada expediente, leídos por texto</h3>
+          <p class="mini">Una pasada aparte, gratis y sin IA, sobre lo ya mirado: corta cada expediente en documentos (boletos, cesiones, recibos, boletas, facturas, actas…) y anota de cada uno el tipo, las fechas y en qué página está. Del disco vuelve a abrir solo las páginas con texto. <b>No cambia el resultado de ningún expediente</b>: lo que encuentra es una propuesta para revisar, en la ficha de cada uno (Expedientes).</p></div>
+          <span class="disco-pill" id="discoDocsPill"></span></div>
+        <div class="da-fila"><p id="discoDocsEstado" class="disco-estado" role="status" aria-live="polite"></p><div class="acciones da-acc"><button id="btnDocsCorrer">Leer los documentos</button><button class="sec oculto" id="btnDocsPausar">Pausar</button></div></div>
+        <div class="da-barra oculto" id="discoDocsBarra" role="progressbar" aria-label="Expedientes con los documentos leídos" aria-valuemin="0"><i></i></div>
+        <div class="acciones disco-opc"><span class="mini">Qué leer:</span><button class="chip" data-docs-modo="muestra">Una muestra (200 expedientes)</button><button class="chip" data-docs-modo="todo">Todo lo mirado</button></div>
+        <p class="mini" id="discoDocsAyuda"></p>
+      </section>
       <div class="msg oculto" id="discoMensaje"></div>
       <div class="disco-res oculto" id="discoResCaja"><div id="discoResumen"></div><div class="acciones dr-pie"><button class="sec" id="btnDiscoResumen">Armar el resumen</button><span class="mini" id="discoResPie"></span></div></div>
       <!-- Revisar a ojo: una muestra chica y fija de lo mirado; cada página se lee del disco y se ve solo acá. La dibuja
@@ -2602,8 +2650,9 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_tomos.js?v=pljinofcnhfh"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
-<script src="pierri_disco.js?v=jfmhadfhilek"></script>
-<script src="pierri_web.js?v=amlmblgihlne"></script>
+<script src="pierri_disco.js?v=ilmkkhgpcnke"></script>
+<script src="pierri_documentos.js?v=pijiklebbfkl"></script>
+<script src="pierri_web.js?v=hgpmgbpmkjfn"></script>
 <script>
 (function(){
 'use strict';
@@ -3332,8 +3381,9 @@ const fechaDisco = iso => { try{ return new Date(iso).toLocaleDateString('es-AR'
 function pintarDisco(f){
   if(!f || !puedeDisco()) return;
   ultimaFotoDisco = f;
-  const est = f.estado, corre = est === 'trabajando' || est === 'pausando', otra = est === 'otra_llave';
-  const resumiendo = !!(f.avance && f.avance.que === 'resumen'), ocupado = corre || est === 'listando' || est === 'abriendo' || resumiendo;
+  // corre: el diagnóstico en marcha; la lectura de los documentos usa el mismo candado (ocupa el panel) y tiene su recuadro.
+  const est = f.estado, enMarcha = est === 'trabajando' || est === 'pausando', corre = enMarcha && f.que !== 'docs', correDocs = enMarcha && f.que === 'docs', otra = est === 'otra_llave';
+  const resumiendo = !!(f.avance && f.avance.que === 'resumen'), ocupado = enMarcha || est === 'listando' || est === 'abriendo' || resumiendo;
   const completo = f.total != null && f.total > 0 && f.hechos >= f.total;
   $('discoSub').textContent = 'Diagnóstico gratis · ' + (f.mirados ? `${miles(f.mirados)} ${f.mirados === 1 ? 'expediente mirado' : 'expedientes mirados'}` : 'nada mirado todavía');
   // ── Paso 1: la carpeta (y el listado de SIPO, que es opcional) ──
@@ -3371,7 +3421,7 @@ function pintarDisco(f){
   const pill = $('discoPill');
   pill.className = 'disco-pill ' + (corre || ocupado ? 'dp-curso' : todoHecho ? 'dp-hecho' : '');
   pill.textContent = est === 'abriendo' ? 'Abriendo lo guardado' : est === 'listando' ? 'Listando archivos' : resumiendo ? 'Armando el resumen'
-    : est === 'pausando' ? 'Pausando' : corre ? (f.modo === 'todo' ? 'Mirando todo el disco' : 'Mirando la muestra') : todoHecho ? 'Todo el disco mirado'
+    : correDocs ? 'Leyendo los documentos' : est === 'pausando' ? 'Pausando' : corre ? (f.modo === 'todo' ? 'Mirando todo el disco' : 'Mirando la muestra') : todoHecho ? 'Todo el disco mirado'
     : f.hechos && !completo ? 'En pausa' : !f.carpeta ? 'Sin empezar' : '';
   // Elegida de la otra manera en otra visita: «Seguir» no puede, hay que volver a elegirla así; el recuadro lo explica.
   const listaVieja = f.carpeta && f.carpeta.tipo === 'lista' && !f.enEstaVisita;
@@ -3405,6 +3455,7 @@ function pintarDisco(f){
   ['btnDiscoBorrarAca', 'btnDiscoBorrarSistema'].forEach(id => { $(id).disabled = ocupado; });
   if(ocupado) mostrarBorrarDisco(false);
   pintarSistemaDisco(f);
+  pintarDocsDisco(f, ocupado, otra);
   // Revisar a ojo: si lo mirado o las respuestas cambiaron (otra computadora, por el sistema), la muestra se vuelve a pedir.
   if(OJO.datos && OJO.firma && f.firma !== OJO.firma){
     if(!$('discoOjo').open) OJO.datos = null;
@@ -3448,7 +3499,7 @@ function pintarDisco(f){
   // Viejo: mientras se mira más, o si cambió lo mirado, lo listado, el listado de SIPO o la planilla desde que se armó.
   $('discoResCaja').classList.toggle('oculto', !r && !f.mirados);
   $('discoResPie').textContent = r ? '' : 'El resumen se arma solo al terminar la muestra o todo el disco.';
-  const vieja = !!r && (corre || (!!r.firma && r.firma !== f.firma));
+  const vieja = !!r && (enMarcha || (!!r.firma && r.firma !== f.firma));
   const firmaR = r ? r.en + (r.ok ? ':ok' : ':no') + (vieja ? ':viejo' : '') + (f.persistente === false ? ':np' : '') : '';
   if(firmaR !== discoFirmaResumen){
     discoFirmaResumen = firmaR;
@@ -3477,12 +3528,13 @@ function lineaSistemaDisco(f){
   const s = f.sistema; if(!s) return null;
   const pend = [];
   if(s.expedientes) pend.push(`${miles(s.expedientes)} ${s.expedientes === 1 ? 'expediente' : 'expedientes'}`);
+  if(s.documentos) pend.push(`los documentos de ${miles(s.documentos)} ${s.documentos === 1 ? 'expediente' : 'expedientes'}`);
   if(s.respuestas) pend.push('las respuestas de la revisión');
   // Lo demás, con su nombre (el resumen, el listado de SIPO, la lista de la carpeta) si es uno solo.
   const NOMBRE_AJUSTE = { resumen: 'el resumen', listado: 'el listado de SIPO', archivos: 'la lista de la carpeta', carpetas: 'la lista de la carpeta', carpeta: 'la lista de la carpeta' };
   const otros = [...new Set((s.otros || []).map(n => NOMBRE_AJUSTE[n] || 'los últimos cambios'))];
   if(otros.length && !pend.length) pend.push(otros.length === 1 ? otros[0] : 'los últimos cambios');
-  const falta = pend.join(' y '), nada = !f.mirados && !falta;   // sin nada mirado ni pendiente, la línea no hace falta
+  const falta = pend.length > 2 ? pend.slice(0, -1).join(', ') + ' y ' + pend[pend.length - 1] : pend.join(' y '), nada = !f.mirados && !falta;   // sin nada mirado ni pendiente, la línea no hace falta
   if(s.estado === 'trayendo') return { t: 'Trayendo lo guardado en el sistema…' + (s.avance && s.avance.de > 1 ? ` (${miles(s.avance.n)} de ${miles(s.avance.de)} partes)` : '') };
   if(!s.conToken || s.estado === 'sin_token') return nada ? null : { mal: true, t: (falta ? `Sin guardar en el sistema: ${falta}.` : 'Sin conexión con el sistema.') + ' Falta el permiso de GitHub en esta computadora: cargalo en Configuración.' };
   if(s.estado === 'error') return { mal: true, t: falta ? `Sin guardar en el sistema: ${falta}, se reintenta solo.` : 'No se pudo traer lo guardado en el sistema: se reintenta solo.', title: s.error };
@@ -3498,6 +3550,49 @@ function pintarSistemaDisco(f){
   $('discoSistemaT').textContent = l ? l.t : '';
   if(l && l.title) p.title = 'GitHub: ' + l.title; else p.removeAttribute('title');
 }
+/**
+ * El recuadro de los documentos leídos por texto: cuántos expedientes de la muestra (o de todo lo mirado) tienen sus
+ * documentos leídos, cuántos documentos, «Leer los documentos» / «Seguir» / «Pausar» y qué leer. Se ve con algo mirado.
+ */
+function pintarDocsDisco(f, ocupado, otra){
+  const d = f.documentos, box = $('discoDocs');
+  const ver = !!(d && f.mirados && d.base) && !otra;
+  box.classList.toggle('oculto', !ver);
+  if(!ver) return;
+  const corre = (f.estado === 'trabajando' || f.estado === 'pausando') && f.que === 'docs', completo = d.total > 0 && d.hechos >= d.total;
+  const listaVieja = f.carpeta && f.carpeta.tipo === 'lista' && !f.enEstaVisita;
+  let html = `<span class="da-n"><b>${miles(d.hechos)}</b> de ${miles(d.total)}</span><span class="da-que"> ${d.modo === 'muestra' ? 'expedientes de la muestra' : 'expedientes mirados'}</span>`;
+  if(d.docs) html += `<span class="da-pag"><span class="da-sep"> · </span>${miles(d.docs)} ${d.docs === 1 ? 'documento' : 'documentos'} en ${miles(d.leidos)} ${d.leidos === 1 ? 'expediente' : 'expedientes'}</span>`;
+  const falta = corre ? (f.estado === 'pausando' ? 'pausando: termina los expedientes que están abiertos' : faltaDisco(d.faltaMs)) : completo ? 'completo' : '';
+  if(falta) html += `<span class="da-falta"><span class="da-sep"> · </span>${esc(falta)}</span>`;
+  $('discoDocsEstado').innerHTML = html;
+  const b = $('discoDocsBarra'); b.classList.toggle('oculto', !d.total);
+  if(d.total){ b.setAttribute('aria-valuemax', d.total); b.setAttribute('aria-valuenow', d.hechos); b.setAttribute('aria-valuetext', `${miles(d.hechos)} de ${miles(d.total)}`); b.firstElementChild.style.width = Math.min(100, d.hechos / d.total * 100) + '%'; }
+  const pill = $('discoDocsPill');
+  pill.className = 'disco-pill ' + (corre ? 'dp-curso' : completo ? 'dp-hecho' : '');
+  pill.textContent = corre ? (f.estado === 'pausando' ? 'Pausando' : 'Leyendo') : completo ? (d.modo === 'muestra' ? 'Muestra leída' : 'Todo leído') : d.hechos ? 'En pausa' : '';
+  $('btnDocsCorrer').classList.toggle('oculto', corre);
+  $('btnDocsCorrer').textContent = !d.hechos ? 'Leer los documentos' : completo ? 'Leer lo que cambió' : 'Seguir';
+  // Un solo botón lleno en la caja: este, cuando lo mirado ya está (la muestra o todo el disco) y faltan documentos.
+  $('btnDocsCorrer').classList.toggle('sec', completo || !(todoMiradoDisco(f) || (f.modo === 'muestra' && f.total > 0 && f.hechos >= f.total)));
+  $('btnDocsCorrer').disabled = ocupado || !!f.sinDiscoAca || !!listaVieja;
+  $('btnDocsPausar').classList.toggle('oculto', !corre);
+  $('btnDocsPausar').disabled = f.estado === 'pausando';
+  $('btnDocsPausar').textContent = f.estado === 'pausando' ? 'Pausando…' : 'Pausar';
+  document.querySelectorAll('[data-docs-modo]').forEach(x => { x.classList.toggle('on', x.dataset.docsModo === d.modo); x.disabled = ocupado; });
+  const todo = d.modo === 'todo' ? (d.faltaTodoMs == null ? 'Todo lo mirado: cuánto tarda lo dice la muestra. ' : d.faltaTodoMs <= 0 ? 'Todo lo mirado. '
+    : `Todo lo mirado: lo que falta lleva ${d.faltaTodoMs < 36e5 ? 'menos de una hora' : `unas ${(Math.round(d.faltaTodoMs / 36e5 * 2) / 2).toLocaleString('es-AR')} h`}, como lo ya leído. `) : 'Muestra: 200 expedientes mirados, siempre los mismos; tarda unos minutos y mide cuánto llevaría todo. ';
+  $('discoDocsAyuda').textContent = (f.sinDiscoAca ? 'Para leerlos desde esta computadora, enchufá el disco acá y elegí la carpeta (paso 1). ' : listaVieja ? 'Elegida de la otra manera, la carpeta hay que elegirla de nuevo en esta visita. ' : '')
+    + todo + `Va con la velocidad elegida arriba (${f.velocidad === 'rapido' ? 'Rápido' : 'Despacio'}); si se pausa, «Seguir» retoma donde quedó. `
+    + (d.leidos ? `En total: ${miles(d.leidos)} de ${miles(d.base)} expedientes mirados tienen sus documentos leídos`
+      + (d.sinTexto ? `; ${miles(d.sinTexto)} ${d.sinTexto === 1 ? 'página sin texto útil' : 'páginas sin texto útil'} (lo que iría a la IA, si se autoriza)` : '')
+      + (d.problemas ? `; ${miles(d.problemas)} no se pudieron leer` : '') + '. El resumen de abajo los suma (punto 15). ' : '')
+    + 'Lo leído de cada uno se ve en su ficha.';
+}
+const todoMiradoDisco = f => f.modo === 'todo' && f.total > 0 && f.hechos >= f.total;
+$('btnDocsCorrer').addEventListener('click', () => accionDisco(d => d.correrDocumentos({})));
+$('btnDocsPausar').addEventListener('click', () => accionDisco(d => d.pausar()));
+document.querySelectorAll('[data-docs-modo]').forEach(b => b.addEventListener('click', () => accionDisco(d => d.preferir({ modoDocs: b.dataset.docsModo }))));
 // «hace 3 min» cambia solo con el tiempo: se vuelve a escribir cada medio minuto mientras se ve la caja.
 setInterval(() => { if(ultimaFotoDisco && puedeDisco() && !$('cajaDisco').classList.contains('oculto')) pintarSistemaDisco(ultimaFotoDisco); }, 30000);
 async function accionDisco(fn){
@@ -3674,7 +3769,7 @@ async function mostrarPaginaOjo(){
     $('ojoArch').innerHTML = (r.archivos > 1 ? `Archivo ${esc(r.nombre)} (${miles(r.archivo)} de ${miles(r.archivos)})` : `Archivo ${esc(r.nombre)}`)
       + (r.archivos > 1 && r.enArchivo === 1 ? '' : ` · página ${miles(r.enArchivo)} del archivo`)
       + (r.lado ? ` · ${r.lado === 'dorso' ? 'dorso' : 'frente'}` : '') + (r.enBlanco ? ' · probablemente en blanco' : '')
-      + (c.desde != null ? (marcada ? ` · <span class="ojo-marca">marcada por el texto como ${c.tema === 'ddjj' ? 'la declaración jurada' : 'la resolución'}</span>` : ' · fuera de lo marcado') : '');
+      + (c.desde != null ? (marcada ? ` · <span class="ojo-marca">marcada por el texto como ${c.tema === 'ddjj' ? 'la declaración jurada' : c.tema === 'documento' ? 'este documento' : 'la resolución'}</span>` : ' · fuera de lo marcado') : '');
   }catch(err){
     if(yo !== OJO.tarea) return;
     hoja.innerHTML = ''; $('ojoArch').innerHTML = `<span class="msg err" style="display:block">${esc(err.message)}</span>`;
@@ -5981,6 +6076,7 @@ function abrirFicha(tr){
   document.querySelectorAll('#filas tr.det').forEach(x => x.remove());
   tr.insertAdjacentHTML('afterend', `<tr class="det" data-hash="${esc(r.hash)}"><td colspan="3" class="detalle">${fichaHTML(r)}</td></tr>`);
   const det = tr.nextElementSibling, caja = det.querySelector('.revision'); if(caja) avisoControl(caja);
+  pintarDocsFicha(det);
   pintarBarraControl();
   return det;
 }
@@ -5997,8 +6093,120 @@ function abrirFichaDe(hash){
  */
 function fichaHTML(r){
   const controla = !deLaPlanilla(r) && puedeRevisar();
-  return cabFicha(r) + loQueSigue(r, controla) + loQueSeSabe(r) + (controla ? controlHTML(r) : '');
+  return cabFicha(r) + loQueSigue(r, controla) + loQueSeSabe(r) + docsFichaHTML(r) + (controla ? controlHTML(r) : '');
 }
+// ───────────── Los documentos del expediente, leídos por texto (solo el administrador, en la web) ─────────────
+// Lo leído del disco de SIPO por la pasada gratis (pierri_documentos.js): tipo, fechas, página y si menciona a la persona o
+// al inmueble. Con el resumen de indicios propuesto y la aclaración: es para revisar y no cambia el resultado. Consulta no
+// lo ve. «Ver la página» lee la página del disco, si está en esta computadora.
+function puedeDocsFicha(){ return !!(WEB && YO && (YO.permisos || {}).administrar && discoWeb() && window.PierriDocumentos); }
+function docsFichaHTML(r){
+  if(!puedeDocsFicha() || !r.derivado.expediente) return '';
+  return `<details class="sabe ficha-docs" open data-docs-exp="${esc(r.derivado.expediente)}"><summary>Documentos del expediente (leídos por texto)</summary><div class="fd-cuerpo"><p class="mini fd-estado">Buscando lo leído del disco…</p></div></details>`;
+}
+/** «05/03/1998», «03/1998» o «1998», según la precisión de la fecha leída. */
+function fechaDoc(f, p){ const [a, m, d] = String(f).split('-'); return p === 'A' ? a : p === 'M' ? `${m}/${a}` : `${d}/${m}/${a}`; }
+const SN_DOC = { s: 'sí', n: 'no (nombra otro)', '?': 'no se sabe' };
+/** «Menciona»: a quien inició el trámite, y el inmueble por la cuenta, la matrícula o la dirección. */
+function mencionaDoc(x){
+  if(x.t === 'SIN_TEXTO') return '—';
+  const i = x.i || {}, inm = ['c', 'm', 'd'].some(k => i[k] === 's') ? 'sí' + ' (' + [i.c === 's' && 'cuenta', i.m === 's' && 'matrícula', i.d === 's' && 'dirección'].filter(Boolean).join(', ') + ')'
+    : ['c', 'm'].some(k => i[k] === 'n') ? 'no (otra ' + [i.c === 'n' && 'cuenta', i.m === 'n' && 'matrícula'].filter(Boolean).join(' y ') + ')' : 'no se sabe';
+  return `persona: ${SN_DOC[x.p || '?']} · inmueble: ${inm}`;
+}
+/** El corte (o la fecha límite) del criterio configurado, como AAAA-MM-DD. */
+function limiteCriterio(){ return P.evaluarElegibilidad(null, config()).fechaLimite; }
+function htmlDocsFicha(r, x){
+  const D = window.PierriDocumentos, est = deLaPlanilla(r), d = r.derivado;
+  if(!x) return '<p class="mini fd-estado">Todavía no se miró el disco de SIPO: lo hace el administrador en «Cargar y cruzar», en la computadora del disco.</p>';
+  if(!x.mirado) return '<p class="mini fd-estado">Este expediente no está entre lo mirado del disco (todavía no se miró, o el disco no lo trae).</p>';
+  const conDocs = x.partes.filter(p => p.docs);
+  if(!conDocs.length) return `<p class="mini fd-estado">El expediente está mirado, pero sus documentos ${x.partes.some(p => p.estado && p.estado !== 'viejo') ? 'no se pudieron leer' : 'todavía no se leyeron por texto'}: «Leer los documentos», en la caja del disco de «Cargar y cruzar».</p>`;
+  // Los documentos de todo el expediente, con la página contada en el expediente entero.
+  const docs = [];
+  for(const p of conDocs) for(const y of p.docs) docs.push(Object.assign({}, y, { d: p.desde + y.d, h: p.desde + y.h, ruta: p.ruta, n0: y.d, total: p.paginas }));
+  const limite = limiteCriterio(), fijo = config().regla === 'CORTE_FIJO';
+  const ind = D.indiciosDe(docs, { limite, posee: d.posee_desde || null, poseeDe: est ? 'la estimación de la planilla' : 'la resolución' });
+  const corte = `${fijo ? 'el corte' : 'la fecha límite'} (${isoATexto(limite)})`;
+  const pag = (a, b) => a === b ? `página ${miles(a + 1)}` : `páginas ${miles(a + 1)} a ${miles(b + 1)}`;
+  const li = [];
+  if(ind.masAntiguo){
+    const m = ind.masAntiguo;
+    li.push(`El documento con la fecha más antigua: <b>${esc(D.nombreTipo(m.tipo))}, de ${esc(fechaDoc(m.fecha, m.precision))}</b> (${esc(D.ROLES[m.rol] || '')}), ${pag(m.desde, m.hasta)}: ${m.antesDelCorte ? 'anterior' : 'posterior'} a ${corte}`
+      + (m.vinculo ? '; menciona a quien inició el trámite o el inmueble.' : '; no se sabe si es de quien inició el trámite ni si es el mismo inmueble.'));
+    li.push(`Con fecha antes de ${corte}: ${miles(ind.antesDelCorte)} ${ind.antesDelCorte === 1 ? 'documento' : 'documentos'}${ind.antesDelCorte ? ` (${miles(ind.antesConVinculo)} mencionan a la persona o el inmueble)` : ''}, de ${miles(ind.conFecha)} con fecha.`);
+  } else li.push('Ningún documento de los que aporta quien inició el trámite (boletos, cesiones, recibos, boletas, facturas…) trae una fecha que se pueda leer.');
+  if(ind.hueco) li.push(`El mayor hueco entre documentos con fecha: de ${ind.hueco.desde} a ${ind.hueco.hasta} (${plural(ind.hueco.anios, 'año', 'años')}). Solo se muestra: qué hueco importa es una pregunta abierta.`);
+  if(ind.ddjj) li.push(`La declaración jurada (${pag(ind.ddjj.pagina, ind.ddjj.pagina)}) dice que posee desde ${esc(fechaDoc(ind.ddjj.fecha, ind.ddjj.precision))}.`);
+  for(const c of ind.contrastes){
+    const que = c.con === 'ddjj' ? 'lo que dice la declaración jurada' : c.con;
+    li.push(c.anios ? `El documento más antiguo es ${plural(Math.abs(c.anios), 'año', 'años')} ${c.anios > 0 ? 'anterior' : 'posterior'} a ${esc(que)} (${esc(String(c.fecha).slice(0, 4))}).` : `El documento más antiguo es del mismo año que ${esc(que)}.`);
+  }
+  if(ind.sinTexto) li.push(`${plural(ind.sinTexto, 'página', 'páginas')} sin texto útil: lo que digan no se sabe (irían a la IA, si se autoriza).`);
+  const fila = y => {
+    const fs = (y.f || []).map(f => `${fechaDoc(f[0], f[1])} <span class="fd-c">(${esc(D.ROLES[f[2]] || '')})</span>`).join('; ');
+    const ver = x.conDisco ? `<button class="sec" data-doc-ver data-ruta="${esc(y.ruta)}" data-n="${y.n0}" data-desde="${y.n0}" data-hasta="${y.n0 + (y.h - y.d)}" data-total="${y.total}" data-dif="${y.d - y.n0}">Ver la página</button>` : '';
+    return `<tr${y.t === 'SIN_TEXTO' ? ' class="fd-sin"' : ''}><td class="fd-pag">${pag(y.d, y.h).replace(/^p/, 'P')}</td><td>${esc(D.nombreTipo(y.t))}${y.c === 'b' && y.t !== 'NO_IDENTIFICADO' ? ' <span class="fd-c">(dudoso)</span>' : ''}</td><td>${fs || '<span class="fd-c">—</span>'}</td><td>${esc(mencionaDoc(y))}</td><td>${ver}</td></tr>`;
+  };
+  // Arriba, lo que aportó quien inició el trámite (boletos, cesiones, recibos, boletas, facturas…); plegado, las demás
+  // piezas del trámite, lo que no se sabe qué es y las páginas sin texto útil.
+  const aportes = docs.filter(y => D.esAporte(y.t)), otros = docs.filter(y => !D.esAporte(y.t));
+  const tabla = l => `<div class="tabla-scroll"><table><thead><tr><th>Páginas</th><th>Tipo</th><th>Fechas (qué fecha es)</th><th>Menciona</th><th></th></tr></thead><tbody>${l.map(fila).join('')}</tbody></table></div>`;
+  const nota = x.conDisco ? '' : `<p class="mini" style="margin:8px 0 0">Para ver una página, el disco tiene que estar enchufado en esta computadora, con la carpeta elegida en «Cargar y cruzar».</p>`;
+  return `<p class="fd-aviso">Es una <b>propuesta para revisar</b>, sacada sin IA del texto de las páginas: los tipos son una lista de trabajo (de referencia) y la fecha que vale de cada documento es una pregunta abierta. <b>El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}</b>: los documentos no lo cambian, y verificar la posesión le corresponde a la autoridad de aplicación.</p>`
+    + `<ul class="fd-ind">${li.map(t => `<li>${t}</li>`).join('')}</ul>`
+    + `<p class="fd-sub"><b>Lo que aportó quien inició el trámite: ${plural(aportes.length, 'documento', 'documentos')}</b></p>`
+    + (aportes.length ? tabla(aportes) : '<p class="mini fd-estado">El texto no encontró boletos, cesiones, recibos, boletas, facturas ni actas.</p>')
+    + (otros.length ? `<details class="fd-otros"><summary>Las demás piezas del trámite, lo que no se sabe qué es y las páginas sin texto (${miles(otros.length)})</summary>${tabla(otros)}</details>` : '')
+    + `${nota}<div class="fd-visor oculto"></div>`;
+}
+/** Después de abrir la ficha: pide lo leído del disco (puede abrir la base de esta computadora) y lo dibuja. */
+async function pintarDocsFicha(det){
+  const sec = det && det.querySelector('details.ficha-docs'); if(!sec) return;
+  const r = regDeHash(det.dataset.hash); if(!r) return;
+  let x;
+  try{ x = await discoWeb().documentos(r.derivado.expediente); }
+  catch(err){ if(sec.isConnected) sec.querySelector('.fd-cuerpo').innerHTML = `<p class="mini fd-estado">No se pudo abrir lo leído del disco: ${esc(err.message)}</p>`; return; }
+  if(sec.isConnected) sec.querySelector('.fd-cuerpo').innerHTML = htmlDocsFicha(r, x);
+}
+// «Ver la página» de un documento: la página del disco, dibujada con pdf.js debajo de la tabla; «Anterior» y «Siguiente».
+const VISOR_DOC = { tarea: 0, doc: null, clave: null };
+async function verPaginaDoc(visor, b, n){
+  const yo = ++VISOR_DOC.tarea, total = Number(b.dataset.total), dif = Number(b.dataset.dif);
+  visor.dataset.n = n;
+  visor.innerHTML = `<div class="ojo-nav"><button class="sec" data-docv="-1"${n <= 0 ? ' disabled' : ''}>‹ Anterior</button><span class="ojo-pag" aria-live="polite">Página ${miles(n + dif + 1)}</span><button class="sec" data-docv="1"${n >= total - 1 ? ' disabled' : ''}>Siguiente ›</button><button class="sec" data-docv="0">Cerrar</button></div><p class="mini ojo-arch">Leyendo la página del disco…</p><div class="ojo-hoja"><p class="ojo-leyendo">Leyendo la página del disco…</p></div>`;
+  try{
+    const r = await discoWeb().paginaDocumento(b.dataset.ruta, n, { tengo: VISOR_DOC.clave });
+    if(yo !== VISOR_DOC.tarea) return;
+    const lib = await window.PIERRI_WEB.pdfjs();
+    if(r.bytes){ if(VISOR_DOC.doc){ try{ VISOR_DOC.doc.destroy(); }catch(e){} } VISOR_DOC.doc = await lib.getDocument({ data: r.bytes, isEvalSupported: false, verbosity: 0 }).promise; VISOR_DOC.clave = r.clave; }
+    if(yo !== VISOR_DOC.tarea) return;
+    const pg = await VISOR_DOC.doc.getPage(r.enArchivo), hoja = visor.querySelector('.ojo-hoja');
+    const ancho = Math.max(280, Math.min(780, hoja.clientWidth || 780)) * (window.devicePixelRatio || 1);
+    const vp = pg.getViewport({ scale: Math.min(3, ancho / pg.getViewport({ scale: 1 }).width) });
+    const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    cv.setAttribute('aria-label', `Página ${n + dif + 1} del expediente`); cv.dataset.pagina = n + dif + 1; cv.dataset.archivo = r.nombre;
+    await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    if(yo !== VISOR_DOC.tarea) return;
+    hoja.innerHTML = ''; hoja.appendChild(cv);
+    const dentro = n >= Number(b.dataset.desde) && n <= Number(b.dataset.hasta);
+    visor.querySelector('.ojo-arch').innerHTML = `Archivo ${esc(r.nombre)}${r.archivos > 1 ? ` (${miles(r.archivo)} de ${miles(r.archivos)})` : ''}${r.lado ? ` · ${r.lado}` : ''}${r.enBlanco ? ' · probablemente en blanco' : ''} · ${dentro ? '<span class="ojo-marca">es de este documento</span>' : 'fuera de este documento'}`;
+  }catch(err){
+    if(yo !== VISOR_DOC.tarea) return;
+    visor.querySelector('.ojo-hoja').innerHTML = ''; visor.querySelector('.ojo-arch').innerHTML = `<span class="msg err" style="display:block">${esc(err.message)}</span>`;
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('details.ficha-docs [data-doc-ver]');
+  const nav = e.target.closest && e.target.closest('details.ficha-docs [data-docv]');
+  if(!b && !nav) return;
+  e.preventDefault();
+  const sec = (b || nav).closest('details.ficha-docs'), visor = sec.querySelector('.fd-visor');
+  if(b){ visor.classList.remove('oculto'); VISOR_DOC.boton = b; verPaginaDoc(visor, b, Number(b.dataset.n)); return; }
+  const k = Number(nav.dataset.docv);
+  if(!k){ VISOR_DOC.tarea++; visor.classList.add('oculto'); visor.innerHTML = ''; if(VISOR_DOC.doc){ try{ VISOR_DOC.doc.destroy(); }catch(x){} } VISOR_DOC.doc = null; VISOR_DOC.clave = null; return; }
+  if(VISOR_DOC.boton) verPaginaDoc(visor, VISOR_DOC.boton, Number(visor.dataset.n) + k);
+});
 /** Arriba de la ficha: el expediente chico, el nombre grande, dónde queda la parcela, el departamento y la cuenta, «Ver en el mapa»; el resultado y los pasos. */
 function cabFicha(r){
   const d = r.derivado, est = deLaPlanilla(r), g = d.geo || {};

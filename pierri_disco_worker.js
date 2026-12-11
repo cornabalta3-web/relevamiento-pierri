@@ -4,7 +4,8 @@
  * Diseño y desarrollo: Baltasar Corna Fantin, 2026.
  */
 /**
- * pierri_disco_worker.js — el diagnóstico del disco (pierri_disco.js) en un proceso aparte de la página: un PDF por vez,
+ * pierri_disco_worker.js — el diagnóstico del disco (pierri_disco.js), y la lectura de los documentos por texto
+ * (pierri_documentos.js), en un proceso aparte de la página: un PDF por vez,
  * con pdf.js y pdf-lib, sin mandar nada a ningún lado. La página abre uno o varios (Despacio: uno; Rápido: núcleos menos
  * uno) y le pasa cada archivo del disco como File; el proceso lo lee, lo mide y devuelve el registro, sin el texto.
  * Corre aparte por tres razones: la página sigue respondiendo, la pestaña oculta frena menos a un proceso así, y si un PDF
@@ -21,6 +22,12 @@
  *   { tipo: 'carpeta', id, ruta, firma, archivos: [{ nombre, archivo }] }   un expediente en carpeta de páginas, con sus
  *        archivos (File) en el orden de las páginas: se leen de a uno, y cada uno avisa { tipo: 'leido', id } al leerlo;
  *        al final, { tipo: 'registro', id, registro } (uno solo, del expediente) o { tipo: 'lectura', id, error }
+ *   { tipo: 'documentos', id, ruta, registro, conocido, plan, archivos: [{ nombre, archivo, k?, desde?, locales? }] }
+ *        la lectura de los documentos por texto (pierri_documentos.js) de un expediente ya mirado: registro es el del
+ *        diagnóstico; archivos, solo los que tienen páginas con texto (plan.archivos) o, con plan.todos, todos los de la
+ *        carpeta en el orden de las páginas. Cada archivo avisa { tipo: 'leido', id } al leerlo; al final,
+ *        { tipo: 'documentos', id, registro } (sin el texto) o { tipo: 'lectura', id, error }. conocido: lo que se sabe del
+ *        expediente (la planilla, la resolución leída), solo para comparar: no vuelve ni se guarda
  *   { tipo: 'listado', id, bytes }       → { tipo: 'listado', id, listado }       el listado de SIPO, leído acá y no en la
  *                                                                                  página (como las planillas de Excel)
  *   { tipo: 'resumen', id, registros, extra } → { tipo: 'resumen', id, texto }
@@ -34,7 +41,7 @@
 // solo canonExpediente y enMuestra, que no lo necesitan.
 self.PierriCore = self.PierriCore || {};
 // armar_web.js les agrega la huella de su versión (?v=...): el navegador no puede mezclar un proceso nuevo con reglas viejas.
-const MODULOS_DISCO = ["pierri_texto.js?v=lbkppphnbjfm","pierri_tomos.js?v=pljinofcnhfh","pierri_sia.js?v=hngimbdfalil","pierri_disco.js?v=jfmhadfhilek"];
+const MODULOS_DISCO = ["pierri_texto.js?v=lbkppphnbjfm","pierri_tomos.js?v=pljinofcnhfh","pierri_sia.js?v=hngimbdfalil","pierri_disco.js?v=ilmkkhgpcnke","pierri_documentos.js?v=pijiklebbfkl"];
 importScripts('vendor/pdflib/pdf-lib.min.js', ...MODULOS_DISCO);
 
 let PDFJS = null, PLANILLA = null, LISTADO = null, LIMITE = null;
@@ -90,6 +97,24 @@ async function diagnosticarCarpeta(m) {
   responder({ tipo: 'registro', id: m.id, registro });
 }
 
+/**
+ * Los documentos de un expediente ya mirado: se vuelven a abrir solo los archivos con páginas de texto, y de cada uno solo
+ * esas páginas. El texto se usa acá y se tira: vuelve el registro de documentos (tipos, fechas, páginas, coincidencias).
+ */
+async function leerDocumentos(m) {
+  const deps = { pdfjsLib: await pdfjs(), T: self.PierriTomos, X: self.PierriTexto, S: self.PierriSIA, D: self.PierriDisco };
+  const archivos = (m.archivos || []).map(a => Object.assign({}, a, { archivo: undefined, async leer() {
+    const bytes = new Uint8Array(await a.archivo.arrayBuffer());
+    responder({ tipo: 'leido', id: m.id });
+    return { bytes };
+  } }));
+  let registro;
+  // Un error al leer un archivo es del disco (desconectado, sin permiso), no del PDF: la página decide qué hacer.
+  try { registro = await self.PierriDocumentos.leerExpediente({ registro: m.registro, archivos, conocido: m.conocido || null, plan: m.plan }, deps); }
+  catch (e) { return responder({ tipo: 'lectura', id: m.id, error: nombreError(e) }); }
+  responder({ tipo: 'documentos', id: m.id, registro });
+}
+
 self.addEventListener('message', async e => {
   const m = e.data;
   if (!m || m.de !== 'pagina') return;
@@ -105,13 +130,14 @@ self.addEventListener('message', async e => {
       responder({ tipo: 'listo' });
     } else if (m.tipo === 'archivo') await diagnosticar(m);
     else if (m.tipo === 'carpeta') await diagnosticarCarpeta(m);
+    else if (m.tipo === 'documentos') await leerDocumentos(m);
     else if (m.tipo === 'listado') {
       if (!self.XLSX) importScripts('vendor/xlsx/xlsx.full.min.js');
       responder({ tipo: 'listado', id: m.id, listado: self.PierriDisco.leerListadoSipo(m.bytes, self.XLSX) });
     } else if (m.tipo === 'resumen') {
-      responder({ tipo: 'resumen', id: m.id, texto: self.PierriDisco.resumenDiagnostico(m.registros, m.extra) });
+      responder({ tipo: 'resumen', id: m.id, texto: self.PierriDisco.resumenDiagnostico(m.registros, Object.assign({}, m.extra, { Docs: self.PierriDocumentos })) });
     } else if (m.tipo === 'revision') {
-      responder({ tipo: 'revision', id: m.id, muestra: self.PierriDisco.muestraRevision(m.registros, m.extra, m.respuestas) });
+      responder({ tipo: 'revision', id: m.id, muestra: self.PierriDisco.muestraRevision(m.registros, Object.assign({}, m.extra, { Docs: self.PierriDocumentos }), m.respuestas) });
     }
   } catch (err) {
     // Solo el nombre del error: el mensaje podría traer un pedazo del archivo.

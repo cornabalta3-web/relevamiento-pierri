@@ -1063,7 +1063,15 @@
     const resp = E.revision && typeof E.revision === 'object' ? E.revision : null;
     if (resp && Object.values(resp).some(respuestaValida)) {
       titulo('14. Revisión a ojo (las páginas se miraron solo en la computadora del disco; acá van las respuestas contadas)');
-      for (const l of lineasRevision(recuentoRevision(muestraDeGrupos(grupos, resp), resp))) linea(l);
+      for (const l of lineasRevision(recuentoRevision(muestraDeGrupos(grupos, resp, E.documentos, E.Docs), resp))) linea(l);
+    }
+
+    const Dc = E.Docs || (typeof self !== 'undefined' && self.PierriDocumentos) || null;
+    if (Dc && (E.documentos || []).length) {
+      titulo('15. Documentos leídos por texto (gratis, sin IA: tipo, fechas y página; es una propuesta para revisar, no cambia ningún resultado)');
+      const posee = new Map();
+      if (E.planilla && typeof E.planilla.forEach === 'function') E.planilla.forEach((f, e) => { if (f && f.posee) posee.set(e, f.posee); });
+      for (const l of Dc.lineasResumen(E.documentos, { limite: E.limite, mirados: ok.length, totalExpedientes: total, posee, precios: PRECIOS, tokens: TOKENS })) linea(l);
     }
     return L.join('\n');
   }
@@ -1103,7 +1111,7 @@
     return out;
   }
 
-  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5 };
+  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5, G: 10 };
   const GRUPOS_REVISION = [
     { g: 'A', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y la planilla no la registra' },
     { g: 'B', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y no tiene el número ni la fecha que trae la planilla' },
@@ -1111,6 +1119,7 @@
     { g: 'D', tema: 'ddjj', tipo: 'pagina', titulo: 'Declaración jurada encontrada' },
     { g: 'E', tema: 'ddjj', tipo: 'expediente', titulo: 'Con texto, y sin declaración jurada encontrada' },
     { g: 'F', tema: 'resolucion', tipo: 'expediente', titulo: 'La planilla registra la resolución y no apareció, con todo el expediente con texto' },
+    { g: 'G', tema: 'documento', tipo: 'pagina', titulo: 'Documento leído por texto: ¿el tipo y la fecha están bien?' },
   ];
   const RESPUESTAS_REVISION = ['si', 'no', 'nose'];
   const TRAMOS_PRINCIPIO = [[1, 6, '1 a 6'], [7, 12, '7 a 12'], [13, 36, '13 a 36'], [37, Infinity, '37 o más']];
@@ -1126,16 +1135,34 @@
     return out;
   }
   const respuestaValida = x => !!(x && RESPUESTAS_REVISION.includes(x.r));
-  function muestraDeGrupos(grupos, respuestas) {
+  function muestraDeGrupos(grupos, respuestas, documentos, Docs) {
     const resp = respuestas || {}, por = new Map(GRUPOS_REVISION.map(x => [x.g, []]));
+    const Dc = Docs || (typeof self !== 'undefined' && self.PierriDocumentos) || null;
+    const docsDe = new Map(Dc ? (documentos || []).filter(d => d && d.estado === 'ok').map(d => [d.ruta, d]) : []);
     for (const g of grupos || []) {
       if (!g.ok) continue;
       const lista = gruposDeRevision(g);
-      if (!lista.length) continue;
       const clave = g.expediente || g.clave, orden = fnv1a('revision|' + clave);
       const ok = g.archivos.filter(r => r.estado === 'ok');
       const paginas = ok.map(r => r.paginas || 0), antes = paginas.map((_, i) => paginas.slice(0, i).reduce((a, b) => a + b, 0));
       const total = paginas.reduce((a, b) => a + b, 0);
+      if (docsDe.size) {
+        let elegido = null;
+        ok.forEach((r, k) => {
+          const rd = docsDe.get(r.ruta);
+          for (const d of (rd && rd.docs) || []) {
+            const f = Dc.esAporte(d.t) ? Dc.fechaPropia(d) : null;
+            if (!f) continue;
+            const desde = antes[k] + d.d, o = fnv1a('revision|G|' + clave + '|' + desde);
+            if (!elegido || o < elegido.o) elegido = { o, desde, hasta: antes[k] + d.h, d, f };
+          }
+        });
+        if (elegido) {
+          const e = elegido;
+          por.get('G').push({ id: 'G|' + clave + '|' + e.desde, g: 'G', expediente: g.expediente || null, rutas: ok.map(r => r.ruta), paginas, total, desde: e.desde, hasta: e.hasta, orden,
+            doc: { tipo: e.d.t, nombre: Dc.nombreTipo(e.d.t), art: (Dc.TIPO[e.d.t] || {}).art || '', fecha: e.f[0], precision: e.f[1], rol: e.f[2], rolNombre: Dc.ROLES[e.f[2]] || '' } });
+        }
+      }
       for (const k of lista) {
         const c = { id: k + '|' + clave, g: k, expediente: g.expediente || null, rutas: ok.map(r => r.ruta), paginas, total, desde: null, hasta: null, orden };
         const r = g.resolucion;
@@ -1155,6 +1182,7 @@
         delete c.orden;
         c.tema = def.tema; c.tipo = def.tipo;
         c.pregunta = def.tipo === 'expediente' ? (def.tema === 'ddjj' ? '¿Hay una declaración jurada en el expediente?' : '¿Está la resolución en el expediente?')
+          : def.tema === 'documento' ? preguntaDocumento(c.doc)
           : def.tema === 'ddjj' ? '¿Esta página es la declaración jurada?' : c.hasta > c.desde ? '¿Estas páginas son la resolución?' : '¿Esta página es la resolución?';
         casos.push(c);
       }
@@ -1162,8 +1190,16 @@
     }
     return { casos, grupos: salida };
   }
+  function preguntaDocumento(doc) {
+    if (!doc) return '¿El tipo y la fecha están bien?';
+    const [a, m, d] = String(doc.fecha).split('-');
+    const fecha = doc.precision === 'A' ? a : doc.precision === 'M' ? `${m}/${a}` : `${d}/${m}/${a}`;
+    const nombre = String(doc.nombre || '').replace(/^./, x => x.toLowerCase());
+    return `¿Es ${doc.art ? doc.art + ' ' : ''}${nombre}, de ${fecha}${doc.rolNombre ? ' (' + doc.rolNombre + ')' : ''}?`;
+  }
   function muestraRevision(registros, extra, respuestas) {
-    return muestraDeGrupos(porExpediente(cruzarAlArmar(registros || [], extra || {})), respuestas);
+    const E = extra || {};
+    return muestraDeGrupos(porExpediente(cruzarAlArmar(registros || [], E)), respuestas, E.documentos, E.Docs);
   }
   function recuentoRevision(muestra, respuestas) {
     const resp = respuestas || {};
@@ -1228,7 +1264,7 @@
     caraDe, esArchivoDeCarpeta, firmaCarpeta, empaquetarPaginas, desempaquetarPaginas, porExpediente, situacion,
     resumenDiagnostico, controlResumen, leerListadoSipo, buscadorListado, elegirMuestra, mascaraNombre, fnv1a, familiaDe,
     modoResumen, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
-    muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision,
+    muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento,
     fechaEnTexto, miles, dec, huellaDe, yaMirado,
     VERSION_REGLAS,
     EN_BLANCO_PROPORCION,
