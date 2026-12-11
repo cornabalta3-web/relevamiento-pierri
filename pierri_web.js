@@ -1878,7 +1878,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=bmkhkaekdegb';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=kgkmhjnkdbpf';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -1946,7 +1946,7 @@
   }
   const discoTrabajando = () => !!DISCO.corrida || DISCO.estado === 'listando';
   // La revisión a ojo (ver «Revisar a ojo», más abajo): la muestra armada, la carpeta para ver páginas y lo contado.
-  const REV = { firma: null, muestra: null, armando: null, fuente: null, cuentas: new Map() };
+  const REV = { firma: null, muestra: null, armando: null, fuente: null, cuentas: new Map(), fechas: new Map() };
   const respuestasRevision = () => { const r = DISCO.ajustes.revision; return r && typeof r === 'object' ? r : {}; };
 
   /** Le cuenta al Tablero cómo va. Durante la corrida, como mucho cuatro veces por segundo; los cambios de estado, siempre. */
@@ -3404,12 +3404,13 @@
    * unas páginas que el texto marcó (la resolución, la declaración jurada) y dice si son. La muestra la arma el proceso
    * del disco (muestraRevision, sobre lo mismo que el resumen); cada página se lee del disco en esta computadora, con el
    * acceso a la carpeta que ya tiene el panel, y no se sube a ningún lado. Las respuestas quedan en el ajuste «revision»,
-   * cifradas con la LLD como lo demás; al resumen va solo el recuento (punto 14).
+   * cifradas con la LLD como lo demás; al resumen va solo el recuento (punto 14). En H (la fecha de posesión de una
+   * resolución leída entera por texto), la fecha se lee del disco al abrir el caso (fechaRevision) y va con la respuesta.
    */
   function fotoRevision() {
-    const m = REV.muestra, resp = respuestasRevision();
-    return { grupos: m.grupos, casos: m.casos.map(c => Object.assign({}, c, { respuesta: resp[c.id] || null })), recuento: window.PierriDisco.recuentoRevision(m, resp),
-      respuestas: Object.keys(resp).length };
+    const m = REV.muestra, resp = respuestasRevision(), PD = window.PierriDisco;
+    return { grupos: m.grupos, casos: m.casos.map(c => Object.assign({}, c, { respuesta: PD.respuestaDe(resp, c) })), recuento: PD.recuentoRevision(m, resp),
+      respuestas: Object.keys(resp).length, anteriores: m.anteriores || null };
   }
   /** La muestra de la revisión (la misma mientras no cambie lo mirado, la planilla o el listado), con las respuestas. */
   async function revisionDisco() {
@@ -3441,6 +3442,12 @@
     const c = casoRevision(id), r = respuesta && respuesta.r;
     if (!['si', 'no', 'nose'].includes(r)) throw new Error('La respuesta tiene que ser sí, no o no sé.');
     const x = { r, en: ahora() };
+    // H: la respuesta es sobre la fecha que se mostró, y va con ella (solo la fecha; del texto, nada más).
+    if (c.g === 'H') {
+      const f = REV.fechas.get(id);
+      if (!f) throw new Error('Primero tocá «Ver la página»: la fecha se lee del disco.');
+      x.f = f.fecha;
+    }
     if (r === 'si' && c.tipo === 'expediente' && respuesta.p != null && String(respuesta.p).trim() !== '') {
       const p = Number(String(respuesta.p).trim());
       if (!Number.isInteger(p) || p < 1 || p > c.total) throw new Error(`La página tiene que ser un número del 1 al ${miles(c.total)}, o quedar vacía.`);
@@ -3541,6 +3548,41 @@
     return Object.assign(await leerPagina(reg, j, o), { pagina: n + 1, total: c.total });
   }
   /**
+   * Del grupo H: la fecha de posesión que leen las reglas en las páginas de la resolución, leídas otra vez del disco en
+   * esta computadora (el registro no la guarda), y la página donde aparece (si no se la encuentra, la primera de la
+   * resolución). El texto se usa acá y se tira; la fecha queda en la memoria de la página hasta que se contesta, y entonces
+   * va cifrada con la respuesta. Devuelve { fecha (aaaa-mm-dd) | null, mostrar, pagina (del expediente, desde 0), ubicada }.
+   */
+  async function fechaRevision(id) {
+    exigir('administrar');
+    const c = casoRevision(id);
+    if (c.g !== 'H') throw new Error('Ese caso no pregunta por una fecha.');
+    if (REV.fechas.has(id)) return REV.fechas.get(id);
+    const lib = await pdfjs(), textos = [];
+    let doc = null, clave = null;
+    try {
+      for (let n = c.desde; n <= c.hasta; n++) {
+        let k = 0, j = n;
+        while (k < c.rutas.length - 1 && j >= c.paginas[k]) { j -= c.paginas[k]; k++; }
+        const reg = DISCO.registros.get(c.rutas[k]);
+        if (!reg) throw new Error(NO_ESTA_EXP);
+        const r = await leerPagina(reg, j, { tengo: clave });
+        if (r.bytes) {
+          if (doc) { try { await doc.destroy(); } catch (e) { /* ya cerrado */ } doc = null; }
+          doc = await lib.getDocument({ data: r.bytes, isEvalSupported: false, verbosity: 0 }).promise; clave = r.clave;
+        }
+        const pg = await doc.getPage(r.enArchivo);
+        try { textos.push(window.PierriTomos.textoDeItems((await pg.getTextContent()).items)); } finally { pg.cleanup(); }
+      }
+    } finally { if (doc) { try { await doc.destroy(); } catch (e) { /* ya cerrado */ } } }
+    const f = window.PierriDisco.fechaPosesion(textos, { X: window.PierriTexto, P: window.PierriCore });
+    textos.length = 0;   // el texto no sale de acá
+    const out = f ? { fecha: f.fecha, mostrar: f.mostrar, pagina: c.desde + (f.pagina != null ? f.pagina : 0), ubicada: f.pagina != null }
+      : { fecha: null, mostrar: null, pagina: c.desde, ubicada: false };
+    REV.fechas.set(id, out);
+    return out;
+  }
+  /**
    * La página j (desde 0) de un expediente mirado (su registro), leída del disco: los bytes de su archivo (la pantalla la
    * dibuja con pdf.js), qué página es dentro del archivo y de cuál archivo se trata. No guarda ni sube nada. o.tengo: la
    * clave del archivo que la pantalla ya tiene abierto (no se vuelve a leer).
@@ -3638,7 +3680,7 @@
     clearTimeout(SISTEMA.timer);
     Object.assign(SISTEMA, { estado: 'nada', error: '', timer: null, intento: 0, avance: null, nuevos: 0 });
     ULTIMO_INDICE = null;
-    Object.assign(REV, { firma: null, muestra: null, fuente: null, cuentas: new Map() });
+    Object.assign(REV, { firma: null, muestra: null, fuente: null, cuentas: new Map(), fechas: new Map() });
     Object.assign(DISCO, { estado: 'cerrado', usuario: null, llaves: null, registros: new Map(), ajustes: {}, handle: null, fuente: null, lista: null,
       carpetasVisita: null, mensaje: '', error: '', alternativa: false, avance: null, muestra: null, _uni: null, sello: null, pendientes: new Set(),
       docs: new Map(), pendDocs: new Set(), _conocido: null, _muestraDocs: null });
@@ -4128,7 +4170,7 @@
   const disco = { sincronizar: () => sincronizar().then(fotoDisco), abrir: abrirPanelDisco, foto: fotoDisco, elegirCarpeta: unaPorVez(elegirCarpetaDisco), carpetaDeLista: unaPorVez(carpetaDeListaDisco),
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
-    revision: revisionDisco, responder: responderRevision, pagina: paginaRevision,
+    revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision,
     correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, paginaDocumento };
 
   // Cerrar la pestaña con PDF leídos sin guardar, mientras se lee o se sube una tanda, o mientras se mira el disco: el navegador pregunta antes.

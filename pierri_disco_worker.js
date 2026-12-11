@@ -41,7 +41,7 @@
 // solo canonExpediente y enMuestra, que no lo necesitan.
 self.PierriCore = self.PierriCore || {};
 // armar_web.js les agrega la huella de su versión (?v=...): el navegador no puede mezclar un proceso nuevo con reglas viejas.
-const MODULOS_DISCO = ["pierri_texto.js?v=lbkppphnbjfm","pierri_tomos.js?v=pljinofcnhfh","pierri_sia.js?v=hngimbdfalil","pierri_disco.js?v=ilmkkhgpcnke","pierri_documentos.js?v=pijiklebbfkl"];
+const MODULOS_DISCO = ["pierri_texto.js?v=lbkppphnbjfm","pierri_tomos.js?v=pljinofcnhfh","pierri_sia.js?v=hngimbdfalil","pierri_disco.js?v=madhpdalcpeh","pierri_documentos.js?v=pijiklebbfkl"];
 importScripts('vendor/pdflib/pdf-lib.min.js', ...MODULOS_DISCO);
 
 let PDFJS = null, PLANILLA = null, LISTADO = null, LIMITE = null;

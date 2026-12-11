@@ -182,6 +182,34 @@
       : reg.tamano === archivo.tamano && (reg.fechaMod == null ? archivo.fechaMod == null : reg.fechaMod === archivo.fechaMod)));
   const conContenido = p => (p.clase !== 'VACIA' || p.sinPerfil) && !p.enBlanco;
 
+  const MK = Object.freeze({ INICIO: 1, DISPOSITIVA: 2, FIN: 4, ORDENA: 8, CEDULA: 16, DDJJ: 32 });
+  const NO_ES_DDJJ = MK.INICIO | MK.DISPOSITIVA | MK.ORDENA | MK.CEDULA;
+  const BLOQUE_MAX_PAGINAS = 10;
+  function paginaDdjj(marcas, rangos) {
+    const n = marcas.length, fuera = new Uint8Array(n);
+    const tapar = (a, b) => { for (let i = Math.max(0, a); i <= Math.min(n - 1, b); i++) fuera[i] = 1; };
+    for (const [a, b] of rangos || []) tapar(a, b);
+    for (let p = 0; p < n; p++) {
+      if (!(marcas[p] & MK.INICIO)) continue;
+      for (let q = p; q < n && q - p < BLOQUE_MAX_PAGINAS; q++) {
+        if (q > p && (marcas[q] & (MK.INICIO | MK.CEDULA))) break;
+        if (marcas[q] & (MK.DISPOSITIVA | MK.FIN)) { tapar(p, q); break; }
+      }
+    }
+    for (let p = 0; p < n / 3; p++) if ((marcas[p] & MK.DDJJ) && !(marcas[p] & NO_ES_DDJJ) && !fuera[p]) return p;
+    return -1;
+  }
+  const rangosDe = reg => (reg && reg.resolucion ? [[reg.resolucion.desde, reg.resolucion.hasta]] : []).concat(((reg && reg.cedulas) || []).map(c => [c[0], c[1]]));
+  function ddjjEnPaginas(pags, rangos) {
+    const pd = paginaDdjj(pags.map(p => p.marcas || 0), rangos);
+    if (pd < 0) return null;
+    let k = 0;
+    for (let i = 0; i <= pd; i++) if (conContenido(pags[i])) k++;
+    return { pagina: pd, k };
+  }
+  const ddjjDe = reg => (reg && reg.estado === 'ok' ? ddjjEnPaginas(paginasDe(reg), rangosDe(reg)) : null);
+  const PRIMERAS_MAX = 12;
+
   const RE_EXP_TEXTO = /Exp(?:ediente|te)\.?\s*(?:N\s*[°ºo*“"'”:.]*)?\s*(\d{3,4})\s*-\s*(\d{4,7})\s*\/\s*(\d{4})/i;
   const RE_EXP_GUION_BAJO = /(?<!\d)(\d{3,4})_(\d{5,7})_((?:19|20)\d{2})(?!\d)/;
   const RE_EXP_NOMBRE = /(?<!\d)(\d{3,4})\s*-+\s*(\d{4,7})\s*[-/*]+\s*((?:19|20)\d{2})(?!\d)/;
@@ -538,8 +566,6 @@
     }
     if (corte.tramite.length) reg.tramite = corte.tramite.length;
     if (corte.cedulas.length) reg.cedulas = corte.cedulas.map(c => [c.desde, c.hasta, c.transcribe ? 1 : 0]);
-    const pd = corte.marcas.findIndex(m => m & M.DDJJ);
-    if (pd >= 0 && pd < n / 3) reg.ddjj = { pagina: pd, k: contar(0, pd + 1) };
     const docs = corte.marcas.filter(m => m & M.DOC_FECHA).length;
     if (docs) reg.doc_fecha = docs;
   }
@@ -561,7 +587,7 @@
       const llenas = pags.map(ps => ps.filter(conContenido).length);
       const g = { clave, expediente: archivos[0].expediente || null, archivos, ok: ok.length,
         paginas: ok.reduce((s, r) => s + (r.paginas || 0), 0), paginas_llenas: llenas.reduce((a, b) => a + b, 0), planilla: archivos.find(r => r.planilla !== undefined) ? (archivos.find(r => r.planilla) || {}).planilla || null : undefined,
-        en_muestra: !!archivos[0].en_muestra, resolucion: null, ddjj: null, doc_fecha: 0, cedula_transcribe: false,
+        en_muestra: !!archivos[0].en_muestra, resolucion: null, ddjj: null, ddjj_anterior: null, doc_fecha: 0, cedula_transcribe: false, primeras: [],
         paginas_sin_texto: pags.some(ps => ps.some(p => conContenido(p) && p.calidad < 2)),
         con_texto_util: pags.some(ps => ps.some(p => p.calidad === 2)) };
       let elegido = -1;
@@ -569,7 +595,10 @@
         if (r.resolucion && (elegido < 0 || (r.resolucion.ordena && !ok[elegido].resolucion.ordena) || r.resolucion.ordena === ok[elegido].resolucion.ordena)) elegido = i;
         if (r.cedulas && r.cedulas.some(c => c[2])) g.cedula_transcribe = true;
         g.doc_fecha += r.doc_fecha || 0;
-        if (!g.ddjj && r.ddjj) g.ddjj = { archivo: i, pagina: r.ddjj.pagina, k: r.ddjj.k + llenas.slice(0, i).reduce((a, b) => a + b, 0) };
+        const antes = llenas.slice(0, i).reduce((a, b) => a + b, 0);
+        if (!g.ddjj) { const dj = ddjjEnPaginas(pags[i], rangosDe(r)); if (dj) g.ddjj = { archivo: i, pagina: dj.pagina, k: dj.k + antes }; }
+        if (!g.ddjj_anterior && r.ddjj && Number.isInteger(r.ddjj.pagina)) g.ddjj_anterior = { archivo: i, pagina: r.ddjj.pagina };
+        for (const p of pags[i]) if (g.primeras.length < PRIMERAS_MAX && conContenido(p)) g.primeras.push(p.calidad === 2 ? 1 : 0);
       });
       if (elegido >= 0) {
         const despues = llenas.slice(elegido + 1).reduce((a, b) => a + b, 0), r = ok[elegido].resolucion;
@@ -758,7 +787,7 @@
 
   const PRECIOS = { modelo: 'claude-haiku-5-5', nombre: 'Haiku 5.5', entrada: 0.10, salida: 0.50, cache_lectura: 0.01, cache_escritura: 0.125 };
   const TOKENS = { imagen: 1568, texto_min: 1500, texto_max: 3900, instrucciones: 3000, salida_res: [500, 1500], salida_ddjj: [300, 800],
-    paginas_bloque: 3, ventana_final: 8, ventana_principio: 6, ddjj_con_texto: 2, falla_ventana: 0.1, paginas_resto: 34.6, salida_resto: 1000 };
+    paginas_bloque: 3, ventana_final: 8, ventana_principio: 6, falla_ventana: 0.1, paginas_resto: 34.6, salida_resto: 1000 };
 
   function tiempoPorArchivo(medidos, porDefecto) {
     const pr = r => r.procesos || porDefecto || 1;
@@ -1039,8 +1068,11 @@
     titulo('10. Declaración jurada por texto');
     const dj = grupos.filter(g => g.ddjj);
     const tramosDj = [[1, 2, '1 a 2'], [3, 4, '3 a 4'], [5, 6, '5 a 6'], [7, 10, '7 a 10'], [11, Infinity, '11 o más']];
-    linea(`- Encontradas: ${miles(dj.length)} de ${miles(buscadas.length)} buscadas · dentro de las primeras ${miles(KP)} páginas: ${miles(dj.filter(g => g.ddjj.k <= KP).length)}`);
+    linea(`- Encontradas (fuera de la resolución y de las cédulas, que también la nombran): ${miles(dj.length)} de ${miles(buscadas.length)} buscadas · dentro de las primeras ${miles(KP)} páginas: ${miles(dj.filter(g => g.ddjj.k <= KP).length)}`);
     linea(`- Página desde el principio (sin contar las vacías): ${tramosDj.map(([a, b, t]) => `${t}: ${miles(dj.filter(g => g.ddjj.k >= a && g.ddjj.k <= b).length)}`).join(' · ')}`);
+    const posDj = x => (x ? x.archivo * 1e6 + x.pagina : null);
+    const cambiadas = grupos.filter(g => g.ddjj_anterior && posDj(g.ddjj_anterior) !== posDj(g.ddjj));
+    if (cambiadas.length) linea(`- Corregidas sin volver a mirar (la regla anterior tomaba una página de la resolución o de una cédula): ${miles(cambiadas.length)} · ahora en otra página: ${miles(cambiadas.filter(g => g.ddjj).length)} · ahora sin declaración encontrada: ${miles(cambiadas.filter(g => !g.ddjj).length)}`);
 
     titulo('11. Documentos con fecha (boletos, cesiones, recibos, boletas, facturas)');
     linea(`- Expedientes con alguno: ${miles(grupos.filter(g => g.doc_fecha).length)} · páginas: ${miles(grupos.reduce((s, g) => s + g.doc_fecha, 0))}`);
@@ -1063,7 +1095,8 @@
     const resp = E.revision && typeof E.revision === 'object' ? E.revision : null;
     if (resp && Object.values(resp).some(respuestaValida)) {
       titulo('14. Revisión a ojo (las páginas se miraron solo en la computadora del disco; acá van las respuestas contadas)');
-      for (const l of lineasRevision(recuentoRevision(muestraDeGrupos(grupos, resp, E.documentos, E.Docs), resp))) linea(l);
+      const mr = muestraDeGrupos(grupos, resp, E.documentos, E.Docs);
+      for (const l of lineasRevision(recuentoRevision(mr, resp), mr.anteriores)) linea(l);
     }
 
     const Dc = E.Docs || (typeof self !== 'undefined' && self.PierriDocumentos) || null;
@@ -1079,7 +1112,7 @@
   function proyeccion(grupos, E, K, KP, escala, kbPagina) {
     const out = [], P = PRECIOS, T = TOKENS;
     const conPlanilla = grupos.some(g => g.planilla !== undefined);
-    let res = 0, conTxt = 0, sinTxt = 0, ventanas = 0, ddjj = 0, ddjjCon = 0, ddjjSin = 0, leidas = 0, noEsta = 0;
+    let res = 0, conTxt = 0, sinTxt = 0, ventanas = 0, ddjj = 0, ddjjMas = 0, leidas = 0, noEsta = 0;
     for (const g of grupos) {
       if (!g.ok) continue;
       const gr = grupoDe(g.planilla);
@@ -1091,7 +1124,9 @@
         else { res++; ventanas++; sinTxt += K; }
       } else if (conPlanilla && gr === 'sin_resolucion' && !g.resolucion && g.planilla && (g.planilla.borde || g.planilla.sin_fecha || g.en_muestra)) {
         ddjj++;
-        if (g.ddjj) { ddjjCon++; conTxt += T.ddjj_con_texto; } else { ddjjSin++; sinTxt += KP; }
+        const prim = (g.primeras || []).slice(0, KP), con = prim.filter(Boolean).length;
+        conTxt += con; sinTxt += prim.length - con;
+        if (g.ddjj && g.ddjj.k > KP) { ddjjMas++; conTxt++; }
       }
     }
     const pedidos = res + ddjj, fallas = ventanas * T.falla_ventana;
@@ -1104,14 +1139,14 @@
     const paginas = conTxt + sinTxt, gbSubida = (paginas + fallas * T.paginas_resto) * kbPagina * 1024 * 4 / 3 / 1e9 * escala;
     out.push(`- Con ${P.nombre}, ${conPlanilla ? 'según la planilla' : 'sin la planilla (techo: todo lo que el texto no leyó)'}` + (escala > 1.0001 ? `, proyectado a ${miles(Math.round(grupos.length * escala))} expedientes` : ''));
     out.push(`- Resolución leída gratis por texto: ${miles(leidas * escala)} · a la IA: ${miles(res * escala)} (ventana final de ${miles(K)} páginas: ${miles(ventanas * escala)}) · no está en el expediente del disco: ${miles(noEsta * escala)}`);
-    if (conPlanilla) out.push(`- Declaraciones juradas (borde, sin fecha o muestra): ${miles(ddjj * escala)} (con texto: ${miles(ddjjCon * escala)}, primeras ${miles(KP)} páginas: ${miles(ddjjSin * escala)})`);
+    if (conPlanilla) out.push(`- Declaraciones juradas (borde, sin fecha o muestra): ${miles(ddjj * escala)} · a la IA van las primeras ${miles(KP)} páginas con contenido de cada expediente (sin contar las vacías ni las en blanco), y además la que marcó el texto si está más adelante: ${miles(ddjjMas * escala)}`);
     out.push(`- Páginas a la IA: ${miles(paginas * escala)} (con texto ${miles(conTxt * escala)}, sin texto ${miles(sinTxt * escala)}), más un ${dec(T.falla_ventana * 100, 0)} % de ventanas que fallan en el techo`);
     out.push(`- Costo de la IA: entre US$ ${dec(min, 2)} y US$ ${dec(max, 2)} (sin contar el control con IA del Paso 4)`);
     out.push(`- Subida: ${dec(gbSubida, 2)} GB · ${dec(gbSubida * 8000 / 10 / 3600, 1)} h con 10 Mbps · ${dec(gbSubida * 8000 / 50 / 3600, 1)} h con 50 Mbps`);
     return out;
   }
 
-  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5, G: 10 };
+  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5, G: 10, H: 15 };
   const GRUPOS_REVISION = [
     { g: 'A', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y la planilla no la registra' },
     { g: 'B', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y no tiene el número ni la fecha que trae la planilla' },
@@ -1120,6 +1155,7 @@
     { g: 'E', tema: 'ddjj', tipo: 'expediente', titulo: 'Con texto, y sin declaración jurada encontrada' },
     { g: 'F', tema: 'resolucion', tipo: 'expediente', titulo: 'La planilla registra la resolución y no apareció, con todo el expediente con texto' },
     { g: 'G', tema: 'documento', tipo: 'pagina', titulo: 'Documento leído por texto: ¿el tipo y la fecha están bien?' },
+    { g: 'H', tema: 'fecha', tipo: 'pagina', titulo: 'La fecha de posesión que leyó el texto, en la resolución leída entera' },
   ];
   const RESPUESTAS_REVISION = ['si', 'no', 'nose'];
   const TRAMOS_PRINCIPIO = [[1, 6, '1 a 6'], [7, 12, '7 a 12'], [13, 36, '13 a 36'], [37, Infinity, '37 o más']];
@@ -1132,13 +1168,16 @@
     if (g.ddjj) out.push('D');
     if (g.ok && g.con_texto_util && !g.ddjj) out.push('E');
     if (gr === 'con_resolucion' && g.situacion === 'no_aparece_todo_con_texto') out.push('F');
+    if (r && r.lectura === 'completa') out.push('H');
     return out;
   }
   const respuestaValida = x => !!(x && RESPUESTAS_REVISION.includes(x.r));
+  const respuestaDe = (resp, c) => { const r = resp || {}; return respuestaValida(r[c.id]) ? r[c.id] : c.alias && respuestaValida(r[c.alias]) ? r[c.alias] : null; };
   function muestraDeGrupos(grupos, respuestas, documentos, Docs) {
     const resp = respuestas || {}, por = new Map(GRUPOS_REVISION.map(x => [x.g, []]));
     const Dc = Docs || (typeof self !== 'undefined' && self.PierriDocumentos) || null;
     const docsDe = new Map(Dc ? (documentos || []).filter(d => d && d.estado === 'ok').map(d => [d.ruta, d]) : []);
+    const anteriores = { si: 0, no: 0, nose: 0 };
     for (const g of grupos || []) {
       if (!g.ok) continue;
       const lista = gruposDeRevision(g);
@@ -1163,18 +1202,26 @@
             doc: { tipo: e.d.t, nombre: Dc.nombreTipo(e.d.t), art: (Dc.TIPO[e.d.t] || {}).art || '', fecha: e.f[0], precision: e.f[1], rol: e.f[2], rolNombre: Dc.ROLES[e.f[2]] || '' } });
         }
       }
+      const idViejo = 'D|' + clave, viejo = respuestaValida(resp[idViejo]) ? resp[idViejo] : null;
+      const pViejo = viejo && g.ddjj_anterior ? antes[g.ddjj_anterior.archivo] + g.ddjj_anterior.pagina : null;
+      let aliasUsado = false;
       for (const k of lista) {
         const c = { id: k + '|' + clave, g: k, expediente: g.expediente || null, rutas: ok.map(r => r.ruta), paginas, total, desde: null, hasta: null, orden };
         const r = g.resolucion;
-        if ('ABC'.includes(k)) { c.desde = antes[r.archivo] + r.desde; c.hasta = antes[r.archivo] + r.hasta; }
-        if (k === 'D') c.desde = c.hasta = antes[g.ddjj.archivo] + g.ddjj.pagina;
+        if ('ABCH'.includes(k)) { c.desde = antes[r.archivo] + r.desde; c.hasta = antes[r.archivo] + r.hasta; }
+        if (k === 'D') {
+          c.desde = c.hasta = antes[g.ddjj.archivo] + g.ddjj.pagina;
+          c.id = idViejo + '|' + c.desde;
+          if (viejo && pViejo === c.desde) { c.alias = idViejo; aliasUsado = true; }
+        }
         por.get(k).push(c);
       }
+      if (viejo && !aliasUsado) anteriores[viejo.r]++;
     }
     const casos = [], salida = [];
     for (const def of GRUPOS_REVISION) {
       const lista = por.get(def.g), cupo = Math.max(0, CUPOS_REVISION[def.g] | 0);
-      const conResp = lista.filter(c => respuestaValida(resp[c.id])), sin = lista.filter(c => !respuestaValida(resp[c.id]));
+      const conResp = lista.filter(c => respuestaDe(resp, c)), sin = lista.filter(c => !respuestaDe(resp, c));
       sin.sort((a, b) => a.orden - b.orden || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       const elegidos = conResp.concat(sin.slice(0, Math.max(0, cupo - conResp.length)));
       elegidos.sort((a, b) => compararRutas(a.expediente || a.rutas[0], b.expediente || b.rutas[0]));
@@ -1183,12 +1230,25 @@
         c.tema = def.tema; c.tipo = def.tipo;
         c.pregunta = def.tipo === 'expediente' ? (def.tema === 'ddjj' ? '¿Hay una declaración jurada en el expediente?' : '¿Está la resolución en el expediente?')
           : def.tema === 'documento' ? preguntaDocumento(c.doc)
+          : def.tema === 'fecha' ? preguntaFecha(null)
           : def.tema === 'ddjj' ? '¿Esta página es la declaración jurada?' : c.hasta > c.desde ? '¿Estas páginas son la resolución?' : '¿Esta página es la resolución?';
         casos.push(c);
       }
       salida.push(Object.assign({}, def, { cupo, elegibles: lista.length, casos: elegidos.length }));
     }
-    return { casos, grupos: salida };
+    return { casos, grupos: salida, anteriores };
+  }
+  const preguntaFecha = mostrar => (mostrar ? `¿La fecha de posesión que leyó, ${mostrar}, es la que dice la resolución?` : '¿La fecha de posesión que leyó es la que dice la resolución?');
+  function fechaPosesion(textos, deps) {
+    const X = deps.X, P = deps.P;
+    const leer = t => { const pd = P.calcularPoseeDesde(X.extraerDeTexto(t, null).extraido.posesion); return pd && pd.fecha ? { fecha: P.fmtFecha(pd.fecha), precision: pd.precision, origen: pd.origen } : null; };
+    const todo = leer((textos || []).join(' '));
+    if (!todo) return null;
+    let pagina = null;
+    for (let i = textos.length - 1; i >= 0 && pagina == null; i--) { const x = leer(textos[i]); if (x && x.fecha === todo.fecha) pagina = i; }
+    const [a, m, d] = todo.fecha.split('-');
+    const mostrar = todo.origen === 'fecha_inicio_declarada' && todo.precision === 'anio' ? a : `${d}/${m}/${a}`;
+    return { fecha: todo.fecha, precision: todo.precision, mostrar, pagina };
   }
   function preguntaDocumento(doc) {
     if (!doc) return '¿El tipo y la fecha están bien?';
@@ -1208,8 +1268,8 @@
       const x = { g: def.g, titulo: def.titulo, tipo: def.tipo, tema: def.tema, elegibles: def.elegibles, casos: cs.length, si: 0, no: 0, nose: 0, falta: 0, tramos: null, sin_pagina: 0, primer_tercio: 0 };
       if (def.tipo === 'expediente') x.tramos = (def.tema === 'ddjj' ? TRAMOS_PRINCIPIO : TRAMOS_FINAL).map(([a, b, t]) => [a, b, t, 0]);
       for (const c of cs) {
-        const r = resp[c.id];
-        if (!respuestaValida(r)) { x.falta++; continue; }
+        const r = respuestaDe(resp, c);
+        if (!r) { x.falta++; continue; }
         x[r.r]++;
         if (r.r !== 'si' || !x.tramos) continue;
         const p = Number(r.p);
@@ -1222,8 +1282,8 @@
       return x;
     });
   }
-  function lineasRevision(recuento) {
-    return recuento.map(x => {
+  function lineasRevision(recuento, anteriores) {
+    const out = recuento.map(x => {
       const si = x.tipo === 'expediente' ? 'sí, está' : 'sí', no = x.tipo === 'expediente' ? 'no está' : 'no';
       let l = `- ${x.g}. ${x.titulo}: ${miles(x.casos)} ${x.casos === 1 ? 'caso' : 'casos'} (de ${miles(x.elegibles)}) · ${si} ${miles(x.si)} · ${no} ${miles(x.no)} · no sé ${miles(x.nose)} · sin responder ${miles(x.falta)}`;
       if (x.tramos && x.si) {
@@ -1233,6 +1293,9 @@
       }
       return l;
     });
+    const a = anteriores || {}, na = (a.si || 0) + (a.no || 0) + (a.nose || 0);
+    if (na) out.push(`- D, contestadas con la regla anterior (que tomaba también la resolución por la declaración) sobre una página que ya no es la marcada: ${miles(na)} · sí ${miles(a.si || 0)} · no ${miles(a.no || 0)} · no sé ${miles(a.nose || 0)}`);
+    return out;
   }
 
   const MESES_RE = '(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)';
@@ -1264,7 +1327,8 @@
     caraDe, esArchivoDeCarpeta, firmaCarpeta, empaquetarPaginas, desempaquetarPaginas, porExpediente, situacion,
     resumenDiagnostico, controlResumen, leerListadoSipo, buscadorListado, elegirMuestra, mascaraNombre, fnv1a, familiaDe,
     modoResumen, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
-    muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento,
+    muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento, preguntaFecha, respuestaDe,
+    ddjjDe, paginaDdjj, fechaPosesion,
     fechaEnTexto, miles, dec, huellaDe, yaMirado,
     VERSION_REGLAS,
     EN_BLANCO_PROPORCION,
@@ -1277,5 +1341,6 @@
     PRECIOS,
     TOKENS,
     CUPOS_REVISION,
-    GRUPOS_REVISION };
+    GRUPOS_REVISION,
+    MARCAS_DDJJ: MK };
 });

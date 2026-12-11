@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-fC4bXMO+rgwlkerhuSvqAjsKJZnpPb1v8ROZfMNyZ0o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-OD+K7L2tRa7EbMLLRQkbskiqDhn0hq1IeLrX3cyf2OI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2650,9 +2650,9 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_tomos.js?v=pljinofcnhfh"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
-<script src="pierri_disco.js?v=ilmkkhgpcnke"></script>
+<script src="pierri_disco.js?v=madhpdalcpeh"></script>
 <script src="pierri_documentos.js?v=pijiklebbfkl"></script>
-<script src="pierri_web.js?v=hgpmgbpmkjfn"></script>
+<script src="pierri_web.js?v=peacdhhllhbn"></script>
 <script>
 (function(){
 'use strict';
@@ -3647,18 +3647,31 @@ $('discoResumen').addEventListener('click', async e => {
 // ── Revisar a ojo ──
 // La muestra y las respuestas las tiene el motor (window.PIERRI_WEB.disco: revision, responder, pagina). Acá se dibujan
 // los grupos y, del caso abierto, la página: el motor la lee del disco y acá se dibuja con pdf.js en un canvas. Nada se sube.
-var OJO = { datos: null, abierto: null, pagina: 0, tarea: 0, doc: null, docClave: null, firma: null, pidiendo: false };   // var: pintarDisco puede correr antes de llegar acá
+// En H (la fecha de posesión), al abrir el caso el motor lee también la fecha de las páginas de la resolución (fechas: id →
+// { fecha, mostrar, pagina, ubicada }); queda en la memoria de la página y va con la respuesta.
+var OJO = { datos: null, abierto: null, pagina: 0, tarea: 0, doc: null, docClave: null, firma: null, pidiendo: false, fechas: new Map() };   // var: pintarDisco puede correr antes de llegar acá
 const ESTADO_OJO = { si: 'Sí', no: 'No', nose: 'No sé' };
 const casoOjo = id => OJO.datos && OJO.datos.casos.find(c => c.id === id);
+const fechaDMA = f => String(f || '').split('-').reverse().join('/');
 function textoRespOjo(c){
   const r = c.respuesta; if(!r) return 'Sin responder';
   if(c.tipo === 'expediente') return r.r === 'si' ? (r.p ? `Sí, en la página ${miles(r.p)}` : 'Sí, está') : r.r === 'no' ? 'No está' : 'No sé';
+  if(c.g === 'H' && r.f) return `${ESTADO_OJO[r.r] || 'Sin responder'} (${fechaDMA(r.f)})`;
   return ESTADO_OJO[r.r] || 'Sin responder';
 }
+/** La pregunta del caso: en H, con la fecha que leyó el texto una vez leída del disco. */
+function preguntaOjo(c){
+  if(c.g !== 'H') return c.pregunta;
+  const f = OJO.fechas.get(c.id);
+  if(!f) return c.pregunta;
+  return f.fecha ? window.PierriDisco.preguntaFecha(f.mostrar) : 'Las reglas no sacaron una fecha de posesión completa de estas páginas: ¿la resolución tampoco la dice?';
+}
+/** La página que se marca en el visor: en H, donde aparece la fecha; en los demás, la primera marcada. */
+const marcadaOjo = c => (c.g === 'H' && OJO.fechas.get(c.id) ? OJO.fechas.get(c.id).pagina : c.desde);
 const dondeOjo = c => c.desde == null ? `${miles(c.total)} ${c.total === 1 ? 'página' : 'páginas'}`
   : c.hasta > c.desde ? `páginas ${miles(c.desde + 1)} a ${miles(c.hasta + 1)} de ${miles(c.total)}` : `página ${miles(c.desde + 1)} de ${miles(c.total)}`;
 function filaOjo(c){
-  return `<div class="ojo-fila"><span class="ojo-exp">${esc(c.expediente || 'sin número')}</span><span class="ojo-q">${esc(c.pregunta)} <span class="mini">· ${esc(dondeOjo(c))}</span></span>`
+  return `<div class="ojo-fila"><span class="ojo-exp">${esc(c.expediente || 'sin número')}</span><span class="ojo-q">${esc(preguntaOjo(c))} <span class="mini">· ${esc(dondeOjo(c))}</span></span>`
     + `<span class="ojo-est${c.respuesta ? ' r-' + esc(c.respuesta.r) : ''}">${esc(textoRespOjo(c))}</span><button class="sec" data-ojo-ver>${OJO.abierto === c.id ? 'Cerrar' : 'Ver la página'}</button></div>`;
 }
 function cabOjo(gr){
@@ -3670,8 +3683,10 @@ function pintarOjo(){
   // F (la planilla registra la resolución y no apareció) y cualquier grupo sin casos no se muestran.
   const grupos = d.grupos.filter(g => g.casos > 0);
   const total = d.casos.length, hechos = d.casos.filter(c => c.respuesta).length;
-  $('ojoAyuda').textContent = total ? `Antes de gastar en IA, ver si lo que encontró el texto es de verdad: ${miles(total)} casos de lo ya mirado, siempre los mismos (${miles(hechos)} contestados). En cada uno, tocá «Ver la página», mirala y contestá.`
-    : 'Todavía no hay casos para mirar: ningún expediente mirado tiene texto.';
+  const ant = d.anteriores ? (d.anteriores.si || 0) + (d.anteriores.no || 0) + (d.anteriores.nose || 0) : 0;
+  $('ojoAyuda').textContent = (total ? `Antes de gastar en IA, ver si lo que encontró el texto es de verdad: ${miles(total)} casos de lo ya mirado, siempre los mismos (${miles(hechos)} contestados). En cada uno, tocá «Ver la página», mirala y contestá.`
+    : 'Todavía no hay casos para mirar: ningún expediente mirado tiene texto.')
+    + (ant ? ` La declaración jurada ya no se busca en las páginas de la resolución: ${miles(ant)} ${ant === 1 ? 'respuesta' : 'respuestas'} de D sobre una página que ya no es la marcada quedan guardadas y se cuentan aparte en el resumen.` : '');
   $('ojoGrupos').innerHTML = grupos.map(gr => `<section class="ojo-grupo" data-ojo-g="${esc(gr.g)}"><div class="ojo-gcab"><span class="ojo-letra" aria-hidden="true">${esc(gr.g)}</span><div><h3>${esc(gr.titulo)}</h3><span class="mini" data-ojo-gsub>${esc(cabOjo(gr))}</span></div></div>`
     + `<ul class="ojo-casos">${d.casos.filter(c => c.g === gr.g).map(c => `<li class="ojo-caso${OJO.abierto === c.id ? ' abierto' : ''}" data-ojo-id="${esc(c.id)}">${filaOjo(c)}</li>`).join('')}</ul></section>`).join('');
   if(OJO.abierto){ const c = casoOjo(OJO.abierto); if(c) armarVisorOjo(c); else cerrarCasoOjo(); }
@@ -3716,22 +3731,24 @@ function armarVisorOjo(c){
   const li = liOjo(c.id); if(!li) return;
   const v0 = $('ojoVisor'); if(v0) v0.remove();
   li.classList.add('abierto'); li.querySelector('[data-ojo-ver]').textContent = 'Cerrar';
-  const exp = c.tipo === 'expediente', r = c.respuesta;
+  const exp = c.tipo === 'expediente', r = c.respuesta, fh = c.g === 'H' ? OJO.fechas.get(c.id) : null;
   const pres = k => `aria-pressed="${r && r.r === k ? 'true' : 'false'}"`;
+  // H: si se contestó sobre otra fecha (otras reglas), se dice; la respuesta nueva va con la fecha de ahora.
+  const otraFecha = fh && r && r.f && fh.fecha !== r.f ? `Contestaste sobre otra fecha (${fechaDMA(r.f)}): contestá de nuevo.` : '';
   const v = document.createElement('div'); v.className = 'ojo-visor'; v.id = 'ojoVisor';
   v.innerHTML = `<div class="ojo-nav"><button class="sec" data-ojo-nav="-1">‹ Anterior</button><span class="ojo-pag" id="ojoPag" aria-live="polite"></span><button class="sec" data-ojo-nav="1">Siguiente ›</button>`
     + (exp ? `<span class="ojo-irg"><label class="ojo-ir">Ir a la página <input id="ojoIr" type="text" inputmode="numeric" autocomplete="off"></label><button class="sec" data-ojo-ir>Ir</button></span>`
       : `<button class="sec" data-ojo-marcada>Volver a lo marcado</button>`) + `</div>`
     + `<p class="mini ojo-arch" id="ojoArch"></p><div class="ojo-hoja" id="ojoHoja"></div>`
-    + `<div class="ojo-preg"><b>${esc(c.pregunta)}</b><div class="acciones ojo-resp">`
+    + `<div class="ojo-preg"><b>${esc(preguntaOjo(c))}</b><div class="acciones ojo-resp">`
     + (exp ? `<button class="sec" data-ojo-r="si" ${pres('si')}>Sí, está en la página</button><input id="ojoP" type="text" inputmode="numeric" autocomplete="off" aria-label="En qué página está (se puede dejar vacío)" value="${r && r.p ? r.p : ''}"><button class="sec" data-ojo-r="no" ${pres('no')}>No está</button><button class="sec" data-ojo-r="nose" ${pres('nose')}>No sé</button>`
       : `<button class="sec" data-ojo-r="si" ${pres('si')}>Sí</button><button class="sec" data-ojo-r="no" ${pres('no')}>No</button><button class="sec" data-ojo-r="nose" ${pres('nose')}>No sé</button>`)
-    + `</div><div class="acciones"><button class="sec" data-ojo-sig>Siguiente caso ›</button><span class="ojo-guardado" id="ojoGuardado" role="status"></span></div></div>`;
+    + `</div><div class="acciones"><button class="sec" data-ojo-sig>Siguiente caso ›</button><span class="ojo-guardado" id="ojoGuardado" role="status">${esc(otraFecha)}</span></div></div>`;
   li.appendChild(v);
   mostrarPaginaOjo();
 }
 function pintarNavOjo(c){
-  const n = OJO.pagina, marcada = c.desde != null && n >= c.desde && n <= c.hasta;
+  const n = OJO.pagina, marcada = c.g === 'H' ? n === marcadaOjo(c) : c.desde != null && n >= c.desde && n <= c.hasta;
   $('ojoPag').textContent = `Página ${miles(n + 1)} de ${miles(c.total)}`;
   const v = $('ojoVisor');
   v.querySelector('[data-ojo-nav="-1"]').disabled = n <= 0;
@@ -3765,22 +3782,34 @@ async function mostrarPaginaOjo(){
     await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
     if(yo !== OJO.tarea) return;
     hoja.innerHTML = ''; hoja.appendChild(cv); hoja.scrollTop = 0;
-    const marcada = c.desde != null && n >= c.desde && n <= c.hasta;
+    const marcada = c.desde != null && n >= c.desde && n <= c.hasta, fh = c.g === 'H' ? OJO.fechas.get(c.id) : null;
     $('ojoArch').innerHTML = (r.archivos > 1 ? `Archivo ${esc(r.nombre)} (${miles(r.archivo)} de ${miles(r.archivos)})` : `Archivo ${esc(r.nombre)}`)
       + (r.archivos > 1 && r.enArchivo === 1 ? '' : ` · página ${miles(r.enArchivo)} del archivo`)
       + (r.lado ? ` · ${r.lado === 'dorso' ? 'dorso' : 'frente'}` : '') + (r.enBlanco ? ' · probablemente en blanco' : '')
-      + (c.desde != null ? (marcada ? ` · <span class="ojo-marca">marcada por el texto como ${c.tema === 'ddjj' ? 'la declaración jurada' : c.tema === 'documento' ? 'este documento' : 'la resolución'}</span>` : ' · fuera de lo marcado') : '');
+      + (c.desde != null ? (marcada ? ` · <span class="ojo-marca">marcada por el texto como ${c.tema === 'ddjj' ? 'la declaración jurada' : c.tema === 'documento' ? 'este documento' : 'la resolución'}</span>` : ' · fuera de lo marcado') : '')
+      + (fh && fh.ubicada && n === fh.pagina ? ' · <span class="ojo-marca">acá leyó la fecha de posesión</span>' : '');
   }catch(err){
     if(yo !== OJO.tarea) return;
     hoja.innerHTML = ''; $('ojoArch').innerHTML = `<span class="msg err" style="display:block">${esc(err.message)}</span>`;
   }
 }
 function irOjo(n){ const c = casoOjo(OJO.abierto); if(!c) return; OJO.pagina = Math.max(0, Math.min(c.total - 1, n)); mostrarPaginaOjo(); }
-function verCasoOjo(id){
+async function verCasoOjo(id){
   const c = casoOjo(id); if(!c) return;
   if(OJO.abierto === id){ cerrarCasoOjo(); return; }
   cerrarCasoOjo();
-  OJO.abierto = id; OJO.pagina = c.desde != null ? c.desde : 0;
+  // H: primero la fecha (se lee del disco, con el permiso de Chrome que da el clic; el motor la recuerda hasta que se
+  // borra el diagnóstico), y la página donde aparece.
+  if(c.g === 'H'){
+    const yo = ++OJO.tarea, li = liOjo(id), b = li && li.querySelector('[data-ojo-ver]');
+    if(b){ b.disabled = true; b.textContent = 'Leyendo la fecha…'; }
+    try{ OJO.fechas.set(id, await discoWeb().fecha(id)); }
+    catch(err){ avisar(err.message, true); }
+    finally{ if(b){ b.disabled = false; b.textContent = 'Ver la página'; } }
+    if(yo !== OJO.tarea || !OJO.fechas.has(id)) return;
+    const fila = li && li.querySelector('.ojo-fila'); if(fila) fila.outerHTML = filaOjo(c);   // la pregunta, con la fecha
+  }
+  OJO.abierto = id; OJO.pagina = c.desde != null ? marcadaOjo(c) : 0;
   armarVisorOjo(c);
 }
 $('ojoGrupos').addEventListener('click', async e => {
@@ -3789,7 +3818,7 @@ $('ojoGrupos').addEventListener('click', async e => {
   const id = li.dataset.ojoId, c = casoOjo(id); if(!c) return;
   if(b.hasAttribute('data-ojo-ver')) return verCasoOjo(id);
   if(b.dataset.ojoNav) return irOjo(OJO.pagina + Number(b.dataset.ojoNav));
-  if(b.hasAttribute('data-ojo-marcada')) return irOjo(c.desde);
+  if(b.hasAttribute('data-ojo-marcada')) return irOjo(marcadaOjo(c));
   if(b.hasAttribute('data-ojo-ir')){ const n = Number(String($('ojoIr').value).trim()); if(!Number.isInteger(n) || n < 1 || n > c.total) return avisar(`Escribí una página del 1 al ${miles(c.total)}.`, true); return irOjo(n - 1); }
   if(b.hasAttribute('data-ojo-sig')){
     const lista = OJO.datos.casos, i = lista.findIndex(x => x.id === id);
