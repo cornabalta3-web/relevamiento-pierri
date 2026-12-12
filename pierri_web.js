@@ -1913,7 +1913,9 @@
    */
   function conPlazoDisco(promesa) {
     let t;
-    const vencido = new Promise((ok, mal) => { t = setTimeout(() => { const e = new Error('el disco no contestó'); e.name = 'NotReadableError'; e.plazo = true; mal(e); }, PLAZO_DISCO_MS); });
+    // Las pruebas lo achican (__plazoDiscoPrueba); el sitio no lo define nunca.
+    const ms = window.__plazoDiscoPrueba > 0 ? window.__plazoDiscoPrueba : PLAZO_DISCO_MS;
+    const vencido = new Promise((ok, mal) => { t = setTimeout(() => { const e = new Error('el disco no contestó'); e.name = 'NotReadableError'; e.plazo = true; mal(e); }, ms); });
     return Promise.race([promesa, vencido]).finally(() => clearTimeout(t));
   }
 
@@ -1924,6 +1926,7 @@
     ajustes: {},            // carpeta, archivos, carpetas, listado, resumen, preferencias (todo cifrado en el almacén «ajustes»)
     handle: null,           // la carpeta guardada (FileSystemDirectoryHandle), para «Seguir» en otra visita
     fuente: null,           // la carpeta de esta visita: { tipo: 'carpeta' | 'lista', nombre, handle?, archivos? }
+    listando: null,         // la carpeta que esta pestaña está listando ahora (comprobada al empezar: ver fuenteParaVer)
     lista: null,            // los archivos sueltos listados en esta visita: [{ ruta, tamano, fechaMod, obtener }]
     carpetasVisita: null,   // las carpetas de páginas listadas en esta visita: ruta → { ruta, nombres, firma, archivos() }
     corrida: null, avance: null, mensaje: '', error: '', alternativa: false, arrancando: false,
@@ -2491,6 +2494,9 @@
     // Con el mismo nombre no se manda a borrar: lo más probable es otro disco conectado, y lo mirado sirve para el de antes.
     ? `La carpeta «${c.nombre}» no tiene los mismos archivos que cuando se empezó a mirar: ¿conectaste otro disco? Conectá el de antes y volvé a tocar.`
     : `Elegiste otra carpeta: tiene que ser «${c.nombre || 'la del disco'}». Si de verdad es otro disco, tocá primero «Borrar el diagnóstico de esta computadora».`);
+  // El plazo vencido (e.plazo) no es «no está»: el disco está conectado pero no contestó a tiempo, casi siempre porque
+  // está ocupado (otra tarea que lo recorre, acá o en otra pestaña) o dormido. Volver a tocar al rato alcanza.
+  const DISCO_TARDO = 'El disco tardó en contestar: puede estar ocupado con otra tarea (por ejemplo, «Mirar lo que cambió», en esta pestaña o en otra) o dormido. Esperá a que termine, o tocá «Pausar» si está mirando, y volvé a tocar.';
   const NO_PUDE_COMPROBAR = 'No pude leer algunos archivos de la carpeta para reconocerla: ¿está bien conectado el disco? Volvé a tocar «Seguir».';
   /**
    * El testigo: con más de la mitad que coincide (ruta y tamaño), es la misma carpeta; con más de la mitad que no está o
@@ -2509,6 +2515,7 @@
     try { await conPlazoDisco(f.handle.values().next()); }
     catch (e) {
       if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
+      if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
       throw new Error(`No encuentro la carpeta «${f.nombre || 'del disco'}»: conectá el disco y volvé a tocar. Si está conectado pero con otra letra, tocá «Elegir la carpeta otra vez» y elegila.`);
     }
     const c = conTestigo();
@@ -2518,6 +2525,8 @@
       try { res.push((await conPlazoDisco(archivoEnCarpeta(f.handle, t.ruta))).size === t.tamano ? 'igual' : 'distinto'); }
       catch (e) {
         if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
+        // Ocupado o dormido: no se sigue esperando con los otros testigos (serían 20 s por cada uno).
+        if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
         // No está (NotFoundError, o es una carpeta: TypeMismatchError): cuenta como otra carpeta. Lo demás, como ilegible.
         res.push(e.name === 'NotFoundError' || e.name === 'TypeMismatchError' ? 'distinto' : 'ilegible');
       }
@@ -2525,6 +2534,7 @@
     const v = veredictoTestigo(res);
     if (v === 'distinto') throw new Error(otraCarpeta(c, f));
     if (v === 'ilegible') throw new Error(NO_PUDE_COMPROBAR);
+    f.comprobada = true;
   }
   async function permisoDeLectura(handle) {
     if (typeof handle.queryPermission !== 'function') return true;
@@ -2535,6 +2545,7 @@
   /** Lista la carpeta y, si es la misma (el testigo), la deja como la de esta visita y guarda lo listado. */
   async function listarCarpeta(f) {
     DISCO.estado = 'listando'; DISCO.error = ''; DISCO.mensaje = ''; DISCO.avance = { que: 'listando', n: 0 }; avisarDisco(true);
+    DISCO.listando = f;
     try {
       let lista;
       try { lista = await f.listar((que, n, de) => { DISCO.avance = { que, n, de }; avisarDisco(); }); }
@@ -2586,7 +2597,7 @@
       DISCO.mensaje = `${miles(lista.length + nCarpetas)} archivos en la carpeta, ${miles(pdfs.length + nCarpetas)} PDF`
         + (carpetas.length ? `: ${miles(pdfs.length + carpetas.length)} expedientes, ${miles(carpetas.length)} en carpetas de páginas.` : '.')
         + (lista.salteadas ? ` ${miles(lista.salteadas)} ${lista.salteadas === 1 ? 'subcarpeta no se dejó leer y se salteó' : 'subcarpetas no se dejaron leer y se saltearon'}.` : '');
-    } finally { DISCO.estado = 'listo'; DISCO.avance = null; avisarDisco(true); }
+    } finally { DISCO.estado = 'listo'; DISCO.avance = null; DISCO.listando = null; avisarDisco(true); }
   }
   const miles = n => Number(n || 0).toLocaleString('es-AR');
   /**
@@ -3464,6 +3475,10 @@
   async function fuenteParaVer() {
     if (DISCO.fuente) return DISCO.fuente;
     if (REV.fuente) return REV.fuente;
+    // Mientras esta pestaña lista la carpeta (en otra visita, «Mirar lo que cambió» o «Seguir» empiezan por ahí), el disco
+    // está ocupado con eso, y la carpeta ya se comprobó al empezar (el testigo): sondearla de nuevo solo haría fila detrás
+    // del listado, hasta vencer el plazo. Se usa la misma. (Mirando, DISCO.fuente ya está puesta.)
+    if (DISCO.estado === 'listando' && DISCO.listando && DISCO.listando.tipo === 'carpeta' && DISCO.listando.comprobada) return DISCO.listando;
     if (!DISCO.handle) {
       if (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.tipo === 'lista') {
         DISCO.alternativa = true; avisarDisco(true);
@@ -3592,6 +3607,7 @@
     try { A = await archivosParaVer(await fuenteParaVer(), reg); }
     catch (e) {
       if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Ver la página» de nuevo y elegí «Permitir».');
+      if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
       if (ERRORES_LECTURA.includes(e.name)) throw new Error('No se pudo leer del disco: ¿está conectado? Conectalo y volvé a tocar «Ver la página».');
       throw e;
     }
@@ -3614,6 +3630,7 @@
     let bytes = null;
     if (!(o && o.tengo === clave)) try { bytes = new Uint8Array(await (await A.archivo(i)).arrayBuffer()); }
     catch (e) {
+      if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
       if (ERRORES_LECTURA.includes(e.name)) throw new Error('No se pudo leer del disco: ¿está conectado? Conectalo y volvé a tocar «Ver la página».');
       throw e;
     }
