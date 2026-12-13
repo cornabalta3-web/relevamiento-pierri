@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-OD+K7L2tRa7EbMLLRQkbskiqDhn0hq1IeLrX3cyf2OI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-sg84qu5wUgargVckA5FFYDKACaQfZEV5/gMrI+XTZr8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2652,7 +2652,7 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_sia.js?v=hngimbdfalil"></script>
 <script src="pierri_disco.js?v=madhpdalcpeh"></script>
 <script src="pierri_documentos.js?v=pijiklebbfkl"></script>
-<script src="pierri_web.js?v=jcbdogbhheim"></script>
+<script src="pierri_web.js?v=icafelelfdce"></script>
 <script>
 (function(){
 'use strict';
@@ -3803,8 +3803,13 @@ async function verCasoOjo(id){
   if(c.g === 'H'){
     const yo = ++OJO.tarea, li = liOjo(id), b = li && li.querySelector('[data-ojo-ver]');
     if(b){ b.disabled = true; b.textContent = 'Leyendo la fecha…'; }
+    const viejo = li && li.querySelector('.ojo-err'); if(viejo) viejo.remove();
     try{ OJO.fechas.set(id, await discoWeb().fecha(id)); }
-    catch(err){ avisar(err.message, true); }
+    catch(err){
+      avisar(err.message, true);
+      // El aviso de arriba puede quedar fuera de la vista: también al lado del caso.
+      if(li){ const m = document.createElement('p'); m.className = 'msg err ojo-err'; m.setAttribute('role', 'alert'); m.style.margin = '6px 0 0'; m.textContent = err.message; li.appendChild(m); }
+    }
     finally{ if(b){ b.disabled = false; b.textContent = 'Ver la página'; } }
     if(yo !== OJO.tarea || !OJO.fechas.has(id)) return;
     const fila = li && li.querySelector('.ojo-fila'); if(fila) fila.outerHTML = filaOjo(c);   // la pregunta, con la fecha

@@ -2512,14 +2512,20 @@
    * testigo: ruta y tamaño de 5 archivos fijos). El nombre de la raíz de una unidad puede no servir: manda el testigo.
    */
   async function comprobarCarpeta(f) {
-    try { await conPlazoDisco(f.handle.values().next()); }
-    catch (e) {
-      if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
-      if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
-      throw new Error(`No encuentro la carpeta «${f.nombre || 'del disco'}»: conectá el disco y volvé a tocar. Si está conectado pero con otra letra, tocá «Elegir la carpeta otra vez» y elegila.`);
-    }
+    // Sondear la carpeta pidiendo su primera entrada obliga a Chrome a leer la carpeta entera: con 35.007 carpetas de
+    // expedientes en un disco externo eso puede pasar del plazo aunque el disco esté bien. Con testigo, se va derecho a
+    // sus archivos (cada uno se pide por su nombre, sin listar nada); el sondeo queda para cuando no hay testigo o
+    // ninguno aparece (¿el disco no está, o es otra carpeta?).
+    const sondear = async () => {
+      try { await conPlazoDisco(f.handle.values().next()); }
+      catch (e) {
+        if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
+        if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
+        throw new Error(`No encuentro la carpeta «${f.nombre || 'del disco'}»: conectá el disco y volvé a tocar. Si está conectado pero con otra letra, tocá «Elegir la carpeta otra vez» y elegila.`);
+      }
+    };
     const c = conTestigo();
-    if (!c) return;
+    if (!c) { await sondear(); f.comprobada = true; return; }
     const res = [];
     for (const t of testigosDe(c)) {
       try { res.push((await conPlazoDisco(archivoEnCarpeta(f.handle, t.ruta))).size === t.tamano ? 'igual' : 'distinto'); }
@@ -2531,6 +2537,8 @@
         res.push(e.name === 'NotFoundError' || e.name === 'TypeMismatchError' ? 'distinto' : 'ilegible');
       }
     }
+    // Ninguno está: puede ser que el disco no esté (el sondeo lo dice) o que sea otra carpeta.
+    if (res.length && res.every(r => r === 'distinto')) await sondear();
     const v = veredictoTestigo(res);
     if (v === 'distinto') throw new Error(otraCarpeta(c, f));
     if (v === 'ilegible') throw new Error(NO_PUDE_COMPROBAR);
