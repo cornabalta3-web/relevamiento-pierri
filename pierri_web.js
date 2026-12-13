@@ -1887,6 +1887,7 @@
   const MEDIR_A_LA_VEZ = 16;            // al listar, cuántos archivos se miden (tamaño y fecha) a la vez
   const MOSTRAR_PROBLEMAS = 300;        // la lista de problemas en pantalla
   const LECTURA_MAXIMA_MS = 5 * 60 * 1000;   // leer un archivo del disco, antes de que empiece a contar el minuto de pdf.js
+  const INTENTOS_SUBCARPETA = 3;       // una subcarpeta que no contesta en el plazo se vuelve a pedir, hasta 3 veces en total
   const PLAZO_LISTAR_MS = 180000;      // la primera entrada al recorrer una carpeta: Chrome la lee entera antes de contestar
   const PLAZO_DISCO_MS = 20000;         // pedirle un archivo a Chrome (getFile), o sondear el disco: un disco cortado puede no contestar nunca
   const ERRORES_LECTURA = ['NotFoundError', 'NotReadableError'];
@@ -2420,7 +2421,23 @@
               const r = await conPlazoDisco(it.next(), primera && !prefijo);
               if (r.done) break;
               const h = r.value;
-              if (h.kind === 'directory') { if (CARPETAS_DEL_SISTEMA.test(h.name)) continue; await recorrer(h, prefijo + h.name + '/'); continue; }
+              if (h.kind === 'directory') {
+                if (CARPETAS_DEL_SISTEMA.test(h.name)) continue;
+                // Una subcarpeta que no contesta a tiempo se vuelve a pedir desde cero (dos veces más): un disco externo
+                // ocupado (el antivirus, otra tarea) o que se está despertando tarda, y no por eso está cortado. Lo que
+                // alcanzó a listar el intento fallido se descarta, para no contar dos veces.
+                const sub = prefijo + h.name + '/';
+                for (let intento = 1; ; intento++) {
+                  const nE = entradas.length, claves = new Set(carpetas.keys());
+                  try { await recorrer(h, sub); break; }
+                  catch (e) {
+                    entradas.length = nE;
+                    for (const k of [...carpetas.keys()]) if (!claves.has(k)) carpetas.delete(k);
+                    if (!e.plazo || intento >= INTENTOS_SUBCARPETA) throw e;
+                  }
+                }
+                continue;
+              }
               if (window.PierriDisco.esArchivoDeCarpeta(h.name)) {
                 const c = prefijo.replace(/\/$/, '') || '.';
                 if (!carpetas.has(c)) carpetas.set(c, { dir, nombres: [] });
