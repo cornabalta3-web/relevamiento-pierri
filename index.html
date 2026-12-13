@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-AFyuO29Fo3JceZwljNzX8sYYuyNiaHedceCoq5wLLfk=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-tyY9GdYM4QVaui499OyGdrj//2C1PxCT8jHgJMXa79A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-AFyuO29Fo3JceZwljNzX8sYYuyNiaHedceCoq5wLLfk=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-759VD8djo31ppMteAayoQ1boi+6cKJUqAWiAdl5HoL8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -254,7 +254,6 @@ details.que-es{font-size:12.5px} details.que-es>summary{cursor:pointer;color:var
 .titulo-inter{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .interruptor{display:inline-flex;border:1px solid var(--linea2);border-radius:99px;overflow:hidden;background:var(--blanco)}
 .interruptor a{padding:6px 14px;font-size:13px;text-decoration:none;color:var(--texto)}
-.interruptor a[aria-current="page"]{background:var(--marca);color:#fff;font-weight:600}
 .barra.rayada>div{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.42) 0 3px,transparent 3px 7px)}
 .cifra-media{font-family:var(--letra);font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em}
 .tarjeta.clicable:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
@@ -466,10 +465,11 @@ body.mapa-completo{overflow:hidden}
 /* Los bloques de cada pantalla. Van al final para pisar lo de arriba sin reescribirlo. */
 
 /* ═══ RESUMEN ═══ */
-/* «¿Son elegibles?»: la respuesta arriba (tres cifras y una barra), debajo el mapa a la izquierda y, a la derecha, los
-   departamentos, lo que todavía puede cambiar y el acierto de la planilla; al pie, una línea con lo que afina la respuesta.
-   Los colores del resultado: rs-c-e celeste, rs-c-n rojo, rs-c-s gris; en cada uno, controlado oscuro con ✓, leído lleno y
-   estimado rayado sobre su tinte. Las clases llevan «rs-» para no chocar con las de otras pantallas. */
+/* «¿Son elegibles?»: arriba el título y la píldora del criterio; tres tarjetas en fila (elegibles, no elegibles, sin
+   fecha), cada una con su ícono, la cifra, el porcentaje y la barra de su certeza; debajo el mapa a la izquierda y, a la
+   derecha, lo que no se cuenta y los departamentos; al pie, una línea con lo que afina la respuesta.
+   Los colores del resultado: rs-c-e celeste, rs-c-n rojo, rs-c-s gris; en cada uno, controlado oscuro, leído lleno, PDF
+   sin leer hueco y estimado rayado sobre su tinte. Las clases llevan «rs-» para no chocar con las de otras pantallas. */
 .rs-cuerpo{display:flex;flex-direction:column;gap:24px}
 #avisoCorte:empty{display:none}
 .rs-tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -478,42 +478,83 @@ body.mapa-completo{overflow:hidden}
 .rs-c-s{--c:var(--sin-fecha);--c-osc:var(--sin-fecha-osc);--c-tinte:var(--sin-fecha-tinte)}
 .rs-nota{margin:0;font-size:12.5px;line-height:1.45;color:var(--texto2)}
 .rs-nota a,.rs-pie a,.rs-cab a{color:var(--acento)}
-/* La respuesta */
-.rs-respuesta{padding:28px;gap:18px}
-.rs-cifras{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 56px}
-.rs-otras{display:flex;flex-wrap:wrap;gap:20px 56px}
-.rs-cifra{display:flex;flex-direction:column;gap:2px;min-width:0;color:inherit;text-decoration:none;border-radius:var(--r3);padding:6px 10px;margin:-6px -10px}
-a.rs-cifra:hover{background:var(--suave)}
-a.rs-cifra:hover .rs-n{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--c,var(--linea2))}
-a.rs-cifra:focus-visible{outline:2px solid var(--foco);outline-offset:0}
-.rs-rot{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:600;color:var(--texto-medio)}
+/* La cabecera: el título y, debajo, la píldora del criterio, que despliega la aclaración entera y la bajada. */
+.rs-titulo{display:flex;flex-direction:column;align-items:flex-start;gap:10px!important}
+.rs-crit{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:36px;padding:5px 12px 5px 10px;border-radius:99px;border:1px solid var(--linea2);background:var(--blanco);color:var(--texto2);font:500 13.5px/1.3 var(--letra);text-align:left;cursor:pointer}
+.rs-crit:not(:disabled):hover{background:var(--suave);border-color:var(--texto3);color:var(--texto)}
+.rs-crit[aria-expanded="true"]{color:var(--texto);border-color:var(--texto3)}
+.rs-crit:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.rs-crit svg.ico{width:17px;height:17px}
+.rs-crit .rs-crit-fl{width:13px;height:13px;margin-left:2px;transform:rotate(90deg);opacity:.8}
+.rs-crit[aria-expanded="true"] .rs-crit-fl{transform:rotate(-90deg)}
+.rs-crit-det{overflow:hidden;width:100%;max-width:760px}
+.rs-crit-det:not(.abierto){display:none}
+.rs-crit-in{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:var(--r2);background:var(--blanco);border:1px solid var(--linea)}
+.cab .rs-crit-in p{margin:0;font-size:13.5px;line-height:1.5;color:var(--texto-medio)}
+.cab .rs-crit-in #avisoCorte{font-size:13px;color:var(--texto2)}
+/* Las tres tarjetas: el ícono en su cuadrado (el tinte de su color), el nombre, la cifra grande en su color, el
+   porcentaje con su base, la barra de la certeza y su leyenda en cifras. Toda la tarjeta abre la lista. */
+.rs-cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rs-cifra{gap:4px;padding:20px 22px;color:inherit;text-decoration:none}
+.rs-cifra.rs-sola{grid-column:1/-1}
+a.rs-cifra{transition:border-color .15s,box-shadow .15s}
+a.rs-cifra:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--linea));box-shadow:0 2px 10px rgba(0,0,0,.06)}
+a.rs-cifra:hover .rs-n{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,var(--c) 45%,transparent)}
+a.rs-cifra:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.rs-rot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:15.5px;font-weight:700;color:var(--texto)}
 .rs-rot .tag{font-weight:600}
-.rs-cuadro{width:12px;height:12px;border-radius:3px;flex:none;background:var(--c)}
-.rs-n{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--texto)}
-.rs-grande .rs-n{font-size:68px}
+.rs-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;flex:none;background:var(--c-tinte);color:var(--c-num)}
+.rs-ic svg.ico{width:20px;height:20px;stroke-width:2}
+.rs-c-e{--c-num:var(--eleg)} .rs-c-n{--c-num:var(--no-eleg)} .rs-c-s{--c-num:var(--sin-fecha-texto)}
+.rs-n{margin-top:10px;font-size:54px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--c-num,var(--texto))}
 .rs-n.rs-raya{color:var(--texto3)}
-.rs-pct{font-size:15px;color:var(--texto2)}
-/* Qué tan firme es la cifra, con palabras: siempre a la vista, debajo del porcentaje. */
-.rs-firme{font-size:13px;line-height:1.4;color:var(--texto2);max-width:36ch} .rs-otras .rs-firme{max-width:29ch}
-@media (min-width:761px){.rs-cifras{align-items:flex-start}}
-.rs-barra{display:flex;height:28px;border-radius:8px;overflow:hidden;gap:2px}
+.rs-pct{font-size:14px;color:var(--texto2)}
+.rs-barra{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:var(--suave);box-shadow:inset 0 0 0 1px var(--linea)}
 .rs-g{display:flex;gap:2px;min-width:6px}
-.rs-t{display:flex;align-items:center;justify-content:center;min-width:3px;overflow:hidden;font-style:normal;font-size:12px;font-weight:800;line-height:1;color:#fff}
+.rs-t{display:block;min-width:3px}
 .rs-t.ctrl{background:var(--c-osc)} .rs-t.lei{background:var(--c)}
 /* El PDF que todavía no se pudo leer (el texto no alcanzó): hueco, con el borde del color de su resultado. */
 .rs-t.sinleer{background:var(--blanco);box-shadow:inset 0 0 0 2px var(--c)} .m-sinleer{background:transparent;box-shadow:inset 0 0 0 1.5px var(--cert)}
-.rs-t.est,.rs-dbarra i.est{background:repeating-linear-gradient(135deg,var(--c) 0 3px,var(--c-tinte) 3px 8px)}
-.rs-ley{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;font-size:13px;color:var(--texto2)}
-.rs-ley-cert{display:inline-flex;flex-wrap:wrap;gap:6px 18px}
-.rs-ley-cert>span{display:inline-flex;align-items:center}
-/* Dónde, a la izquierda; a la derecha, una columna con las otras tres. Sin mapa, el departamento pasa a la izquierda. */
-.rs-fila{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}
-.rs-fila.sin-mapa{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-.rs-col{display:flex;flex-direction:column;gap:24px;min-width:0}
-.rs-col>.rs-donde{flex:1}
-.rs-cab{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
-.rs-cab h2{font-size:18px;font-weight:700;letter-spacing:0}
+.rs-t.est,.rs-dbarra i.est{background:repeating-linear-gradient(135deg,var(--c) 0 3px,var(--c-tinte) 3px 7px)}
+/* La leyenda de la barra, en cifras: las mismas marcas, en chico. */
+.rs-firme{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:1.4;color:var(--texto2)}
+.rs-firme>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rs-sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none;background:var(--c)}
+.rs-sw.ctrl{background:var(--c-osc)} .rs-sw.sinleer{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.rs-sw.est{background:repeating-linear-gradient(135deg,var(--c) 0 2px,var(--c-tinte) 2px 5px)}
+/* Dónde, a la izquierda; a la derecha, la tarjeta de lo que no se cuenta y los departamentos (y, en el kit, lo que todavía
+   puede cambiar). Sin mapa, esa tarjeta pasa a la izquierda. */
+.rs-fila{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.rs-fila.sin-mapa{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rs-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.rs-cab{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.rs-cab h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;letter-spacing:0}
+.rs-cab h2 svg.ico{width:20px;height:20px}
 .rs-cab a{font-size:14px;font-weight:600}
+/* «Ir al mapa»: el botón principal de la tarjeta, grande y a la vista. */
+.rs-cab a.rs-ir-mapa{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 24px;border-radius:var(--r2);background:var(--marca);border:1px solid var(--marca);color:#fff;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}
+.rs-cab a.rs-ir-mapa svg.ico{width:20px;height:20px;stroke-width:2}
+.rs-cab a.rs-ir-mapa:hover{background:var(--marca2);border-color:var(--marca2)}
+.rs-cab a.rs-ir-mapa:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.rs-donde-cab>.rs-cab+*{margin-top:10px}
+/* La tarjeta de la derecha: lo que no se cuenta, los departamentos y el enlace a la Planilla, separados por una línea. */
+.rs-lado{gap:0;padding:20px 22px}
+.rs-lado>div:not(.oculto)~div:not(.oculto){border-top:1px solid var(--linea);margin-top:16px;padding-top:16px}
+.rs-nocuentan h2{font-size:17px;font-weight:700;letter-spacing:0}
+.rs-q{margin:2px 0 12px;font-size:13px;color:var(--texto2)}
+.rs-nc{display:flex;flex-direction:column;gap:4px}
+.rs-nc-f{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 8px;margin:0 -8px;border-radius:var(--r2);color:inherit;text-decoration:none;font-size:15px}
+a.rs-nc-f:hover{background:var(--suave)} a.rs-nc-f:hover .rs-nc-t{text-decoration:underline;text-underline-offset:3px}
+a.rs-nc-f:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.rs-nc-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--gris2);color:var(--texto2)}
+.rs-nc-ic svg.ico{width:20px;height:20px}
+.rs-nc-t{overflow-wrap:anywhere;line-height:1.3}
+.rs-nc-f b{font-size:20px;font-weight:800;color:var(--texto)}
+.rs-aplan{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--acento);text-decoration:none}
+.rs-aplan:hover{text-decoration:underline;text-underline-offset:3px}
+/* En la Planilla (web, con la planilla): «Lo que todavía puede cambiar», mudado del Resumen. */
+.sp-borde:empty{display:none}
+.sp-borde>.rs-borde.oculto{display:none}
 /* El mapa (Leaflet): cada departamento en una clase de elegibles (rs-d1 a rs-d5; rs-d0, sin expedientes), sobre el fondo
    tenue. Al tocar uno, el mapa vuela hasta él, los demás se apagan y un lienzo lleva un punto por expediente: el color es
    el resultado y la marca, la certeza (punteado estimado, lleno leído, más oscuro controlado). Los que solo tienen la
@@ -603,22 +644,46 @@ a.rs-cifra:focus-visible{outline:2px solid var(--foco);outline-offset:0}
 .rs-dep-cifras span{display:inline-flex;align-items:center;gap:6px}
 .rs-dep-cifras b{color:var(--texto);font-weight:700}
 @media (prefers-reduced-motion:reduce){.rs-pd{transition:none}}
-/* Por departamento: nombre, la barra 100 % (elegible, no elegible, sin fecha; rayado lo estimado), el % de elegibles y el total. */
-.rs-dep{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) 52px 40px 52px;align-items:center;gap:10px;font-size:14px;color:inherit;text-decoration:none;padding:6px 8px;margin:0 -8px;border-radius:8px}
-a.rs-dep:hover{background:var(--suave)}
-a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
-.rs-dep-cab{font-size:12px;color:var(--texto2);padding-top:0;padding-bottom:0}
-.rs-dep-cab span:nth-child(n+3),.rs-dep b,.rs-dep-p,.rs-dep-t{text-align:right}
-.rs-dep-p{color:var(--texto2)}
+/* Por departamento: el encabezado despliega la lista entera. Plegada, los cinco con más elegibles: el nombre y «612 · 61 %».
+   Abierta, todos, cada uno con su barra 100 % (elegible, no elegible, sin fecha; rayado lo estimado) y el total. */
+.rs-deps-cab{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:4px 8px;margin:-4px -8px 6px;width:calc(100% + 16px);border-radius:var(--r2);border:0;background:transparent;color:var(--texto);font:700 15px/1.3 var(--letra);text-align:left;cursor:pointer}
+.rs-deps-cab:not(:disabled):hover{background:var(--suave);border:0}
+.rs-deps-cab:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.rs-deps-cab svg.ico{width:20px;height:20px}
+.rs-deps-tit{flex:1;min-width:0}
+h2.rs-deps-tit{font-size:15px;font-weight:700;letter-spacing:0;margin-bottom:6px}
+.rs-deps-ver{font-size:13px;font-weight:600;color:var(--acento)}
+.rs-deps-cab .rs-deps-fl{width:14px;height:14px;color:var(--acento)}
+.rs-deps-cab[aria-expanded="true"] .rs-deps-fl{transform:rotate(90deg)}
 .rs-dep-filas{display:flex;flex-direction:column}
-.rs-dep-n{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.rs-dep b{font-weight:700;white-space:nowrap}
-.rs-dep-t{color:var(--texto2)}
-.rs-dbarra{display:flex;height:12px;border-radius:4px;overflow:hidden;gap:2px}
+.rs-dep{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;font-size:14px;color:inherit;text-decoration:none;padding:5px 8px;margin:0 -8px;border-radius:8px}
+a.rs-dep:hover{background:var(--suave)} a.rs-dep:hover .rs-dep-n{text-decoration:underline;text-underline-offset:3px}
+a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.rs-dep-n{line-height:1.25;overflow-wrap:anywhere}
+.rs-dep b{font-weight:600;white-space:nowrap;text-align:right;color:var(--texto2)}
+.rs-dep-p{color:var(--texto2);white-space:nowrap;text-align:right}
+.rs-dep-p::before{content:'· '}
+.rs-dbarra,.rs-dep-t,.rs-dep-cab{display:none}
+.rs-dbarra{height:12px;border-radius:4px;overflow:hidden;gap:2px}
 .rs-dbarra .rs-g{gap:0;min-width:3px}
 .rs-dbarra i{display:block;min-width:2px} .rs-dbarra i.lei{background:var(--c)}
-.rs-deps:not(.todos) .rs-extra{display:none}
-.rs-cab a.rs-solo-movil{display:none}
+.rs-dep-mas{display:grid;grid-template-rows:0fr;visibility:hidden}
+.rs-dep-mas-in{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+/* Abierta: la tabla entera, con la cabecera de las columnas. */
+.rs-deps.todos .rs-dep{grid-template-columns:minmax(90px,140px) minmax(0,1fr) 48px 40px 48px;gap:10px}
+.rs-deps.todos .rs-dep-cab{display:grid;font-size:12px;color:var(--texto2);padding-top:0;padding-bottom:0}
+.rs-deps.todos .rs-dep-cab span:nth-child(n+3){text-align:right}
+.rs-deps.todos .rs-dbarra{display:flex} .rs-deps.todos .rs-dep-t{display:block;color:var(--texto2);text-align:right}
+.rs-deps.todos .rs-dep b{color:var(--texto);font-weight:700}
+.rs-deps.todos .rs-dep-p::before{content:none}
+.rs-deps.todos .rs-dep-mas{grid-template-rows:1fr;visibility:visible}
+@media (prefers-reduced-motion:no-preference){
+  .rs-dep-mas{transition:grid-template-rows .26s ease,visibility 0s .26s}
+  .rs-deps.todos .rs-dep-mas{transition:grid-template-rows .26s ease,visibility 0s}
+  .rs-deps-fl,.rs-crit-fl{transition:transform .2s ease}
+  .rs-crit-det.abierto{animation:rsAbre .2s ease-out}
+  @keyframes rsAbre{from{opacity:0;transform:translateY(-4px)}}
+}
 /* Lo que todavía puede cambiar: llena en el azul de la marca para quien carga; clara para quien solo consulta. */
 .rs-borde{gap:10px}
 .rs-borde h2{font-size:15px;font-weight:600;letter-spacing:0;color:var(--texto-medio)}
@@ -645,20 +710,22 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 .rs-vacio h2{font-size:20px;font-weight:800}
 .rs-vacio p{margin:0;max-width:720px;color:var(--texto2)}
 @media (max-width:1100px){.rs-fila,.rs-fila.sin-mapa{grid-template-columns:minmax(0,1fr)} .rs-mapa-caja.sin-l{max-width:400px}}
-/* En el teléfono, todo en una columna: Elegibles arriba y las otras dos lado a lado; cinco departamentos. */
+@media (max-width:1100px){.rs-cifras{gap:12px} .rs-cifra{padding:18px} .rs-n{font-size:44px}}
+@media (max-width:640px){.rs-cifras{grid-template-columns:minmax(0,1fr)}}
+/* En el teléfono, todo en una columna; «Ir al mapa» a todo el ancho. */
 @media (max-width:760px){
-  .rs-cuerpo,.rs-col{gap:18px}
+  .rs-cuerpo,.rs-col{gap:14px}
   .rs-tarjeta{padding:18px}
-  .rs-respuesta{padding:20px;gap:16px}
-  .rs-cifras{flex-direction:column;align-items:stretch;gap:14px}
-  .rs-otras{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-  .rs-grande .rs-n{font-size:56px}
-  .rs-n{font-size:32px}
-  .rs-dep{grid-template-columns:minmax(0,1.4fr) minmax(36px,1fr) 44px 36px 44px;gap:7px}
-  .rs-deps:not(.todos) .rs-extra-movil{display:none}
-  .rs-cab a.rs-solo-movil{display:inline}
+  .rs-cifras{gap:12px}
+  .rs-cifra{padding:16px 18px}
+  .rs-n{font-size:42px;margin-top:8px}
+  .rs-deps.todos .rs-dep{grid-template-columns:minmax(0,1.4fr) minmax(36px,1fr) 44px 36px 44px;gap:7px}
   .rs-bn{font-size:38px}
-  .rs-donde .rs-cab a{font-size:13px} .rs-volver{padding:6px 10px;font-size:13px}
+  /* «‹ Toda la provincia» e «Ir al mapa» en el mismo renglón: cuando aparece el primero, nada salta. */
+  .rs-cab a.rs-ir-mapa{flex:1 1 auto;min-height:50px;padding:0 16px}
+  .rs-donde .rs-cab-acc{flex:1 1 100%;flex-wrap:nowrap}
+  .rs-donde .rs-cab>.rs-volver,.rs-donde .rs-cab-acc>.rs-volver{flex:none;min-height:50px}
+  .rs-volver{padding:6px 10px;font-size:13px}
 }
 /* ─ Fin de RESUMEN ─
    Este comentario separa los bloques: cada parte escribe solo debajo de su título,
@@ -669,14 +736,21 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
    · */
 
 /* ═══ EXPEDIENTES Y MAPA ═══ */
-/* La cabecera: el título, el interruptor Lista | Mapa (con íconos; el activo en el tinte de la marca, no lleno: el único
-   botón lleno de la pantalla es otro) y, debajo, la aclaración del criterio. */
-#v-expedientes .titulo-inter{gap:16px}
-#v-expedientes .interruptor{border-radius:var(--r2);border-color:var(--linea2);padding:3px;gap:2px}
-#v-expedientes .interruptor a{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 14px;border-radius:7px;font-size:13.5px;font-weight:600;color:var(--texto2)}
-#v-expedientes .interruptor a:hover{color:var(--texto);background:var(--suave)}
-#v-expedientes .interruptor a[aria-current="page"]{background:var(--info2);color:var(--info);font-weight:700}
-#v-expedientes .interruptor a:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+/* La cabecera: el título y el interruptor Lista | Mapa, grande y claro de que son dos maneras de ver lo mismo: dos
+   pestañas con su ícono y su palabra; la elegida, llena del azul de la marca con letra blanca; la otra, clara y con borde.
+   En el teléfono va a todo el ancho, debajo del título. Debajo, la aclaración del criterio. */
+#v-expedientes .titulo-inter{gap:12px 20px}
+#v-expedientes .interruptor{display:inline-flex;gap:6px;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+#v-expedientes .interruptor a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:124px;padding:0 20px;border-radius:var(--r2);border:1.5px solid var(--linea2);background:var(--blanco);font-size:15px;font-weight:700;color:var(--texto);text-decoration:none}
+#v-expedientes .interruptor a svg.ico{width:20px;height:20px;stroke-width:2}
+#v-expedientes .interruptor a:hover{border-color:var(--marca);color:var(--texto);background:var(--suave)}
+#v-expedientes .interruptor a[aria-selected="true"]{background:var(--marca);border-color:var(--marca);color:#fff;cursor:default}
+#v-expedientes .interruptor a:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){#v-expedientes .interruptor a{transition:background-color .15s,border-color .15s,color .15s}}
+@media (max-width:760px){
+  #v-expedientes .interruptor{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%;width:100%}
+  #v-expedientes .interruptor a{min-width:0}
+}
 /* La aclaración va en su propio renglón, a todo el ancho (el botón del Excel queda arriba, junto al título). */
 #v-expedientes>.cab{align-items:center;row-gap:8px}
 #v-expedientes>.cab>#expAclara{flex:1 1 100%;max-width:none}
@@ -1508,6 +1582,15 @@ details.con-cuidado .acciones{margin-top:12px}
 <symbol id="ic-parcela" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 12h8V4"/></symbol>
 <symbol id="ic-datos" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
 <symbol id="ic-indice" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h1M12 8h3M9 12h1M12 12h3M9 16h1M12 16h3"/></symbol>
+<symbol id="ic-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="ic-sinfecha" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 14l4 4M14 14l-4 4"/></symbol>
+<symbol id="ic-anulado" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 18 18 6"/></symbol>
+<symbol id="ic-archivado" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></symbol>
+<symbol id="ic-excel" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 18v2h16v-2"/></symbol>
+<symbol id="ic-imprimir" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+<symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+<symbol id="ic-lista" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="ic-flecha" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 <div class="ing-fondo oculto" id="ingreso"><div class="ing-caja">
   <img class="ing-sello" id="ingSello" alt="" width="56" height="56">
@@ -1736,6 +1819,7 @@ details.con-cuidado .acciones{margin-top:12px}
         <div class="sp-aparte" id="siaAparte"></div>
         <p class="sp-nota sp-aclara" id="siaAclara"></p>
       </section>
+      <div class="sp-borde" id="siaBorde"></div>
       <div class="sp-fila">
         <section class="sp-tarjeta" id="siaCreer" aria-labelledby="hCreer"><h2 id="hCreer">¿Cuánto acierta la planilla?</h2><div class="sp-creer" id="siaCreerCuerpo"></div></section>
         <section class="sp-tarjeta" id="siaPedir" aria-labelledby="hPedir"><div class="sp-cab"><h2 id="hPedir">Pedir los PDF</h2></div>
@@ -1752,19 +1836,25 @@ details.con-cuidado .acciones{margin-top:12px}
   </section>
 
   <section class="vista oculto" id="v-resumen">
-    <!-- La respuesta primero: cuántos son elegibles, dónde están y qué puede cambiar todavía. Lo dibuja pintarMetricas; los
-         clics van delegados en esta sección (data-lista, data-dep, data-ir, data-accion). -->
-    <div class="cab"><div><h1>¿Son elegibles?</h1><p id="avisoCorte"></p></div>
-      <div class="acciones oculto" id="resAcciones"><button id="resExcel" class="sec ic" title="Todos los expedientes, sin filtros, en un archivo que abre Excel: títulos y valores en castellano, fechas dd/mm/aaaa y de dónde sale cada fila"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Bajar todo en Excel</span></button></div></div>
+    <!-- La respuesta primero: tres tarjetas (elegibles, no elegibles, sin fecha), dónde están y lo que no se cuenta. Lo
+         dibuja pintarMetricas; los clics van delegados en esta sección (data-lista, data-dep, data-ir, data-accion). -->
+    <div class="cab"><div class="rs-titulo"><h1>¿Son elegibles?</h1>
+        <button type="button" class="rs-crit oculto" id="rsCrit" data-accion="criterio" aria-expanded="false" aria-controls="rsCritDet" title="El criterio y lo que se cuenta"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-info"></use></svg><span id="rsCritTxt"></span><svg class="ico s rs-crit-fl" aria-hidden="true" focusable="false"><use href="#ic-flecha"></use></svg></button>
+        <div class="rs-crit-det" id="rsCritDet"><div class="rs-crit-in"><p id="rsCritAclara"></p><p id="avisoCorte"></p></div></div></div>
+      <div class="acciones oculto" id="resAcciones"><button id="resExcel" class="sec ic" title="Todos los expedientes, sin filtros, en un archivo que abre Excel: títulos y valores en castellano, fechas dd/mm/aaaa y de dónde sale cada fila"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-excel"></use></svg><span>Bajar todo en Excel</span></button></div></div>
     <div class="panel rs-vacio oculto" id="resumenVacio"><div class="cuerpo" id="resumenVacioCuerpo"></div></div>
     <div id="resumenCuerpo" class="rs-cuerpo">
-      <section class="rs-tarjeta rs-respuesta" id="protagonista" aria-label="La respuesta"></section>
+      <section class="rs-cifras" id="protagonista" aria-label="La respuesta"></section>
       <div class="rs-fila">
         <div class="rs-col" id="rsIzq">
           <section class="rs-tarjeta rs-donde" id="rsDonde" aria-labelledby="hDonde"></section>
         </div>
         <div class="rs-col" id="rsDer">
-          <section class="rs-tarjeta rs-deps" id="rsDeps" aria-labelledby="hDeps"></section>
+          <section class="rs-tarjeta rs-lado" id="rsLado" aria-label="Lo que no se cuenta y por departamento">
+            <div class="rs-nocuentan" id="rsNoCuentan"></div>
+            <div class="rs-deps" id="rsDeps"></div>
+            <div class="rs-aplanilla oculto" id="rsAPlanilla"></div>
+          </section>
           <section class="rs-tarjeta rs-borde" id="rsBorde" aria-labelledby="hBorde"></section>
           <section class="rs-tarjeta rs-acierto oculto" id="rsAcierto" aria-labelledby="hAcierto"></section>
         </div>
@@ -1774,7 +1864,7 @@ details.con-cuidado .acciones{margin-top:12px}
   </section>
 
   <section class="vista oculto" id="v-expedientes">
-    <div class="cab"><div><div class="titulo-inter"><h1>Expedientes</h1><div class="interruptor" role="group" aria-label="Ver como"><a href="#expedientes" data-ir-vista="expedientes" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Lista</a><a href="#mapa" data-ir-vista="mapa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</a></div></div></div>
+    <div class="cab"><div><div class="titulo-inter"><h1>Expedientes</h1><div class="interruptor" role="tablist" aria-label="Ver los expedientes como"><a href="#expedientes" role="tab" id="tabLista" data-ir-vista="expedientes" aria-selected="true" aria-controls="v-lista" tabindex="0"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-lista"></use></svg>Lista</a><a href="#mapa" role="tab" id="tabMapa" data-ir-vista="mapa" aria-selected="false" aria-controls="v-mapa" tabindex="-1"><svg class="ico" aria-hidden="true" focusable="false"><use href="#ic-mapa"></use></svg>Mapa</a></div></div></div>
       <div class="acciones"><button id="expCsv" class="sec ic" title="Un archivo que abre Excel con las filas que pasan los filtros (las de la lista y el mapa): títulos y valores en castellano, fechas dd/mm/aaaa y de dónde sale cada fila"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Bajar en Excel</span></button><button id="expImprimir" class="sec ic" title="Una hoja A4 con todo lo filtrado (no solo esta página), para llevar a las visitas: expediente, nombre, dónde queda, localidad, resultado y una columna para anotar. Sin DNI"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg><span>Imprimir la lista</span></button></div>
       <p id="expAclara"></p></div>
     <!-- Una sola barra de filtros para la lista y el mapa: lo que se elige vale para las dos (es el mismo estado). A la vista
@@ -2910,7 +3000,8 @@ function ir(v){
   VISTAS.forEach(x => { if(x !== 'mapa') $('v-' + x).classList.toggle('oculto', x !== seccion); });
   if(v !== 'mapa') salirPantallaCompleta();   // abrir un expediente desde el globo, por ejemplo, vuelve a la pantalla normal
   $('v-lista').classList.toggle('oculto', v !== 'expedientes'); $('v-mapa').classList.toggle('oculto', v !== 'mapa');
-  document.querySelectorAll('.interruptor a').forEach(a => { if(a.dataset.irVista === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  // El interruptor Lista | Mapa son pestañas: la elegida, marcada y en el orden del Tab; la otra, con las flechas.
+  document.querySelectorAll('.interruptor [role="tab"]').forEach(a => { const si = a.dataset.irVista === v; a.setAttribute('aria-selected', String(si)); a.tabIndex = si ? 0 : -1; });
   document.querySelectorAll('nav a.item').forEach(a => { const si = a.dataset.vista === v; a.classList.toggle('on', si); if(si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   // Abierto con doble clic (file://) algunos navegadores no dejan tocar la dirección: no debe cortar la navegación.
   // Lo que no es un paso de la persona reemplaza la entrada (la pantalla inicial, un desvío); un paso la agrega (conPaso).
@@ -2932,8 +3023,18 @@ function ir(v){
 const irPaso = v => conPaso(() => ir(v));
 document.querySelectorAll('nav a.item').forEach(a => a.addEventListener('click', e => { e.preventDefault(); irPaso(a.dataset.vista); }));
 document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irPaso(b.dataset.ir)));
-// El interruptor "Lista | Mapa" de Expedientes: la misma barra de filtros para las dos.
-document.querySelectorAll('[data-ir-vista]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); irPaso(a.dataset.irVista); }));
+// El interruptor "Lista | Mapa" de Expedientes: la misma barra de filtros para las dos. Son pestañas: con las flechas
+// (y Inicio y Fin) se pasa a la otra y se abre, y el foco queda en ella.
+document.querySelectorAll('[data-ir-vista]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if(a.getAttribute('aria-selected') !== 'true') irPaso(a.dataset.irVista); }));
+document.querySelectorAll('.interruptor[role="tablist"]').forEach(g => g.addEventListener('keydown', e => {
+  const tabs = [...g.querySelectorAll('[role="tab"]')], i = tabs.indexOf(document.activeElement); if(i < 0) return;
+  const j = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i + tabs.length - 1) % tabs.length
+    : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : e.key === ' ' ? i : -1;
+  if(j < 0) return;
+  e.preventDefault(); const t = tabs[j]; t.focus();
+  if(t.getAttribute('aria-selected') !== 'true') irPaso(t.dataset.irVista);
+  t.focus();
+}));
 
 /*
  * «Atrás» y «‹ Volver». Cada paso que da la persona (cambiar de pantalla, abrir una lista con filtros, un departamento
@@ -5303,7 +5404,7 @@ function contarResumen(){
   // Cada resultado partido por certeza y, aparte, el PDF que todavía no se pudo leer (el texto no alcanzó): certeza() lo da
   // por leído, pero no lo está (el pie lo cuenta «para leer» y la ficha dice «Leído: falta»).
   const vacio3 = () => ({ controlado: 0, leido: 0, estimado: 0, sinLeer: 0 });
-  const o = { T: { ELEGIBLE: vacio3(), NO_ELEGIBLE: vacio3(), SIN_DATO: vacio3() }, noAplica: 0, cerrados: 0, suspendidos: 0, leidas: 0, total: 0, nPlan: 0,
+  const o = { T: { ELEGIBLE: vacio3(), NO_ELEGIBLE: vacio3(), SIN_DATO: vacio3() }, noAplica: 0, cerrados: 0, anulados: 0, suspendidos: 0, leidas: 0, total: 0, nPlan: 0,
     borde: { eleg: 0, no: 0, est: 0, lei: 0, sinLeer: 0, ctrl: 0 }, pasos: {}, deps: new Map(), fuera: new Map(), sinDep: 0, RL: [], DP: [] };
   PASOS.forEach(p => o.pasos[p] = 0);
   for(const r of registros){
@@ -5311,7 +5412,7 @@ function contarResumen(){
     // Resolución leída: no un PDF que todavía no se pudo leer, ni una cédula (que no es una resolución).
     const res = !est && r.fuente !== 'texto_incompleto' && (!d.tipo_documento || String(d.tipo_documento).startsWith('RESOLUCION'));
     // Los que no se cuentan, aparte: anulados o archivados (la planilla) y suspendidos (la planilla o la resolución).
-    if(cerrado(d)){ if(suspendido(d)) o.suspendidos++; else o.cerrados++; }
+    if(cerrado(d)){ if(suspendido(d)) o.suspendidos++; else { o.cerrados++; if(P.estadoCerrado(d) === 'ANULADO') o.anulados++; } }
     if(est){ o.DP.push(d); o.nPlan++; } else { o.RL.push(d); if(res) o.leidas++; }
     if(!d.sigue_estimada) o.total++;
     const p = proximoPaso(r); if(p) o.pasos[p]++;
@@ -5343,9 +5444,12 @@ function pintarMetricas(){
   const cfg = config();
   $('resumenVacio').classList.toggle('oculto', !vacio); $('resumenCuerpo').classList.toggle('oculto', vacio); $('resAcciones').classList.toggle('oculto', vacio);
   pintarEscenario(o.RL, o.DP, N, vacio);
-  // La bajada, en una línea: cuántos expedientes (todos, como la Planilla y el mapa; de esos, cuántos anulados o archivados
-  // y cuántos suspendidos no se cuentan), cuántas resoluciones leídas y el criterio. Sin planilla no hay anulados ni
-  // archivados (suspendidos sí: por la resolución que suspende el trámite).
+  // La píldora del criterio, siempre a la vista: «Solo la antigüedad de la posesión · corte 01/01/2006». Despliega la
+  // aclaración entera y la bajada: cuántos expedientes (todos, como la Planilla y el mapa; de esos, cuántos anulados o
+  // archivados y cuántos suspendidos no se cuentan), cuántas resoluciones leídas y el criterio.
+  $('rsCrit').classList.toggle('oculto', vacio);
+  $('rsCritTxt').textContent = 'Solo la antigüedad de la posesión · ' + (cfg.regla === 'CORTE_FIJO' ? 'corte ' + isoATexto(cfg.fechaCorte) : 'diez años al día de hoy');
+  $('rsCritAclara').textContent = queEsElegible();
   const noCuentan = [o.cerrados && plural(o.cerrados, 'anulado o archivado', 'anulados o archivados'), o.suspendidos && plural(o.suspendidos, 'suspendido', 'suspendidos')].filter(Boolean);
   $('avisoCorte').textContent = vacio ? '' : [!SERVIDOR && origenNombre ? 'archivo ' + origenNombre : null,
     plural(o.total, 'expediente', 'expedientes') + (noCuentan.length ? ` (${noCuentan.join(' y ')} no se ${o.cerrados + o.suspendidos === 1 ? 'cuenta' : 'cuentan'})` : ''),
@@ -5360,48 +5464,83 @@ function pintarMetricas(){
           : SERVIDOR ? 'Cargá los PDF de las resoluciones en <b>Cargar y cruzar</b>; después, ahí mismo, el Padrón del Registro y el inventario de digitalizados.'
           : 'Cargá el archivo con las resoluciones leídas (el resultados.jsonl o el respaldo .json) en <b>Cargar y cruzar</b>.'}</p>
         <div class="acciones">${WEB ? '<button data-ir="planilla">Cargar la planilla de trámites</button><button class="sec" data-ir="cargar">Cargar resoluciones</button>' : '<button data-ir="cargar">Cargar resoluciones</button>'}${SERVIDOR ? '<button class="sec" data-ir="padron">Padrón del Registro</button>' : ''}</div>`;
-    $('protagonista').innerHTML = ''; quitarMapaRes(); ['rsDeps', 'rsBorde', 'rsAcierto'].forEach(id => $(id).innerHTML = ''); $('rsPie').innerHTML = '';
+    $('protagonista').innerHTML = ''; quitarMapaRes(); ['rsNoCuentan', 'rsDeps', 'rsAPlanilla', 'rsBorde', 'rsAcierto'].forEach(id => $(id).innerHTML = ''); $('rsPie').innerHTML = '';
     return;
   }
   pintarRespuesta(o, M, nPlan);
-  // Sin nada que se cuente (solo cédulas, o todo anulado), no hay dónde ni qué cambie: queda la respuesta y el pie.
-  document.querySelector('#v-resumen .rs-fila').classList.toggle('oculto', !M);
+  // Sin nada que se cuente (solo cédulas, o todo anulado), no hay dónde ni qué cambie: queda la respuesta, lo que no se
+  // cuenta y el pie.
+  const mudados = controlesEnPlanilla();
+  ubicarControles(mudados);
+  $('rsBorde').classList.toggle('oculto', !M);
   if(M){ pintarDondeResumen(o); pintarDepartamentosResumen(o); pintarBorde(o.borde); }
-  pintarAcierto(nPlan);
+  else { quitarMapaRes(); $('rsDonde').classList.add('oculto'); $('rsDeps').innerHTML = ''; document.querySelector('#v-resumen .rs-fila').classList.add('sin-mapa'); $('rsIzq').append($('rsLado')); }
+  pintarNoCuentan(o);
+  pintarAcierto(mudados ? 0 : nPlan);
+  // Lo que no tiene nada adentro no deja una tarjeta vacía.
+  const ladoVacio = !M && $('rsNoCuentan').classList.contains('oculto') && $('rsAPlanilla').classList.contains('oculto');
+  $('rsLado').classList.toggle('oculto', ladoVacio);
+  document.querySelector('#v-resumen .rs-fila').classList.toggle('oculto', ladoVacio && $('rsAcierto').classList.contains('oculto'));
   pintarPieResumen(o.pasos);
 }
 /**
- * LA RESPUESTA: las tres cifras (cada una abre su lista), una barra con los tres resultados partidos por certeza
- * (controlado oscuro con ✓, leído lleno, estimado rayado) y la aclaración del criterio.
+ * «Lo que todavía puede cambiar» y el acierto de la planilla son controles de la planilla: en la web, con la planilla
+ * cargada, viven en la pestaña Planilla de trámites (que ya trae el acierto) y el Resumen deja un enlace. En el kit y
+ * abierto suelto no hay esa pestaña: quedan en el Resumen, debajo de la columna de la derecha.
  */
+const controlesEnPlanilla = () => WEB && hayPlanilla();
+function ubicarControles(mudados){
+  const b = $('rsBorde');
+  if(mudados){ if(b.parentNode !== $('siaBorde')) $('siaBorde').append(b); }
+  else if(b.parentNode !== $('rsDer')) $('rsLado').after(b);
+  $('rsAPlanilla').classList.toggle('oculto', !mudados);
+  $('rsAPlanilla').innerHTML = mudados ? `<a href="#planilla" data-ir="planilla" class="rs-aplan">${ico('planilla')}Los controles de la planilla, en Planilla</a>` : '';
+}
+/**
+ * LA RESPUESTA: tres tarjetas en fila (Elegibles, No elegibles, Sin fecha), cada una con su ícono, la cifra grande, el
+ * porcentaje con su base y la barra de su certeza (controlado oscuro, leído lleno, PDF sin leer hueco, estimado rayado),
+ * con la leyenda debajo en cifras. Cada tarjeta abre su lista en Expedientes.
+ */
+const ICO_RES = { e: 'listo', n: 'no', s: 'sinfecha' };
 function pintarRespuesta(o, M, nPlan){
   const T = o.T, tot = k => totResumen(T[k]), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-  const noAplica = o.noAplica ? `<p class="rs-nota">${plural(o.noAplica, 'resolución leída no ordena', 'resoluciones leídas no ordenan')} la inscripción (no se cuenta${o.noAplica === 1 ? '' : 'n'}).</p>` : '';
   if(!M){
-    $('protagonista').innerHTML = `<div class="rs-cifras"><div class="rs-cifra rs-grande"><span class="rs-rot"><i class="rs-cuadro rs-c-e" aria-hidden="true"></i>Elegibles</span><span class="rs-n rs-raya">—</span></div></div>
-      <p class="rs-nota">${o.leidas ? 'Ninguna de las resoluciones leídas ordena la inscripción.' : 'Todavía no hay resoluciones leídas.'}</p>${noAplica}`;
+    $('protagonista').innerHTML = `<div class="rs-cifra rs-tarjeta rs-c-e rs-sola"><span class="rs-rot"><span class="rs-ic" aria-hidden="true">${ico('listo')}</span>Elegibles</span><span class="rs-n rs-raya">—</span>
+      <p class="rs-nota">${o.leidas ? 'Ninguna de las resoluciones leídas ordena la inscripción.' : 'Todavía no hay resoluciones leídas.'}</p></div>`;
     return;
   }
   const estE = T.ELEGIBLE.estimado;
-  // Qué tan firme es cada cifra, con palabras y a la vista (sin pasar el mouse): «324 con la resolución leída (62
-  // controladas) · 3.929 estimados con la planilla». La misma marca de la barra y de la lista (marcaDe).
-  const firmeza = x => { const lei = x.controlado + x.leido;
-    return [lei && `${miles(lei)} con la resolución leída${x.controlado ? ` (${plural(x.controlado, 'controlada', 'controladas')})` : ''}`, x.sinLeer && `${miles(x.sinLeer)} con el PDF sin leer`,
-      x.estimado && `${plural(x.estimado, 'estimado', 'estimados')} con la planilla`].filter(Boolean).join(' · '); };
-  const cifra = ([k, nombre, c], grande) => { const n = tot(k);
+  const tramo = (n, cls, titulo) => n ? `<i class="rs-t ${cls}" style="flex:${n} 1 0" title="${titulo}: ${miles(n)}"></i>` : '';
+  // La leyenda de la barra, en cifras y con la misma marca (marcaDe): lo estimado nunca pasa por firme.
+  const leyenda = (x, c) => [[x.controlado, 'ctrl', 'controlado', 'controlados'], [x.leido, 'lei', 'leído', 'leídos'], [x.sinLeer, 'sinleer', 'con el PDF sin leer', 'con el PDF sin leer'],
+    [x.estimado, 'est', 'estimado', 'estimados']].filter(([n]) => n).map(([n, k, u, v]) => `<span><i class="rs-sw ${k}" aria-hidden="true"></i>${plural(n, u, v)}</span>`).join('');
+  const tarjeta = ([k, nombre, c]) => { const n = tot(k), x = T[k];
+    const base = c === 'e' ? `${pct(n, M)} % de ${miles(M)} que se pueden evaluar` : `${pct(n, M)} % de ${miles(M)}`;
+    const dice = `${nombre}: ${miles(n)}${n ? ` (${partesCerteza(x)})` : ''}`;
     // El cartel dice de qué está hecha la cifra: lo estimado nunca pasa por firme, tampoco en No elegibles y Sin fecha.
-    return `<a href="#" class="rs-cifra${grande ? ' rs-grande' : ''}" data-lista="${k}" title="${miles(n)} de ${miles(M)} (${pct(n, M)} %)${n ? ': ' + partesCerteza(T[k]) : ''}. Ver cuáles son en Expedientes">`
-      + `<span class="rs-rot"><i class="rs-cuadro rs-c-${c}" aria-hidden="true"></i>${nombre}${grande && estE ? ' <span class="tag p-est" title="La cifra suma lo estimado con la planilla de trámites: de esos no se leyó la resolución">incluye estimados</span>' : ''}</span>`
-      + `<span class="rs-n">${miles(n)}</span><span class="rs-pct">${pct(n, M)} %${grande ? ` de ${miles(M)} que se pueden evaluar` : ''}</span>${n ? `<span class="rs-firme">${firmeza(T[k])}</span>` : ''}</a>`; };
-  const tramo = (n, cls, titulo) => n ? `<i class="rs-t ${cls}" style="flex:${n} 1 0" title="${titulo}: ${miles(n)}">${cls === 'ctrl' && n / M >= 0.05 ? '✓' : ''}</i>` : '';
-  const grupo = ([k, nombre, c]) => { const x = T[k], n = tot(k);
-    return n ? `<span class="rs-g rs-c-${c}" style="flex:${n} 1 0">${tramo(x.controlado, 'ctrl', `${nombre}, controlados`)}${tramo(x.leido, 'lei', `${nombre}, leídos sin controlar`)}${tramo(x.sinLeer, 'sinleer', `${nombre}, con el PDF sin leer (el texto no alcanzó)`)}${tramo(x.estimado, 'est', `${nombre}, estimados con la planilla`)}</span>` : ''; };
-  const haySinLeer = RES_RESUMEN.some(([k]) => T[k].sinLeer);
-  const dice = RES_RESUMEN.filter(([k]) => tot(k)).map(([k, nombre]) => `${nombre}: ${miles(tot(k))} (${partesCerteza(T[k])})`).join('. ');
-  $('protagonista').innerHTML = `<div class="rs-cifras">${cifra(RES_RESUMEN[0], true)}<div class="rs-otras">${cifra(RES_RESUMEN[1])}${cifra(RES_RESUMEN[2])}</div></div>
-    <div class="rs-barra" role="img" aria-label="${dice}.">${RES_RESUMEN.map(grupo).join('')}</div>
-    <div class="rs-ley"><span class="rs-ley-cert"><span><i class="marca m-ctrl" aria-hidden="true">✓</i>controlado</span><span><i class="marca m-lei" aria-hidden="true"></i>lleno: leído</span>${haySinLeer ? '<span><i class="marca m-sinleer" aria-hidden="true"></i>hueco: PDF sin leer</span>' : ''}${nPlan ? '<span><i class="marca m-est" aria-hidden="true"></i>rayado: estimado con la planilla</span>' : ''}</span>
-      <span>Solo la antigüedad de la posesión, según el criterio; lo demás se verifica en el trámite.</span></div>${noAplica}`;
+    return `<a href="#" class="rs-cifra rs-tarjeta rs-c-${c}" data-lista="${k}" title="${miles(n)} de ${miles(M)} (${pct(n, M)} %)${n ? ': ' + partesCerteza(x) : ''}. Ver cuáles son en Expedientes">`
+      + `<span class="rs-rot"><span class="rs-ic" aria-hidden="true">${ico(ICO_RES[c])}</span>${nombre}${c === 'e' && estE ? ' <span class="tag p-est" title="La cifra suma lo estimado con la planilla de trámites: de esos no se leyó la resolución">incluye estimados</span>' : ''}</span>`
+      + `<span class="rs-n">${miles(n)}</span><span class="rs-pct">${base}</span>`
+      + `<span class="rs-barra" role="img" aria-label="${dice}.">${n ? `<span class="rs-g rs-c-${c}" style="flex:${n} 1 0">${tramo(x.controlado, 'ctrl', `${nombre}, controlados`)}${tramo(x.leido, 'lei', `${nombre}, leídos sin controlar`)}${tramo(x.sinLeer, 'sinleer', `${nombre}, con el PDF sin leer (el texto no alcanzó)`)}${tramo(x.estimado, 'est', `${nombre}, estimados con la planilla`)}</span>` : ''}</span>`
+      + `<span class="rs-firme">${n ? leyenda(x, c) : '<span>ninguno</span>'}</span></a>`; };
+  $('protagonista').innerHTML = RES_RESUMEN.map(tarjeta).join('');
+}
+/**
+ * NO SE CUENTAN: ni elegibles ni no elegibles. Anulados, archivados y suspendidos, cada uno con su ícono y su cifra (cada
+ * uno abre Expedientes con el filtro Trámite: los anulados y los archivados van juntos en ese filtro), y las resoluciones
+ * leídas que no ordenan la inscripción (sin lista propia).
+ */
+function pintarNoCuentan(o){
+  const arch = o.cerrados - o.anulados, ver = 'Ver en Expedientes', juntos = ' (el filtro trae juntos los anulados y los archivados)';
+  const fila = (n, ic, nombre, lista, titulo) => !n ? '' : lista
+    ? `<a href="#" class="rs-nc-f" data-lista="${lista}" title="${titulo}"><span class="rs-nc-ic" aria-hidden="true">${ico(ic)}</span><span class="rs-nc-t">${nombre}</span><b>${miles(n)}</b></a>`
+    : `<div class="rs-nc-f" title="${titulo}"><span class="rs-nc-ic" aria-hidden="true">${ico(ic)}</span><span class="rs-nc-t">${nombre}</span><b>${miles(n)}</b></div>`;
+  const filas = fila(o.anulados, 'anulado', o.anulados === 1 ? 'Anulado' : 'Anulados', 'TRAM:ANULADO_ARCHIVADO', `Trámites que la planilla registra como anulados. ${ver}${arch ? juntos : ''}`)
+    + fila(arch, 'archivado', arch === 1 ? 'Archivado' : 'Archivados', 'TRAM:ANULADO_ARCHIVADO', `Trámites que la planilla registra como archivados. ${ver}${o.anulados ? juntos : ''}`)
+    + fila(o.suspendidos, 'suspendido', o.suspendidos === 1 ? 'Suspendido' : 'Suspendidos', 'TRAM:SUSPENDIDO', `Trámites suspendidos, por la planilla o por la resolución que los suspende. ${ver}`)
+    + fila(o.noAplica, 'resol', o.noAplica === 1 ? 'Resolución que no ordena la inscripción' : 'Resoluciones que no ordenan la inscripción', null, 'Resoluciones leídas que no ordenan la inscripción: no se cuentan');
+  $('rsNoCuentan').classList.toggle('oculto', !filas);
+  $('rsNoCuentan').innerHTML = filas ? `<h2 id="hNoCuentan">No se cuentan</h2><p class="rs-q">Ni elegibles ni no elegibles.</p><div class="rs-nc">${filas}</div>` : '';
 }
 /**
  * DÓNDE: un mapa de verdad (Leaflet, el mismo del mapa grande), con el fondo tenue. En la provincia, cada departamento
@@ -5442,8 +5581,8 @@ function pintarDondeResumen(o){
   // Los de un departamento que no está entre los del dibujo (un nombre mal escrito o de otra provincia): tampoco están en el mapa.
   const dibujados = new Set(F2 ? F2.caminos.map(c => c.clave) : []); R.sinDibujo = 0; for(const y of deps.values()) if(!dibujados.has(y.clave)) R.sinDibujo += y.n;
   $('rsDonde').classList.toggle('oculto', !hay); document.querySelector('#v-resumen .rs-fila').classList.toggle('sin-mapa', !hay);
-  // Con el mapa, a la izquierda; sin él, el departamento ocupa su lugar.
-  if(hay){ $('rsIzq').append($('rsDonde')); $('rsDer').prepend($('rsDeps')); } else { $('rsIzq').append($('rsDeps')); quitarMapaRes(); return; }
+  // Con el mapa, a la izquierda; sin él, la tarjeta de lo que no se cuenta y los departamentos ocupa su lugar.
+  if(hay){ $('rsIzq').append($('rsDonde')); $('rsDer').prepend($('rsLado')); } else { $('rsIzq').append($('rsLado')); quitarMapaRes(); return; }
   // Sin ningún elegible, una sola clase en el tono más claro («ninguno»).
   const elegs = F2.caminos.map(c => (deps.get(c.clave) || {}).e || 0), max = Math.max(0, ...elegs);
   const cortes = cortesDepartamentos(elegs), k = cortes.length + 1, tonos = max ? TONOS_CLASE[k] : [1];
@@ -5708,7 +5847,8 @@ function pintarCabDonde(){
   if(!y){
     const { cortes, tonos, max } = R, k = cortes.length + 1;
     const clases = Array.from({ length: k }, (_, j) => `<span data-clase="${j + 1}" data-desde="${j ? cortes[j - 1] + 1 : 0}" data-hasta="${j < k - 1 ? cortes[j] : k === 1 ? max : ''}"><i class="rs-sw rs-d${tonos[j]}" aria-hidden="true"></i>${max ? rotuloClase(j + 1, cortes, max) : 'ninguno'}</span>`).join('');
-    cab.innerHTML = `<div class="rs-cab"><h2 id="hDonde">Dónde</h2><span class="rs-cab-acc"><button class="sec rs-volver rs-encuadrar oculto" data-accion="provincia" title="Volver a ver toda la provincia">‹ Toda la provincia</button><a href="#mapa" data-accion="mapa-grande">Abrir el mapa grande</a></span></div>
+    // «Ir al mapa», grande y a la vista: abre el mapa grande con toda la provincia (con un departamento abierto, con ese).
+    cab.innerHTML = `<div class="rs-cab"><h2 id="hDonde">${ico('mapa')}Dónde están los elegibles</h2><span class="rs-cab-acc"><button class="sec rs-volver rs-encuadrar oculto" data-accion="provincia" title="Volver a ver toda la provincia">‹ Toda la provincia</button><a href="#mapa" class="rs-ir-mapa" data-accion="mapa-grande" title="El mapa grande, con calles y parcelas: toda la provincia, sin filtros">${ico('mapa')}Ir al mapa</a></span></div>
       <div class="rs-ley-mapa"><b>Elegibles por departamento${R.hayEst ? ' (incluye estimados)' : ''}:</b>${clases}${R.hayVacio ? '<span data-clase="0"><i class="rs-sw rs-d0" aria-hidden="true"></i>sin evaluables</span>' : ''}</div>`;
     // Los que no tienen departamento no están en este mapa (los que tienen parcela se ven en el mapa grande): se dice.
     if(nota) nota.textContent = (R.mapa ? 'Tocá un departamento para ver sus expedientes.' : 'Sin conexión, el mapa no se acerca ni muestra los expedientes.')
@@ -5720,7 +5860,7 @@ function pintarCabDonde(){
   const p = R.polis.get(R.dep), G = prepararGrupos(y), hay = t => y.ub.some(u => u.ce === t);
   const cifra = (n, cls, uno, varios) => `<span class="rs-c-${cls}"><i class="rs-pto" aria-hidden="true"></i><b>${miles(n)}</b> ${n === 1 ? uno : varios}</span>`;
   const marca = (cls, t) => `<span><i class="rs-pto rs-m-${cls}" aria-hidden="true"></i>${t}</span>`;
-  cab.innerHTML = `<div class="rs-cab"><button class="sec rs-volver" data-accion="provincia" title="Volver a toda la provincia (Esc)">‹ Toda la provincia</button><a href="#mapa" data-accion="mapa-dep" title="El mapa con calles y parcelas, con este departamento${y.fuera.n ? `. Trae también ${fraseFuera(y.fuera)}` : ''}">Abrir en el mapa grande</a></div>
+  cab.innerHTML = `<div class="rs-cab"><button class="sec rs-volver" data-accion="provincia" title="Volver a toda la provincia (Esc)">‹ Toda la provincia</button><a href="#mapa" class="rs-ir-mapa" data-accion="mapa-dep" aria-label="Ir al mapa con ${esc(p ? p.nombre : depLindo(y.nombre))}" title="El mapa con calles y parcelas, con este departamento${y.fuera.n ? `. Trae también ${fraseFuera(y.fuera)}` : ''}">${ico('mapa')}Ir al mapa</a></div>
     <h2 id="hDonde">${esc(p ? p.nombre : depLindo(y.nombre))}</h2>
     <p class="rs-dep-cifras">${cifra(y.e, 'e', 'elegible', 'elegibles')}${cifra(y.no, 'n', 'no elegible', 'no elegibles')}${cifra(y.s, 's', 'sin fecha', 'sin fecha')}</p>
     <div class="rs-ley-mapa">${hay('estimado') ? marca('est', 'estimado con la planilla') : ''}${hay('sinLeer') ? marca('sinleer', 'PDF sin leer') : ''}${hay('leido') ? marca('lei', 'leído') : ''}${hay('controlado') ? marca('ctrl', 'controlado') : ''}${G.burbujas.length ? '<span><i class="rs-burb-ley" aria-hidden="true"></i>burbuja: expedientes sin parcela (todos los resultados), en el punto de su localidad o al costado, con una línea hasta él</span>' : ''}${G.sinUbicar ? `<span class="rs-sin-ubicar">${miles(G.sinUbicar)} sin ubicar</span>` : ''}${G.fuera ? `<span class="rs-sin-ubicar" data-fuera="${G.fuera}" title="La parcela cae en otro departamento: no se dibuja${G.fuera === 1 ? '' : 'n'} acá. Conviene controlar la cuenta.">${miles(G.fuera)} con la parcela en otro departamento</span>` : ''}${G.fueraLoc ? `<span class="rs-sin-ubicar" data-fuera-loc="${G.fueraLoc}" title="La localidad que se encontró con ese nombre está en otro departamento: no se dibuja${G.fueraLoc === 1 ? '' : 'n'} acá.">${miles(G.fueraLoc)} con la localidad en otro departamento</span>` : ''}</div>`;
@@ -6088,23 +6228,25 @@ function fraseFuera(f){
     : [nf && plural(nf, q[0], q[1]), plural(f.doc, 'documento que va', 'documentos que van') + ' con la estimación de su expediente'].filter(Boolean).join(' y '));
 }
 /**
- * POR DEPARTAMENTO: los 8 con más elegibles (5 en el teléfono), cada uno con su barra 100 % (lleno: leído; rayado:
- * estimado), cuántos elegibles tiene, qué parte son de sus evaluables y cuántos evaluables.
+ * POR DEPARTAMENTO: los 5 con más elegibles a la vista (la cifra y qué parte son de sus evaluables) y, plegada, la lista
+ * entera: al abrirla, cada fila suma su barra 100 % (lleno: leído; rayado: estimado) y cuántos evaluables tiene.
  */
 const elegDep = x => x.ELEGIBLE[0] + x.ELEGIBLE[1];
 function pintarDepartamentosResumen(o){
   const lista = [...o.deps.values()].sort((a, b) => elegDep(b) - elegDep(a) || b.n - a.n || a.nombre.localeCompare(b.nombre)), n = lista.length;
   const barra = x => RES_RESUMEN.map(([k, , c]) => { const [f, e] = x[k]; return f + e ? `<span class="rs-g rs-c-${c}" style="flex:${f + e} 1 0">${f ? `<i class="lei" style="flex:${f} 1 0"></i>` : ''}${e ? `<i class="est" style="flex:${e} 1 0"></i>` : ''}</span>` : ''; }).join('');
-  const fila = (x, i) => { const nom = depLindo(x.nombre), e = x.ELEGIBLE[0] + x.ELEGIBLE[1], no = x.NO_ELEGIBLE[0] + x.NO_ELEGIBLE[1], s = x.SIN_DATO[0] + x.SIN_DATO[1];
+  const fila = x => { const nom = depLindo(x.nombre), e = x.ELEGIBLE[0] + x.ELEGIBLE[1], no = x.NO_ELEGIBLE[0] + x.NO_ELEGIBLE[1], s = x.SIN_DATO[0] + x.SIN_DATO[1];
     const est = x.ELEGIBLE[1] + x.NO_ELEGIBLE[1] + x.SIN_DATO[1], f = o.fuera.get(x.nombre) || { n: 0, doc: 0 };
     // Sin Leaflet la fila abre la lista de Expedientes, no un mapa: el cartel lo dice.
     const fuera = f.n ? `. ${window.L ? 'El mapa grande' : 'La lista'} trae también ${fraseFuera(f)}` : '';
-    return `<a href="#" class="rs-dep${i >= 8 ? ' rs-extra' : ''}${i >= 5 ? ' rs-extra-movil' : ''}" data-dep="${esc(x.nombre)}" title="Ver ${esc(nom)} en ${window.L ? 'el mapa' : 'Expedientes'}: ${plural(e, 'elegible', 'elegibles')}, ${plural(no, 'no elegible', 'no elegibles')} y ${miles(s)} sin fecha${est ? ` (${plural(est, 'estimado', 'estimados')} con la planilla)` : ''}${fuera}">`
+    return `<a href="#" class="rs-dep" data-dep="${esc(x.nombre)}" title="Ver ${esc(nom)} en ${window.L ? 'el mapa' : 'Expedientes'}: ${plural(e, 'elegible', 'elegibles')}, ${plural(no, 'no elegible', 'no elegibles')} y ${miles(s)} sin fecha${est ? ` (${plural(est, 'estimado', 'estimados')} con la planilla)` : ''}${fuera}">`
       + `<span class="rs-dep-n">${esc(nom)}</span><span class="rs-dbarra" aria-hidden="true">${barra(x)}</span><b>${miles(e)}</b><span class="rs-dep-p">${Math.round(e / x.n * 100)} %</span><span class="rs-dep-t">${miles(x.n)}</span></a>`; };
-  const ver = n > 5 ? `<a href="#" data-accion="deps-todos" class="${n <= 8 ? 'rs-solo-movil' : ''}" aria-expanded="${depsTodos}">${depsTodos ? 'Ver menos' : `Ver los ${n}`}</a>` : '';
-  $('rsDeps').classList.toggle('todos', depsTodos);
-  $('rsDeps').innerHTML = `<div class="rs-cab"><h2 id="hDeps">Por departamento</h2>${ver}</div>`
-    + (n ? `<div class="rs-dep-filas"><div class="rs-dep rs-dep-cab" aria-hidden="true"><span></span><span></span><span>elegibles</span><span></span><span>exp.</span></div>${lista.map(fila).join('')}</div>` : '<p class="rs-nota">Todavía no hay expedientes con departamento.</p>')
+  const c = $('rsDeps'); c.classList.toggle('todos', depsTodos && n > 0);
+  const ver = depsTodos ? 'Ver menos' : n > 5 ? `Ver los ${n}` : 'Ver el detalle';
+  c.innerHTML = (n ? `<button type="button" class="rs-deps-cab" data-accion="deps-todos" aria-expanded="${depsTodos}" aria-controls="rsDepsLista">${ico('lista')}<span class="rs-deps-tit" id="hDeps">Por departamento</span><span class="rs-deps-ver">${ver}</span>${ico('flecha', 's rs-deps-fl')}</button>`
+      + `<div class="rs-dep-filas" id="rsDepsLista"><div class="rs-dep rs-dep-cab" aria-hidden="true"><span></span><span></span><span>elegibles</span><span></span><span>exp.</span></div>${lista.slice(0, 5).map(fila).join('')}`
+      + (n > 5 ? `<div class="rs-dep-mas"><div class="rs-dep-mas-in">${lista.slice(5).map(fila).join('')}</div></div>` : '') + '</div>'
+    : '<h2 class="rs-deps-tit" id="hDeps">Por departamento</h2><p class="rs-nota">Todavía no hay expedientes con departamento.</p>')
     + (o.sinDep && n ? `<p class="rs-nota">${plural(o.sinDep, 'expediente', 'expedientes')} sin departamento.</p>` : '');
 }
 /**
@@ -6184,7 +6326,8 @@ $('v-resumen').addEventListener('click', e => {
   else if(t.dataset.accion === 'provincia'){ if(MAPA_RES.dep) cerrarDepMapa({ porTeclado: e.detail === 0 }); else encuadrarRes(true); }
   else if(t.dataset.accion === 'mapa-dep'){ const y = MAPA_RES.deps.get(MAPA_RES.dep); if(y) verDepartamentoEnMapa(y.nombre); }
   else if(t.dataset.accion === 'deps-todos'){ depsTodos = !depsTodos; $('rsDeps').classList.toggle('todos', depsTodos);
-    t.textContent = depsTodos ? 'Ver menos' : `Ver los ${$('rsDeps').querySelectorAll('a.rs-dep').length}`; t.setAttribute('aria-expanded', String(depsTodos)); }
+    const n = $('rsDeps').querySelectorAll('a.rs-dep').length; t.querySelector('.rs-deps-ver').textContent = depsTodos ? 'Ver menos' : n > 5 ? `Ver los ${n}` : 'Ver el detalle'; t.setAttribute('aria-expanded', String(depsTodos)); }
+  else if(t.dataset.accion === 'criterio'){ const abrir = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', String(abrir)); $('rsCritDet').classList.toggle('abierto', abrir); }
 });
 // «Bajar todo en Excel»: todos los expedientes, sin los filtros de Expedientes.
 $('resExcel').addEventListener('click', () => descargar('\ufeff' + planillaExcel(ordenar(registros)), `expedientes_todos_${hoyArchivo()}.csv`, 'text/csv;charset=utf-8'));
@@ -7013,7 +7156,7 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-ubic
  */
 function abrirLista(filtros){ return conPaso(() => {
   guardados = null; vaciarFiltros();
-  for(const x of String(filtros).split('+')){ if(x.startsWith('INSC:')) $('fInsc').value = x.slice(5); else ponerFiltro(x); }
+  for(const x of String(filtros).split('+')){ if(x.startsWith('INSC:')) $('fInsc').value = x.slice(5); else if(x.startsWith('TRAM:')) $('fTram').value = x.slice(5); else ponerFiltro(x); }
   marcarChips(); pagina = 0; pintarFiltrado(); ir('expedientes');
 }); }
 /**
@@ -7121,7 +7264,8 @@ function pintarPlanilla(){
       .concat(porInsc.SIN ? [parte('SIN', 'sin nombre para cruzar', 'sin nombre para cruzar')] : []).join(' · ')
     + `. El cruce es por nombre: antes de dar uno por no inscripto, falta confirmarlo.${puedeCargar() ? ' <a href="#" data-ir="cargar">Más en Cargar y cruzar</a>' : ''}`;
 }
-['siaReparto','siaPadronCuerpo'].forEach(id => $(id).addEventListener('click', e => { const t = e.target.closest('[data-lista]'), b = e.target.closest('[data-ir]');
+// «Lo que todavía puede cambiar» (#siaBorde) viene del Resumen: en la web, con la planilla, vive acá.
+['siaReparto','siaPadronCuerpo','siaBorde'].forEach(id => $(id).addEventListener('click', e => { const t = e.target.closest('[data-lista]'), b = e.target.closest('[data-ir]');
   if(t){ e.preventDefault(); abrirLista(t.dataset.lista); } else if(b){ e.preventDefault(); irPaso(b.dataset.ir); } }));
 /**
  * Lo que se está viendo, para abrir con Excel (en la web, el kit y el modo suelto, siempre con los filtros puestos):
