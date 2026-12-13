@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-sg84qu5wUgargVckA5FFYDKACaQfZEV5/gMrI+XTZr8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-hIP76jYlAXScY7vhFHvdXFmebAunTMmBiOSxAugdwb4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -383,7 +383,7 @@ button.boton-ver{cursor:pointer}
 .rv-pie{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .rv-pie>.mini{flex:1 1 180px}
 .revision .controles{gap:8px 10px}
-.detalle .sabe dd button{padding:3px 9px;font-size:12px;margin-left:6px}
+.detalle .sabe dd button,.detalle .ficha-datos dd button{padding:3px 9px;font-size:12px;margin-left:6px}
 .clicable{cursor:pointer;transition:box-shadow .12s,border-color .12s}
 tr.rc-resalte td{background:var(--ambar2)!important;transition:background .4s}
 .clicable:hover{border-color:var(--acento);box-shadow:0 2px 8px rgba(0,69,127,.12)}
@@ -764,7 +764,6 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #filas .fila-desde{margin-top:5px;color:var(--texto2);font-size:12.5px}
 .anio-aprox{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--texto3)}
 #filas .fila-reg{margin-top:3px;color:var(--texto2);font-size:12px}
-.ficha-reg{margin:8px 0 0;font-size:13px;color:var(--texto2)} .ficha-reg span{color:var(--texto-medio);font-weight:600}
 /* El número de expediente es un botón: abre la ficha (con el teclado también). */
 #filas button.nro{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:4px;min-height:0}
 #filas button.nro:hover{text-decoration:underline;text-underline-offset:3px}
@@ -791,9 +790,9 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #pagNums .pag-n{min-width:34px;height:34px;padding:0 9px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 #pagNums .pag-n.on{background:var(--info2);border-color:var(--info);color:var(--info);font-weight:800}
 #pagNums .pag-salto{padding:0 2px}
-/* La ficha (debajo de su fila): un filete de la marca a la izquierda. Arriba el expediente chico, el nombre grande, el
-   lugar y «Ver en el mapa»; el recuadro del resultado y, al lado, los tres pasos; «Lo que sigue», una sola acción;
-   «De dónde sale cada dato», plegado; al pie, el control. */
+/* La ficha (debajo de su fila): un filete de la marca a la izquierda. Arriba el expediente chico, el nombre grande y
+   «Ver en el mapa»; el recuadro del resultado y, al lado, el Registro; «Lo que sigue», una sola acción; los datos, cada
+   uno con su fuente; al pie, el control. */
 #filas td.detalle{padding:18px 22px 22px;box-shadow:inset 3px 0 0 var(--marca)}
 #filas .ficha-cab{gap:14px;margin:0}
 #filas .ficha-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 16px;flex-wrap:wrap}
@@ -801,16 +800,20 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #filas .ficha-quien .fq-exp{display:block;font-size:13px;color:var(--texto2);font-weight:600}
 #filas .ficha-quien h3{font-size:21px;line-height:1.25;margin-top:2px;letter-spacing:-.01em}
 #filas .ficha-quien .mini{display:block;margin-top:3px;font-size:12.5px}
-#filas .ficha-quien .ficha-donde{margin:5px 0 0;font-size:14px;color:var(--texto);overflow-wrap:anywhere}
-#filas .ficha-quien .ficha-donde>span{color:var(--texto2);font-weight:600}
 #filas td.col-sec .donde{color:var(--texto);overflow-wrap:anywhere}
 #filas .sin-col-lugar .donde{display:block;margin-top:2px;color:var(--texto2)}
 .gl-donde{color:var(--texto)}
 #filas .ficha-mapa{margin:0}
 #filas .ficha-mapa .ver-en-mapa{font-size:13.5px;font-weight:600;white-space:nowrap;padding:4px 0}
-#filas .sin-mapa{margin:-6px 0 0}
-/* El resultado y los pasos, lado a lado; en lo angosto, uno debajo del otro. */
-#filas .ficha-res-fila{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center}
+/* El resultado y el Registro, lado a lado; en lo angosto, uno debajo del otro. */
+#filas .ficha-res-fila{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:stretch}
+/* El Registro: gris y rotulado, nunca en rojo (el rojo es de No elegible). */
+#filas .reg-caja{flex:1 1 220px;max-width:340px;min-width:0;display:flex;flex-direction:column;gap:3px;border:1px solid var(--linea2);border-radius:var(--r3);padding:12px 16px;background:var(--blanco)}
+#filas .reg-caja .rg-rot{font-size:12px;font-weight:600;color:var(--texto2)}
+#filas .reg-caja .rg-est{font-size:18px;font-weight:800;line-height:1.25;color:var(--texto)}
+#filas .reg-caja.rg-nada .rg-est{color:var(--texto2)}
+#filas .reg-caja .rg-det{font-size:12.5px;line-height:1.45;color:var(--texto2);overflow-wrap:anywhere}
+#filas .res-caja .rc-aclara{margin:6px 0 0;font-size:12px;color:var(--texto2)}
 /* El color del resultado (--c, y --ct para el texto) y la marca de certeza: los usan la ficha y el globo del mapa. */
 .res-caja,.gl-exp{--c:var(--sin-fecha);--ct:var(--sin-fecha-texto)}
 .rc-e{--c:var(--eleg);--ct:var(--eleg-texto)} .rc-n{--c:var(--no-eleg);--ct:var(--no-eleg-texto)} .rc-b{--c:var(--borde);--ct:var(--borde-texto)}
@@ -846,15 +849,6 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #filas .fecha-manda .fm-fecha{display:block;font-size:15px;color:var(--texto)}
 #filas .fecha-manda .fm-fecha b{font-weight:800}
 #filas .fecha-manda .mini{display:block;margin-top:4px;font-size:12.5px;line-height:1.45}
-/* Los pasos numerados: hechos, llenos; lo que falta, el número en un círculo punteado; con dudas, en ámbar. */
-#filas .escalera{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;flex:1 1 220px;min-width:0}
-#filas .escalera .esc{display:flex;align-items:center;gap:9px;padding:0;border:0;border-radius:0;background:none;color:var(--texto2);font-size:13.5px;font-weight:600}
-#filas .escalera .pf-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px dashed var(--linea2);font-size:12px;font-weight:800;flex:none;color:var(--texto2)}
-#filas .escalera .pf-t .mini{display:block;font-weight:500;font-size:12px}
-#filas .escalera .esc.hecho{color:var(--texto)}
-#filas .escalera .esc.hecho .pf-n{border:2px solid var(--marca);background:var(--marca);color:#fff}
-#filas .escalera .esc.no{opacity:.75}
-#filas .escalera .esc.duda{color:var(--ambar)} #filas .escalera .esc.duda .pf-n{border-color:var(--ambar);color:var(--ambar);background:var(--ambar2)}
 /* «Lo que sigue»: una sola acción, con su botón. Lo que no tiene acción (sin resolución, anulado, sin pendientes), en gris. */
 #filas .lo-que-sigue{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;padding:13px 16px;border-radius:var(--r3);background:var(--ambar2);border:1px solid color-mix(in srgb,var(--ambar) 30%,transparent)}
 #filas .lo-que-sigue.ls-nada{background:var(--suave);border-color:var(--linea)}
@@ -865,16 +859,24 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #filas .boton-ver.sec{background:var(--blanco);color:var(--texto);border-color:var(--linea2)}
 #filas .boton-ver.sec:hover{background:var(--suave);border-color:var(--texto3)}
 #filas .revision{margin-top:12px}
-/* «De dónde sale cada dato»: una fila por fuente, con su línea; cuando dos se contradicen, la etiqueta dorada. */
+/* Lo plegado de la ficha (los documentos del expediente). */
 #filas details.sabe{margin-top:16px;padding-top:10px;border-top:1px solid var(--linea2);font-size:13px}
 #filas details.sabe>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--texto);min-height:32px;display:list-item;padding:4px 0}
 #filas details.sabe>summary::marker{color:var(--texto2)}
 #filas details.sabe[open]>summary{margin-bottom:6px}
 #filas details.sabe>summary:focus-visible{outline:2px solid var(--foco);outline-offset:2px;border-radius:4px}
-#filas details.sabe dl{gap:0 16px}
-#filas details.sabe dt,#filas details.sabe dd{padding:8px 0;border-top:1px solid var(--linea)}
+/* Los datos del expediente, a la vista: un renglón por dato, con su fuente al lado (una etiqueta chica y gris). */
+#filas dl.ficha-datos{margin-top:16px;gap:0 16px;font-size:13.5px}
+#filas dl.ficha-datos dt,#filas dl.ficha-datos dd{padding:7px 0;border-top:1px solid var(--linea)}
+#filas dl.ficha-datos dt{font-weight:600}
+#filas dl.ficha-datos dd.no-hay{color:var(--texto2)}
+#filas dl.ficha-datos dd.ojo{color:var(--ambar)}
+#filas dl.ficha-datos .dice{display:block;margin-top:3px;font-size:12.5px;color:var(--texto2);font-style:italic}
+#filas dl.ficha-datos .sin-mapa{margin:0;font-size:inherit}
+.de-fuente{display:inline-block;font-size:11px;font-weight:600;line-height:1.5;color:var(--texto2);border:1px solid var(--linea2);border-radius:99px;padding:0 7px;margin-left:2px;white-space:nowrap;vertical-align:1px;font-style:normal}
+.de-fuente[title]{cursor:help}
 .tag-nc{display:inline-block;font-size:11px;font-weight:700;line-height:1.4;color:var(--dorado);background:var(--dorado2);border-radius:99px;padding:2px 9px;margin-left:4px;white-space:nowrap}
-@media (max-width:600px){#filas .rc-res{font-size:19px} #filas .ficha-quien h3{font-size:18px} #filas .res-caja{max-width:none}}
+@media (max-width:600px){#filas .rc-res{font-size:19px} #filas .ficha-quien h3{font-size:18px} #filas .res-caja,#filas .reg-caja{max-width:none} #filas dl.ficha-datos{grid-template-columns:minmax(92px,max-content) 1fr;gap:0 12px}}
 /* El mapa: alto, casi toda la pantalla (bajando un poco, el mapa y su leyenda la llenan); «Por lugar» al lado, del mismo
    alto y con su propio desplazamiento; la leyenda en una línea (se parte sola si la ventana es angosta). */
 #v-mapa .bajada-mapa{margin:0 0 10px}
@@ -1058,6 +1060,7 @@ ol.sp-pedir{list-style:none;margin:0;padding:0;display:flex;flex-direction:colum
 .fu-acc>.mini{white-space:nowrap}
 .fu-acc button.ic{display:inline-flex;align-items:center;gap:8px}
 .fuente .fu-nota{margin:0;color:var(--texto2)}
+.fuente .fu-nota:has(> #cargarTitulo:empty:only-child){display:none}
 .fuente .fu-nota #cargarSub{display:block;margin-top:4px}
 .fuente .fu-nota .origen{margin-top:6px;font-size:12.5px;gap:4px 14px}
 .fuente .origen:empty{display:none}
@@ -1389,13 +1392,13 @@ details.con-cuidado .acciones{margin-top:12px}
   <div id="errorDatos" class="error-datos oculto" role="alert"></div>
 
   <section class="vista" id="v-cargar">
-    <div class="cab"><div><h1>Cargar y cruzar</h1><p><span id="subCargar">Las tres fuentes que se cargan de vez en cuando, cada una con su último archivo.</span><span class="oculto" id="subDiscoCargar">El disco de SIPO y las tres fuentes que se cargan de vez en cuando.</span></p></div></div>
+    <div class="cab"><div><h1>Cargar y cruzar</h1></div></div>
     <!-- El disco de SIPO (solo la web y solo el administrador): el diagnóstico gratis, en la computadora del disco. Lo
          dibuja pintarDisco con lo que avisa pierri_web.js (el evento pierri-disco): cuatro pasos con su estado, la cifra de
          lo mirado con Pausar/Seguir, los problemas y el resumen plegados, y lo que se usa poco en «Más opciones». Sus
          textos e ids los controla pruebas/prueba_panel_disco.js: acá cambia solo el aspecto y el orden. -->
     <div class="panel caja ancha oculto" id="cajaDisco"><div class="cabp disco-cab"><div class="disco-tit"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></svg></span><div class="disco-tit-t"><h2>Disco de SIPO</h2><span class="sub" id="discoSub"></span></div></div><span class="disco-pill" id="discoPill"></span></div><div class="cuerpo">
-      <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">De los PDF no se sube nada y no se usa la IA. Lo mirado se guarda cifrado en este navegador y en el sistema (GitHub), para verlo desde otra computadora de administración; del disco no se cambia nada. <span id="discoPerfil"><b>Solo en el perfil de Chrome «Relevamiento»</b>, sin otras páginas de github.io abiertas en ese perfil: comparten el permiso para leer la carpeta.</span></p></div>
+      <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">Sin IA y sin subir los PDF; lo mirado se guarda cifrado. <span id="discoPerfil"><b>Solo en el perfil de Chrome «Relevamiento»</b>, sin otras páginas de github.io abiertas en ese perfil.</span></p></div>
       <ol class="disco-pasos" aria-label="Pasos del diagnóstico">
         <li class="dp" id="discoPaso1"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>1. Elegir la carpeta del disco</span><span class="dp-d" id="discoCarpeta"></span><div class="dp-acc" id="discoPaso1Acc"><span class="disco-carpeta-acc" id="discoCarpetaAcc"><button id="btnDiscoCarpeta">Elegir la carpeta del disco</button><a href="#" class="mini" id="discoOtraManera">¿Chrome no deja elegir la carpeta?</a></span></div></li>
         <li class="dp" id="discoPaso2"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>2. Mirar una muestra</span><span class="dp-d"></span></li>
@@ -1403,9 +1406,9 @@ details.con-cuidado .acciones{margin-top:12px}
         <li class="dp" id="discoPaso4"><span class="dp-ic" aria-hidden="true"></span><span class="dp-t"><span class="sr dp-est"></span>4. Pegar el resumen en el chat</span><span class="dp-d"></span></li>
       </ol>
       <div class="msg oculto" id="discoAlternativa">
-        <div><b>La otra manera de elegir la carpeta.</b> Primero probá con la subcarpeta donde están los PDF, con <span id="discoAltBoton">«Elegir la carpeta del disco»</span>. Si Chrome tampoco la deja, se puede elegir así, con dos cosas para saber antes:</div>
-        <div style="margin-top:6px">1. Chrome pregunta «¿Deseas cargar … archivos a este sitio?» (en algunas computadoras dice «subir»). <b>No se sube nada</b>: los archivos se leen en esta computadora. Hay que tocar <b>«Cargar»</b>: el botón marcado es «Cancelar», y Enter cancela. La pregunta sale después de que Chrome cuenta todos los archivos, así que puede tardar unos minutos.</div>
-        <div style="margin-top:4px">2. Elegida así, la carpeta hay que <b>volver a elegirla cada vez</b> que se abre la web y después de cada desconexión del disco. Lo ya mirado no se pierde.</div>
+        <div><b>La otra manera de elegir la carpeta.</b> Primero probá con la subcarpeta de los PDF, con <span id="discoAltBoton">«Elegir la carpeta del disco»</span>. Si Chrome tampoco la deja:</div>
+        <div style="margin-top:6px">1. Chrome pregunta «¿Deseas cargar … archivos?» (o «subir»). <b>No se sube nada</b>. Tocá <b>«Cargar»</b>: el marcado es «Cancelar», y Enter cancela. Puede tardar unos minutos en preguntar.</div>
+        <div style="margin-top:4px">2. Así elegida, hay que <b>volver a elegirla cada vez</b> que se abre la web o se desconecta el disco. Lo mirado no se pierde.</div>
         <div class="acciones" style="margin-top:8px"><button id="btnDiscoInput">Elegir la carpeta de esta otra manera</button><button class="sec" id="btnDiscoAltCerrar">Cerrar</button></div>
       </div>
       <div class="disco-avance">
@@ -1425,7 +1428,7 @@ details.con-cuidado .acciones{margin-top:12px}
            La dibuja pintarDocsDisco con lo que avisa pierri_web.js (fotoDisco().documentos). -->
       <section class="disco-docs oculto" id="discoDocs" aria-labelledby="discoDocsT">
         <div class="dd-cab"><div><h3 id="discoDocsT">Los documentos de cada expediente, leídos por texto</h3>
-          <p class="mini">Una pasada aparte, gratis y sin IA, sobre lo ya mirado: corta cada expediente en documentos (boletos, cesiones, recibos, boletas, facturas, actas…) y anota de cada uno el tipo, las fechas y en qué página está. Del disco vuelve a abrir solo las páginas con texto. <b>No cambia el resultado de ningún expediente</b>: lo que encuentra es una propuesta para revisar, en la ficha de cada uno (Expedientes).</p></div>
+          <p class="mini">Gratis y sin IA, sobre lo ya mirado: tipo, fechas y página de cada documento. <b>No cambia ningún resultado</b>; se ve en la ficha.</p></div>
           <span class="disco-pill" id="discoDocsPill"></span></div>
         <div class="da-fila"><p id="discoDocsEstado" class="disco-estado" role="status" aria-live="polite"></p><div class="acciones da-acc"><button id="btnDocsCorrer">Leer los documentos</button><button class="sec oculto" id="btnDocsPausar">Pausar</button></div></div>
         <div class="da-barra oculto" id="discoDocsBarra" role="progressbar" aria-label="Expedientes con los documentos leídos" aria-valuemin="0"><i></i></div>
@@ -1438,21 +1441,20 @@ details.con-cuidado .acciones{margin-top:12px}
            pintarOjo con lo que devuelve window.PIERRI_WEB.disco.revision(). -->
       <details class="disco-mas disco-ojo oculto" id="discoOjo"><summary>Revisar a ojo <span id="discoOjoSub"></span></summary>
         <div class="ojo-cuerpo">
-          <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">Las páginas se leen del disco y se ven <b>solo en esta computadora</b>: no se suben a ningún lado ni van a la IA. Las respuestas se guardan cifradas en el sistema; al resumen va solo el recuento.</p></div>
-          <p class="mini" id="ojoAyuda">Antes de gastar en IA, ver si lo que encontró el texto es de verdad. Son unos casos de lo ya mirado, siempre los mismos. En cada uno, tocá «Ver la página», mirala y contestá.</p>
+          <div class="disco-candado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p class="mini">Las páginas se ven <b>solo en esta computadora</b>, sin IA. Las respuestas se guardan cifradas; al resumen, solo el recuento.</p></div>
+          <p class="mini" id="ojoAyuda"></p>
           <div class="msg oculto" id="ojoMensaje" role="status"></div>
           <div id="ojoGrupos"></div>
         </div>
       </details>
       <details class="disco-mas" id="discoMas"><summary>Más opciones <span>· otra carpeta, el listado de SIPO, borrar</span></summary>
         <div class="disco-mas-cuerpo">
-          <p class="mini">Borrar no toca el disco: lo mirado se vuelve a mirar, gratis. Mientras se mira, estas opciones esperan a la pausa.</p>
           <div class="acciones" id="discoMasAcc"><button class="sec" id="btnDiscoListado">Cargar el listado de SIPO (opcional)</button><button class="sec" id="btnDiscoBorrar" aria-controls="discoBorrarCaja" aria-expanded="false">Borrar el diagnóstico…</button></div>
           <div class="msg disco-borrar oculto" id="discoBorrarCaja" role="group" aria-labelledby="discoBorrarT">
-            <p id="discoBorrarT"><b>¿Dónde lo borro?</b> Se pierde lo mirado, la carpeta elegida, el listado de SIPO, el resumen y las respuestas de la revisión a ojo. El disco no se toca.</p>
+            <p id="discoBorrarT"><b>¿Dónde lo borro?</b> Se pierde lo mirado, la carpeta, el listado, el resumen y las respuestas. El disco no se toca.</p>
             <ul>
-              <li><b>Solo en esta computadora:</b> lo guardado en el sistema queda y se vuelve a traer.<span id="discoBorrarPend"></span></li>
-              <li><b>En esta computadora y en el sistema:</b> se borra también lo guardado en GitHub; las otras computadoras de administración lo borran cuando abran esta pantalla.</li>
+              <li><b>Solo en esta computadora:</b> lo del sistema se vuelve a traer.<span id="discoBorrarPend"></span></li>
+              <li><b>En esta computadora y en el sistema:</b> también en GitHub y, al abrir esta pantalla, en las otras computadoras.</li>
             </ul>
             <div class="acciones"><button class="sec peligro" id="btnDiscoBorrarAca">Solo en esta computadora</button><button class="sec peligro" id="btnDiscoBorrarSistema">En esta computadora y en el sistema</button><button class="sec" id="btnDiscoBorrarNo">Cancelar</button></div>
           </div>
@@ -1469,7 +1471,7 @@ details.con-cuidado .acciones{margin-top:12px}
         <div class="fu-cab"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><h2>Resoluciones en PDF</h2></div>
         <p class="ultimo" id="ultPdf"></p>
         <div class="fu-cifra" id="cifraPdf"></div>
-        <p class="mini fu-nota"><span id="cargarTitulo">También se pueden soltar los PDF sobre esta tarjeta.</span></p>
+        <p class="mini fu-nota"><span id="cargarTitulo"></span></p>
         <div class="fu-pie"><div class="fu-enlace"><button class="enlace" id="btnArchivos" aria-expanded="false" aria-controls="detPdf">Qué aportó cada archivo</button></div><div class="fu-acc"><button class="sec ic" id="cargar" aria-label="Cargar resoluciones en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Cargar</span></button></div></div>
       </div>
       <div class="panel fuente" id="cajaPadron">
@@ -1481,15 +1483,15 @@ details.con-cuidado .acciones{margin-top:12px}
       <div class="panel fuente" id="cajaInventario">
         <div class="fu-cab"><span class="fu-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg></span><h2>Inventario de digitalizados</h2></div>
         <p class="ultimo" id="ultInv"></p>
-        <div class="fu-cifra" id="cifraInv"><p id="invVacio" class="mini" style="margin:0">Es el CSV de expedientes digitalizados que manda la UEST.</p></div>
+        <div class="fu-cifra" id="cifraInv"><p id="invVacio" class="mini" style="margin:0">El CSV de la UEST.</p></div>
         <div class="fu-pie"><div class="fu-enlace"><button class="enlace oculto" id="verInv" aria-expanded="false" aria-controls="detInv">Ver el detalle</button></div><div class="fu-acc"><button class="sec ic" id="btnInventario" title="Reemplaza al del mismo formato" aria-label="Cargar el inventario de digitalizados (.csv)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Cargar</span></button></div></div>
       </div>
     </div>
     <!-- El detalle de cada fuente, a lo ancho, debajo de las tarjetas: se abre con el enlace de su tarjeta. -->
     <div class="panel det-fuente oculto" id="detPdf"><div class="cabp"><h2>Resoluciones en PDF: qué aportó cada archivo</h2><span class="sub" id="subArchivos"></span></div><div class="cuerpo">
       <div class="origen" id="origen"></div>
-      <div class="zona" id="zonaPdf" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span class="zona-txt"><strong>Arrastrá acá los PDF, o tocá «Cargar» en la tarjeta</strong><span id="cargarSub">Resoluciones sueltas, expedientes completos o tomos: se ubica y se lee la resolución que ordena la inscripción. Un archivo cargado dos veces se ignora.</span></span></div>
-      <div class="acciones oculto" id="cargarCarpeta"><span class="mini">¿Son muchos? <a href="#" id="elegirCarpeta">Elegí la carpeta entera</a>: los que ya estaban se saltean, así que si se corta, se vuelve a elegir y sigue.</span></div>
+      <div class="zona" id="zonaPdf" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span class="zona-txt"><strong>Arrastrá acá los PDF, o tocá «Cargar» en la tarjeta</strong><span id="cargarSub">Resoluciones sueltas, expedientes completos o tomos.</span></span></div>
+      <div class="acciones oculto" id="cargarCarpeta"><span class="mini"><a href="#" id="elegirCarpeta">Elegir una carpeta entera</a> (lo ya cargado se saltea)</span></div>
       <div class="oculto" id="panelArchivos"><div class="acciones" id="filtroArchivos">
         <button class="chip on" data-a="todos">Todos</button><button class="chip" data-a="suman">Suman expedientes nuevos</button>
         <button class="chip" data-a="repetidos">Del mismo expediente que otro</button><button class="chip" data-a="nada">No aportan nada</button></div>
@@ -1498,11 +1500,11 @@ details.con-cuidado .acciones{margin-top:12px}
     <div class="panel det-fuente oculto" id="detPadron"><div class="cabp"><h2>Padrón del Registro: el cruce</h2></div><div class="cuerpo">
       <div id="padronTarjetas"></div>
       <details class="que-es oculto" id="padronQue"><summary>¿Qué quiere decir cada estado?</summary><div class="mini que-es-cuerpo">
-        <div>Es la planilla de anotaciones de posesión del Registro General. Se cruza por nombre, solo cuando el nombre es único de los dos lados y el año cierra.</div>
-        <div><b>Inscripta</b>: la anotación existe y es definitiva. <b>Provisoria / Observada</b>: la anotación no es definitiva.</div>
-        <div><b>No figura</b>: el nombre no aparece en el Padrón cargado. Puede ser una resolución que no se inscribió o el mismo nombre escrito de otra forma: el cruce es por nombre, así que se confirma a mano.</div>
-        <div><b>Ambigua</b>: el nombre aparece más de una vez, o el año del diario no cierra con el de la resolución. Se resuelve a mano.</div>
-        <div id="padronLeyendaEst" class="oculto"><b>De la planilla</b>: los expedientes que según la planilla de trámites tienen resolución, pero todavía no la leída, se cruzan igual, por el nombre del iniciador, y van aparte, punteados. Los que según la planilla todavía no tienen resolución no se cuentan: no tienen nada que inscribir.</div>
+        <div>El cruce es por nombre: solo cuando el nombre es único de los dos lados y el año cierra.</div>
+        <div><b>Inscripta</b>: anotación definitiva. <b>Provisoria / Observada</b>: no definitiva.</div>
+        <div><b>No figura</b>: el nombre no aparece en el Padrón cargado. No prueba que no esté inscripta (puede estar escrito de otra forma).</div>
+        <div><b>Ambigua</b>: el nombre aparece más de una vez, o el año no cierra.</div>
+        <div id="padronLeyendaEst" class="oculto"><b>De la planilla</b>: los estimados con resolución se cruzan por el nombre del iniciador y van aparte, punteados. Los que no tienen resolución no se cuentan.</div>
       </div></details>
     </div></div>
     <div class="panel det-fuente oculto" id="detInv"><div class="cabp"><h2>Inventario de digitalizados: el detalle</h2></div><div class="cuerpo">
@@ -1518,10 +1520,10 @@ details.con-cuidado .acciones{margin-top:12px}
           <div class="tabla-scroll" style="max-height:560px;overflow:auto"><table><thead><tr><th>Localidad</th><th class="num" style="text-align:right">Con resolución</th><th class="num" style="text-align:right">Total</th></tr></thead><tbody id="invLocalidades"></tbody></table></div></div>
       </div>
       <div class="mini que-es-cuerpo">
-        <div><b>Con resolución</b>: la UEST escaneó la resolución (estado "Solo resolución" o "Resolución+Cuerpo"). Son las que el sistema puede clasificar; el resto solo tiene el cuerpo del expediente digitalizado.</div>
-        <div><b>Con cuenta válida</b>: el inventario trae el número de cuenta de Rentas a 12 dígitos; con eso Catastro devuelve la parcela sin abrir el PDF. Las que no lo traen lo aportará la resolución cuando se lea.</div>
-        <div><b>Baldías</b>: Catastro dice que la parcela no tiene construcción; Pierri exige inmueble edificado, así que van al final de la cola.</div>
-        <div><b>Dos formatos de CSV</b>: el de expedientes digitalizados (con el estado de la resolución y la cuenta) y el del SUAC (iniciador, DNI, fecha de ingreso). Se pueden cargar los dos; se fusionan por número de expediente. Un CSV nuevo reemplaza al anterior del mismo formato y se combina con el del otro.</div>
+        <div><b>Con resolución</b>: la UEST escaneó la resolución («Solo resolución» o «Resolución+Cuerpo»).</div>
+        <div><b>Con cuenta válida</b>: la cuenta de Rentas a 12 dígitos, para ubicarla en Catastro sin abrir el PDF.</div>
+        <div><b>Baldías</b>: sin construcción, según Catastro; van al final de la cola.</div>
+        <div><b>Dos formatos de CSV</b>: el de digitalizados y el del SUAC; se juntan por expediente. Uno nuevo reemplaza al del mismo formato.</div>
       </div>
       </div></details>
     </div></div>
@@ -1544,15 +1546,15 @@ details.con-cuidado .acciones{margin-top:12px}
     <div id="siaProgreso" class="mini"></div>
     <div class="panel sp-vacia oculto" id="siaVacia"><div class="cuerpo">
       <h2>Todavía no se cargó la planilla</h2>
-      <p>La planilla de trámites (SIA), un expediente por fila. Con la fecha de ingreso menos la antigüedad declarada al iniciar el trámite, <b>estima</b> si cada expediente es elegible o no elegible por la antigüedad de la posesión, según el criterio en uso, sin abrir un PDF. Cuando se lee la resolución, manda la lectura.</p>
-      <div class="acciones" id="siaVaciaAcc"><button id="btnSIAVacia">Cargar planilla (.xlsx)</button><span class="mini">Se lee en esta computadora y se guarda cifrada; la ven todos los usuarios.</span></div>
-      <p class="mini oculto" id="siaVaciaConsulta">La carga el administrador: cuando esté, acá se ve qué estima y cuánto acierta.</p>
+      <p>Con la fecha de ingreso menos la antigüedad declarada, <b>estima</b> si cada expediente es elegible o no elegible por la antigüedad de la posesión, según el criterio en uso. Cuando se lee la resolución, manda la lectura.</p>
+      <div class="acciones" id="siaVaciaAcc"><button id="btnSIAVacia">Cargar planilla (.xlsx)</button><span class="mini">Se guarda cifrada; la ven todos los usuarios.</span></div>
+      <p class="mini oculto" id="siaVaciaConsulta">La carga el administrador.</p>
     </div></div>
     <div class="sp-cuerpo oculto" id="siaCuerpo">
       <section class="sp-tarjeta sp-reparto" id="siaReparto" aria-labelledby="hReparto">
         <h2 class="sp-rot" id="hReparto"><i class="sp-cuadro" aria-hidden="true"></i>Elegibles según la planilla <span class="tag p-est" title="Fecha de ingreso menos la antigüedad declarada: no se leyó la resolución">Estimado</span></h2>
         <div class="sp-cifra" id="siaCifra"></div>
-        <p class="sp-nota" id="siaBajada">Fecha de ingreso menos la antigüedad declarada al iniciar el trámite. Cuando se lee la resolución, manda la lectura.</p>
+        <p class="sp-nota" id="siaBajada">Fecha de ingreso menos la antigüedad declarada.</p>
         <div class="sp-barra" id="siaBarra" role="img"></div>
         <div class="sp-partes" id="siaLeyenda"></div>
         <div class="sp-aparte" id="siaAparte"></div>
@@ -1560,10 +1562,10 @@ details.con-cuidado .acciones{margin-top:12px}
       </section>
       <div class="sp-fila">
         <section class="sp-tarjeta" id="siaCreer" aria-labelledby="hCreer"><h2 id="hCreer">¿Cuánto acierta la planilla?</h2><div class="sp-creer" id="siaCreerCuerpo"></div></section>
-        <section class="sp-tarjeta" id="siaPedir" aria-labelledby="hPedir"><div class="sp-cab"><h2 id="hPedir">Pedir los PDF</h2><span>En este orden, el mismo de la lista</span></div>
+        <section class="sp-tarjeta" id="siaPedir" aria-labelledby="hPedir"><div class="sp-cab"><h2 id="hPedir">Pedir los PDF</h2></div>
           <ol class="sp-pedir" id="siaPedirCuerpo"></ol>
           <div class="acciones"><button id="btnSIALista" class="ic" title="Un archivo que abre Excel, sin nombres ni DNI: para pedir los PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Bajar la lista</span></button></div>
-          <p class="sp-nota">Con la columna «Para qué». El resto, desde Expedientes, filtrando por lugar.</p></section>
+</section>
       </div>
       <section class="sp-tarjeta sp-ubic" id="siaCatastro" aria-labelledby="hUbic">
         <div class="sp-ubic-fila"><div class="sp-ubic-txt"><h2 id="hUbic">Ubicación</h2><div id="siaCatastroCuerpo"></div></div>
@@ -1670,7 +1672,7 @@ details.con-cuidado .acciones{margin-top:12px}
   </section>
 
   <section class="vista oculto" id="v-config">
-    <div class="cab"><div><h1>Configuración</h1><p id="configSub">El criterio de antigüedad vale para todos los usuarios: al cambiarlo se guarda y se recalcula todo al instante, sin volver a leer los PDF.</p></div></div>
+    <div class="cab"><div><h1>Configuración</h1><p id="configSub"></p></div></div>
     <div class="panel" id="panelCriterio"><div class="cabp"><h2>Criterio de antigüedad</h2><span class="sub" id="subCriterio">vale para todos los usuarios</span></div><div class="cuerpo">
       <div class="criterio-uso"><p class="criterio-frase" id="fraseCriterio"></p><p class="mini">Elegible es solo el requisito de antigüedad de la posesión, según este criterio; los demás requisitos de la ley se verifican en el trámite.</p></div>
       <div class="controles">
@@ -1687,7 +1689,7 @@ details.con-cuidado .acciones{margin-top:12px}
           <div class="grupo" style="flex:1;min-width:240px"><label for="tokenWeb">Permiso de GitHub (token, empieza con github_pat_)</label><input id="tokenWeb" type="password" autocomplete="off"></div>
           <button id="btnToken" class="sec">Guardar en esta computadora</button><button id="btnOlvidarToken" class="sec">Olvidar</button>
         </div>
-        <p class="mini" style="margin:0">Sirve para guardar cambios y queda solo en esta computadora. Si vence o se filtra, revocalo en GitHub y cargá uno nuevo.</p>
+        <p class="mini" style="margin:0">Queda solo en esta computadora. Si vence o se filtra, revocalo en GitHub.</p>
       </div>
     </div>
     <div class="panel solo-admin oculto" id="panelUsuarios"><div class="cabp"><h2>Usuarios y perfiles</h2><span class="sub" id="subUsuarios">consulta ve y baja la lista · revisión corrige · administración configura</span></div>
@@ -1705,7 +1707,7 @@ details.con-cuidado .acciones{margin-top:12px}
       <div class="tabla-scroll"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th class="col-acceso">Último acceso</th><th>Estado</th><th></th></tr></thead><tbody id="tablaUsuarios"></tbody></table></div>
     </div>
     <div class="panel solo-admin oculto" id="panelAuditoria"><div class="cabp"><h2>Auditoría</h2><button class="sec" id="btnAuditoria" style="padding:5px 10px;font-size:12px">Ver los últimos movimientos</button></div>
-      <div class="tabla-scroll" style="max-height:340px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th><th class="col-sec">Origen</th></tr></thead><tbody id="tablaAuditoria"><tr><td colspan="5" class="vacio">Tocá el botón para cargarlos.</td></tr></tbody></table></div>
+      <div class="tabla-scroll" style="max-height:340px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th><th class="col-sec">Origen</th></tr></thead><tbody id="tablaAuditoria"><tr><td colspan="5" class="vacio">—</td></tr></tbody></table></div>
     </div>
     <div class="panel" id="panelApp"><div class="cabp"><h2>Lectura con IA (Claude, de Anthropic)</h2><span class="sub" id="subApp"></span></div><div class="cuerpo">
       <div class="controles">
@@ -1716,14 +1718,14 @@ details.con-cuidado .acciones{margin-top:12px}
       <p class="mini oculto" id="subControlIA" style="margin:0 0 8px"></p>
       <div class="acciones oculto" id="filaInstr"><button class="sec" id="btnInstr">Cargar instrucciones de la IA</button><span class="mini" id="subInstr"></span></div>
       <input id="fileInstr" type="file" accept=".json,application/json" class="oculto">
-      <p class="mini" style="margin:0" id="textoApp">Sin clave se lee solo por texto, gratis. Con clave, lo que el texto no resuelve lo lee la IA. La clave queda solo en esta computadora, en config.json.</p>
+      <p class="mini" style="margin:0" id="textoApp">Sin clave, solo por texto (gratis). La clave queda en esta computadora, en config.json.</p>
       <!-- Lo que vuelve a leer todo o borra la base: plegado. En la web no existe (los dos botones llevan sin-permiso). -->
       <details class="que-es con-cuidado" id="conCuidado"><summary>Con cuidado: volver a leer todo o empezar de cero</summary>
         <div class="acciones"><button id="btnReleer" class="sec">Volver a leer todo</button><button id="btnVaciar" class="sec peligro">Empezar de cero</button></div></details>
     </div></div>
     <div class="panel solo-admin" id="panelRespaldo"><div class="cabp"><h2>Copia de respaldo</h2></div><div class="cuerpo">
       <div class="acciones"><button id="expJson" class="sec solo-admin" title="Todo lo cargado, sin filtros y con los datos personales: para guardarlo aparte o pasarlo a la versión instalada en una computadora">Copia de respaldo completa (.json)</button></div>
-      <p class="mini" style="margin:0">Todo lo cargado, con los datos personales: guardalo en un lugar seguro.</p>
+      <p class="mini" style="margin:0">Lleva datos personales: guardala en un lugar seguro.</p>
     </div></div>
   </section>
 </main>
@@ -3316,11 +3318,10 @@ function aplicarPerfil(){
     ['btnReleer','btnVaciar'].forEach(id => { const e = $(id); if(e) e.classList.add('sin-permiso'); });
     $('panelApp').classList.toggle('sin-permiso', !puede.administrar);
     $('filaInstr').classList.remove('oculto');
-    $('textoApp').innerHTML = 'Sin clave se lee solo por texto, gratis. La IA se usa <b>solo con estos dos botones</b> y solo con las que tienen su PDF guardado; antes de empezar dice cuántas son. «Controlar con IA» vuelve a leer las leídas por texto y compara las dos lecturas. La clave queda solo en esta computadora, cifrada con tu contraseña.';
-    $('cargarSub').textContent = 'Se leen en esta computadora y se guardan cifrados, con el PDF original. Un archivo cargado dos veces se ignora. También entra acá la copia de respaldo (.json) de la versión instalada.';
+    $('textoApp').innerHTML = 'La IA se usa <b>solo con estos botones</b>, y antes dice cuántas son. La clave queda en esta computadora, cifrada.';
+    $('cargarSub').textContent = 'Resoluciones sueltas, expedientes completos o tomos, o la copia de respaldo (.json). Se guardan cifrados.';
     $('panelToken').classList.toggle('oculto', !puede.administrar);
     $('cajaDisco').classList.toggle('oculto', !puedeDisco());   // el disco: solo el administrador
-    $('subDiscoCargar').classList.toggle('oculto', !puedeDisco()); $('subCargar').classList.toggle('oculto', puedeDisco());
     $('subToken').textContent = YO.web_token ? 'cargado en esta computadora' : 'falta: sin él no se pueden guardar cambios';
     const optAdmin = document.querySelector('#nuRol option[value="admin"]'); if(optAdmin) optAdmin.remove();
     // Revisión todavía no corrige en la web: el permiso de GitHub queda solo en la computadora del administrador.
@@ -3392,17 +3393,16 @@ function pintarDisco(f){
     // con un PDF por cara de hoja es uno solo.
     ? `<b>«${esc(f.carpeta.nombre || 'sin nombre')}»</b>` + (f.archivos != null ? ` · ${miles(f.expedientes)} ${f.expedientes === 1 ? 'expediente' : 'expedientes'} (${miles(f.pdfs)} PDF`
       + (f.archivos !== f.pdfs ? `, ${miles(f.archivos)} archivos` : '') + ')' : '')
-      + (f.listado ? ', con el listado de SIPO' : ', sin el listado de SIPO (opcional, en «Más opciones»)')
-      + (f.enEstaVisita ? '' : f.carpeta.tipo === 'lista' ? ' · elegida de la otra manera: hay que volver a elegirla' : f.sinDiscoAca ? ' · <b>el disco está en otra computadora</b>: acá se ve lo guardado en el sistema' : ' · «Seguir» vuelve a pedir el permiso para leerla')
-    : 'Se elige una vez: después, «Seguir» pide el permiso de nuevo y saltea lo ya mirado.'
-      + (est === 'sin_llave' && YO && !YO.web_token ? ' <b>Falta el permiso de GitHub en esta computadora</b>: cargalo en Configuración antes de elegir la carpeta (la primera vez se guarda ahí la llave para cifrar lo mirado).' : '');
+      + (f.listado ? ', con el listado de SIPO' : '')
+      + (f.enEstaVisita ? '' : f.carpeta.tipo === 'lista' ? ' · elegida de la otra manera: hay que volver a elegirla' : f.sinDiscoAca ? ' · <b>el disco está en otra computadora</b>: acá se ve lo guardado en el sistema' : '')
+    : (est === 'sin_llave' && YO && !YO.web_token ? '<b>Falta el permiso de GitHub en esta computadora</b>: cargalo en Configuración antes de elegir la carpeta.' : '');
   pasoDisco(1, f.carpeta ? 'hecho' : 'curso');
   // «Elegir la carpeta» va en el paso 1 hasta que haya una; después, «Elegir la carpeta otra vez» va en «Más opciones».
   // Sin el disco en esta computadora (lo mirado vino del sistema), el botón sigue a la vista: es como se mira desde acá.
   const lugarCarpeta = f.carpeta && !f.sinDiscoAca ? $('discoMasAcc') : $('discoPaso1Acc');
   if($('discoCarpetaAcc').parentElement !== lugarCarpeta) lugarCarpeta.prepend($('discoCarpetaAcc'));
   $('discoListado').classList.toggle('oculto', !f.listado);
-  if(f.listado) $('discoListado').textContent = `Listado de SIPO cargado: ${miles(f.listado.filas)} expedientes` + (f.listado.sin_expediente ? ` (${miles(f.listado.sin_expediente)} filas sin un expediente que se pueda leer)` : '') + '. Se cruza al armar el resumen, también con lo ya mirado.';
+  if(f.listado) $('discoListado').textContent = `Listado de SIPO cargado: ${miles(f.listado.filas)} expedientes` + (f.listado.sin_expediente ? ` (${miles(f.listado.sin_expediente)} filas sin un expediente que se pueda leer)` : '') + '.';
   // ── Pasos 2 a 4: la muestra, todo el disco y el resumen para el chat ──
   const r = f.resumen;
   const pctTodo = f.modo === 'todo' && f.total ? f.hechos / f.total : f.expedientes ? Math.min(f.mirados, f.expedientes) / f.expedientes : 0;
@@ -3411,7 +3411,7 @@ function pintarDisco(f){
   const pct = x => Math.floor(x * 100).toLocaleString('es-AR') + ' %';
   if(muestraHecha) pasoDisco(2, 'hecho', '200 expedientes al azar' + (r && r.modo === 'muestra' ? `, el ${fechaDisco(r.en)}` : '') + ' · midió la velocidad');
   else if(f.modo === 'muestra' && f.carpeta && (corre || f.hechos)) pasoDisco(2, 'curso', `${corre ? 'En curso' : 'En pausa'} · ${miles(f.hechos)} de ${miles(f.total || 200)}`);
-  else pasoDisco(2, f.carpeta && f.modo === 'muestra' ? 'curso' : 'falta', '200 expedientes al azar, unos minutos: mide cuánto va a tardar todo');
+  else pasoDisco(2, f.carpeta && f.modo === 'muestra' ? 'curso' : 'falta', '200 expedientes al azar, unos minutos');
   if(todoHecho) pasoDisco(3, 'hecho', `${miles(f.total)} expedientes` + (r && r.modo === 'todo' ? `, el ${fechaDisco(r.en)}` : ''));
   else if(f.modo === 'todo' && f.carpeta) pasoDisco(3, 'curso', f.hechos ? `${corre ? 'En curso' : 'En pausa'} · ${pct(pctTodo)}` : 'Listo para empezar');
   else pasoDisco(3, 'falta', pctTodo > 0 && f.expedientes ? `Mirado: ${pct(pctTodo)} del disco` : 'Después de la muestra, en «Qué mirar»');
@@ -3428,10 +3428,9 @@ function pintarDisco(f){
   $('discoAlternativa').classList.toggle('oculto', !(discoAlt === true || ((f.alternativa || listaVieja) && discoAlt !== false)));
   document.querySelectorAll('[data-disco-modo]').forEach(b => { b.classList.toggle('on', b.dataset.discoModo === f.modo); b.disabled = ocupado || otra; });
   document.querySelectorAll('[data-disco-vel]').forEach(b => { b.classList.toggle('on', b.dataset.discoVel === f.velocidad); b.disabled = ocupado || otra; });
-  $('discoAyuda').textContent = (f.sinDiscoAca ? 'Para seguir mirando o ver una página desde esta computadora, enchufá el disco acá y elegí la carpeta (paso 1). ' : '') + (f.modo === 'muestra' ? 'Muestra rápida: 200 expedientes enteros, siempre los mismos; tarda unos minutos y mide la velocidad real. ' : tiempoTodoDisco(f))
-    + (f.velocidad === 'rapido' ? `Rápido: ${f.procesosRapido} ${f.procesosRapido === 1 ? 'proceso' : 'procesos a la vez'}, para cuando nadie usa la computadora.` : 'Despacio: un proceso, para cuando se usa la computadora.')
-    + ' Si se pausa, «Seguir» retoma donde quedó.'
-    + (f.conPlanilla ? '' : ' Sin la planilla de trámites cargada: se mira igual. El cruce con la planilla se hace al armar el resumen: si la cargás después, tocá «Armar el resumen».');
+  $('discoAyuda').textContent = (f.sinDiscoAca ? 'Para mirar desde esta computadora, enchufá el disco acá y elegí la carpeta (paso 1). ' : '') + (f.modo === 'muestra' ? '' : tiempoTodoDisco(f))
+    + (f.velocidad === 'rapido' ? `Rápido: ${f.procesosRapido} ${f.procesosRapido === 1 ? 'proceso' : 'procesos a la vez'}, con la computadora libre.` : '')
+    + (f.conPlanilla ? '' : ' Sin la planilla: si la cargás después, tocá «Armar el resumen».');
   $('btnDiscoCorrer').classList.toggle('oculto', corre);
   $('btnDiscoCorrer').disabled = ocupado || otra || !f.carpeta || listaVieja || f.sinDiscoAca;
   // «Empezar» sin nada mirado; «Seguir» con algo pendiente; con todo mirado, en segundo plano, para buscar lo nuevo.
@@ -3498,7 +3497,7 @@ function pintarDisco(f){
   // El resumen, plegado: el título con «Copiar» a la vista y el texto en «Ver el texto».
   // Viejo: mientras se mira más, o si cambió lo mirado, lo listado, el listado de SIPO o la planilla desde que se armó.
   $('discoResCaja').classList.toggle('oculto', !r && !f.mirados);
-  $('discoResPie').textContent = r ? '' : 'El resumen se arma solo al terminar la muestra o todo el disco.';
+  $('discoResPie').textContent = '';
   const vieja = !!r && (enMarcha || (!!r.firma && r.firma !== f.firma));
   const firmaR = r ? r.en + (r.ok ? ':ok' : ':no') + (vieja ? ':viejo' : '') + (f.persistente === false ? ':np' : '') : '';
   if(firmaR !== discoFirmaResumen){
@@ -3581,13 +3580,12 @@ function pintarDocsDisco(f, ocupado, otra){
   $('btnDocsPausar').textContent = f.estado === 'pausando' ? 'Pausando…' : 'Pausar';
   document.querySelectorAll('[data-docs-modo]').forEach(x => { x.classList.toggle('on', x.dataset.docsModo === d.modo); x.disabled = ocupado; });
   const todo = d.modo === 'todo' ? (d.faltaTodoMs == null ? 'Todo lo mirado: cuánto tarda lo dice la muestra. ' : d.faltaTodoMs <= 0 ? 'Todo lo mirado. '
-    : `Todo lo mirado: lo que falta lleva ${d.faltaTodoMs < 36e5 ? 'menos de una hora' : `unas ${(Math.round(d.faltaTodoMs / 36e5 * 2) / 2).toLocaleString('es-AR')} h`}, como lo ya leído. `) : 'Muestra: 200 expedientes mirados, siempre los mismos; tarda unos minutos y mide cuánto llevaría todo. ';
-  $('discoDocsAyuda').textContent = (f.sinDiscoAca ? 'Para leerlos desde esta computadora, enchufá el disco acá y elegí la carpeta (paso 1). ' : listaVieja ? 'Elegida de la otra manera, la carpeta hay que elegirla de nuevo en esta visita. ' : '')
-    + todo + `Va con la velocidad elegida arriba (${f.velocidad === 'rapido' ? 'Rápido' : 'Despacio'}); si se pausa, «Seguir» retoma donde quedó. `
-    + (d.leidos ? `En total: ${miles(d.leidos)} de ${miles(d.base)} expedientes mirados tienen sus documentos leídos`
-      + (d.sinTexto ? `; ${miles(d.sinTexto)} ${d.sinTexto === 1 ? 'página sin texto útil' : 'páginas sin texto útil'} (lo que iría a la IA, si se autoriza)` : '')
-      + (d.problemas ? `; ${miles(d.problemas)} no se pudieron leer` : '') + '. El resumen de abajo los suma (punto 15). ' : '')
-    + 'Lo leído de cada uno se ve en su ficha.';
+    : `Todo lo mirado: lo que falta lleva ${d.faltaTodoMs < 36e5 ? 'menos de una hora' : `unas ${(Math.round(d.faltaTodoMs / 36e5 * 2) / 2).toLocaleString('es-AR')} h`}. `) : '';
+  $('discoDocsAyuda').textContent = (f.sinDiscoAca ? 'Para leerlos desde esta computadora, enchufá el disco acá y elegí la carpeta (paso 1). ' : listaVieja ? 'Elegida de la otra manera, la carpeta hay que elegirla de nuevo. ' : '')
+    + todo
+    + (d.leidos ? `${miles(d.leidos)} de ${miles(d.base)} expedientes con los documentos leídos`
+      + (d.sinTexto ? `; ${miles(d.sinTexto)} ${d.sinTexto === 1 ? 'página sin texto útil' : 'páginas sin texto útil'}` : '')
+      + (d.problemas ? `; ${miles(d.problemas)} no se pudieron leer` : '') + '.' : '');
 }
 const todoMiradoDisco = f => f.modo === 'todo' && f.total > 0 && f.hechos >= f.total;
 $('btnDocsCorrer').addEventListener('click', () => accionDisco(d => d.correrDocumentos({})));
@@ -3684,8 +3682,8 @@ function pintarOjo(){
   const grupos = d.grupos.filter(g => g.casos > 0);
   const total = d.casos.length, hechos = d.casos.filter(c => c.respuesta).length;
   const ant = d.anteriores ? (d.anteriores.si || 0) + (d.anteriores.no || 0) + (d.anteriores.nose || 0) : 0;
-  $('ojoAyuda').textContent = (total ? `Antes de gastar en IA, ver si lo que encontró el texto es de verdad: ${miles(total)} casos de lo ya mirado, siempre los mismos (${miles(hechos)} contestados). En cada uno, tocá «Ver la página», mirala y contestá.`
-    : 'Todavía no hay casos para mirar: ningún expediente mirado tiene texto.')
+  $('ojoAyuda').textContent = (total ? `${miles(total)} casos, siempre los mismos (${miles(hechos)} contestados).`
+    : 'Todavía no hay casos: ningún expediente mirado tiene texto.')
     + (ant ? ` La declaración jurada ya no se busca en las páginas de la resolución: ${miles(ant)} ${ant === 1 ? 'respuesta' : 'respuestas'} de D sobre una página que ya no es la marcada quedan guardadas y se cuentan aparte en el resumen.` : '');
   $('ojoGrupos').innerHTML = grupos.map(gr => `<section class="ojo-grupo" data-ojo-g="${esc(gr.g)}"><div class="ojo-gcab"><span class="ojo-letra" aria-hidden="true">${esc(gr.g)}</span><div><h3>${esc(gr.titulo)}</h3><span class="mini" data-ojo-gsub>${esc(cabOjo(gr))}</span></div></div>`
     + `<ul class="ojo-casos">${d.casos.filter(c => c.g === gr.g).map(c => `<li class="ojo-caso${OJO.abierto === c.id ? ' abierto' : ''}" data-ojo-id="${esc(c.id)}">${filaOjo(c)}</li>`).join('')}</ul></section>`).join('');
@@ -4128,12 +4126,10 @@ function pintarCriterio(){
   // A quien no lo puede cambiar se le dice una sola vez quién lo fija (arriba, en la cabecera).
   $('subCriterio').textContent = !SERVIDOR ? 'solo en esta pestaña' : puede ? 'vale para todos los usuarios' : 'criterio en uso';
   $('configSub').textContent = !SERVIDOR ? 'Abriste el Tablero sin el programa: el criterio cambia solo lo que ves en esta pestaña.'
-    : puede ? 'El criterio vale para todos: al cambiarlo se recalcula todo al instante, sin volver a leer los PDF.'
-    : 'El criterio lo fija el administrador para todos: acá se ve cuál se usa.';
+    : puede ? '' : 'El criterio lo fija el administrador.';
   $('textoCriterio').textContent = !SERVIDOR ? 'Al cerrar la pestaña vuelve al corte del 01/01/2006 con ±12 meses de borde.'
     : !puede ? ultimo.trim()
-    : WEB ? 'Se guarda cifrado. Los demás lo ven al volver a entrar o con «Volver a traer los datos» (GitHub tarda unos minutos).' + ultimo
-    : 'Se guarda en el programa: los demás lo ven al volver a traer los datos o al recargar la página.';
+    : 'Los demás lo ven al volver a traer los datos' + (WEB ? ' (GitHub tarda unos minutos).' : '.') + ultimo;
   // Arriba, en grande, el criterio en uso. A quien no lo puede cambiar no se le muestran los campos apagados: le alcanza la frase.
   const c = CRITERIO, m = c.margenBordeMeses;
   $('fraseCriterio').innerHTML = `<b>${c.regla === 'PLAZO_MOVIL' ? 'Diez años de posesión al día de hoy' : 'Posesión anterior al ' + esc(isoATexto(c.fechaCorte))}</b>`
@@ -4832,83 +4828,93 @@ function mismaParcela(r){
 /** "elegible, estimado" o "no elegible, resolución leída": de dónde sale cada expediente, para listarlo junto a otros. */
 const resultadoYOrigen = r => { const k = marcaDe(r); return cerrado(r.derivado) ? nombreCerrado(r.derivado).toLowerCase() + ', no se cuenta' : nombreClase(cl(r.derivado)) + ', ' + (k === 'estimado' ? 'estimado' : k === 'sinLeer' ? 'PDF sin leer' : k === 'leido' ? 'leído' : r.derivado.revision && r.derivado.revision.revisado ? 'controlado a mano' : 'controlado con IA'); };
 /** Los rogantes de la resolución leída, cada uno con su DNI (o "sin DNI"), en una sola línea. */
-const rogantesTexto = r => { const l = ((r.extraido || {}).rogantes || []).map(x => `${x.apellido_nombre || 'sin nombre legible'} (${x.dni ? 'DNI ' + x.dni : 'sin DNI'})`); return l.length ? (l.length === 1 ? 'rogante: ' : 'rogantes: ') + l.join(', ') : ''; };
+const rogantesTexto = r => ((r.extraido || {}).rogantes || []).map(x => `${x.apellido_nombre || 'sin nombre legible'} (${x.dni ? 'DNI ' + x.dni : 'sin DNI'})`).join(', ');
 /**
- * "De dónde sale cada dato": un renglón por fuente (la planilla, la resolución, el inventario, Catastro y el Registro), y lo
- * que no hay se dice como tal; si dos se contradicen, una etiqueta dorada «no coincide con …». Abajo, los otros expedientes de la misma parcela (la misma cuenta).
+ * La fuente de un dato, chica y al lado del dato: «planilla SIA», «resolución, pág. 3», «Padrón del Registro», «Catastro»,
+ * «inventario», «a mano», «IA». Con el cartel (title) para el detalle, si lo hay.
  */
-function loQueSeSabe(r){
-  const d = r.derivado, g = d.geo || {}, c = g.catastro || {}, est = deLaPlanilla(r), p = r.planilla || {};
-  const fila = (t, v, falta) => `<dt>${t}</dt><dd${falta === 'rojo' ? ' class="no-coincide"' : falta ? ' class="no-hay"' : ''}>${v}</dd>`, trozos = a => a.filter(Boolean).join(' · ');
-  // Cuando dos fuentes se contradicen, la fila lo dice con una etiqueta dorada.
+const fuenteTag = (t, titulo) => `<span class="de-fuente"${titulo ? ` title="${esc(titulo)}"` : ''}>${esc(t)}</span>`;
+/** «resolución, pág. 3» o «resolución, págs. 3 a 5» (las del tomo); «(IA)» si la leyó la IA. El archivo, en el cartel. */
+function fuenteResolucion(r, mas){
+  const t = r.tomo, a = t ? (Number(t.desde) || 0) + 1 : 0, b = t ? (Number(t.hasta) || 0) + 1 : 0;
+  return fuenteTag('resolución' + (t ? (a === b ? ', pág. ' + a : `, págs. ${a} a ${b}`) : '') + (r.fuente === 'modelo' ? ' (IA)' : ''), [t ? t.archivo : r.archivo, mas].filter(Boolean).join(' · '));
+}
+/** De dónde sale la fecha de posesión: la planilla, la resolución, la IA elegida a mano o una corrección a mano. */
+function fuentePosesion(r){
+  const d = r.derivado, rev = d.revision || {}, p = r.planilla || {};
+  if(deLaPlanilla(r)) return fuenteTag('planilla SIA', `ingresó el ${isoATexto(p.fecha_ingreso) || '—'} declarando ${p.antiguedad == null ? '—' : plural(String(p.antiguedad).replace('.', ','), 'año', 'años')} de posesión: la resolución puede fijar otra fecha`);
+  if(rev.posee_desde && rev.vale === 'ia') return fuenteTag('IA', 'elegida a mano' + (rev.revisor ? ' por ' + rev.revisor : '') + ', mirando la resolución');
+  if(rev.posee_desde) return fuenteTag('a mano', 'corregida' + (rev.revisor ? ' por ' + rev.revisor : '') + ', mirando la resolución');
+  return fuenteResolucion(r, CRITERIOS[d.posesion_criterio]);
+}
+/**
+ * Los datos del expediente, a la vista y cada uno con su fuente al lado: la resolución, la cuenta, la matrícula, dónde queda,
+ * la parcela de Catastro, los rogantes, el trámite en la planilla, el inventario y el control con IA. Lo que no hay no
+ * ocupa renglón. Si dos fuentes se contradicen, la etiqueta dorada «no coincide con …». Abajo, los otros de la misma parcela.
+ */
+function datosFicha(r){
+  const d = r.derivado, g = d.geo || {}, c = g.catastro || {}, est = deLaPlanilla(r), p = r.planilla || {}, ex = r.extraido || {}, rev = d.revision || {};
+  const fila = (t, v, src, cls) => `<dt>${t}</dt><dd${cls ? ` class="${cls}"` : ''}>${v}${src ? ' ' + src : ''}</dd>`, trozos = a => a.filter(Boolean).join(' · ');
   const noCoincide = con => ` <span class="tag-nc">no coincide con ${con}</span>`, contraInv = planillaContraInventario(r);
-  const declaro = (ingreso, a) => `ingresó el ${isoATexto(ingreso) || '—'} declarando ${a == null ? '—' : String(a).replace('.', ',')} año${a === 1 ? '' : 's'} de posesión`;
-  // La planilla de trámites (solo la web: en el kit no se carga).
-  let planilla = null;
-  if(est) planilla = fila('Planilla', esc(d.posee_desde ? `el trámite ${declaro(p.fecha_ingreso, p.antiguedad)}: posee desde ${fechaPosesion(d)} (estimado)` : d.sin_estimar || 'no trae con qué estimar')
-    + `<br><span class="mini">${esc(trozos([p.estado && 'trámite: ' + p.estado, p.etapa, p.tipo_lugar, p.superficie, p.con_resolucion
-      ? 'resolución según la planilla: ' + [d.resolucion_numero && 'N° ' + d.resolucion_numero, d.resolucion_fecha && 'del ' + isoATexto(d.resolucion_fecha)].filter(Boolean).join(' ')
-      : 'la planilla no registra resolución']))}</span>${contraInv ? noCoincide('el inventario') : ''}`);
+  const PL = fuenteTag('planilla SIA'), RES = fuenteResolucion(r), INV = fuenteTag('inventario'), CAT = fuenteTag('Catastro');
+  const v = r.inventario, rojo = x => x === false;
+  const filas = [];
+  // La resolución: la leída, o la que registra la planilla (o el inventario), sin leer.
+  if(est && r.leida_aparte) filas.push(fila('Resolución', `el PDF cargado ${r.leida_aparte.tipo === 'RESOLUCION_TRAMITE' ? 'es de trámite' : r.leida_aparte.tipo === 'CEDULA_NOTIFICACION' ? 'es una cédula' : 'no se pudo leer'}: vale la estimación · <a href="#" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>`, '', 'no-hay'));
+  else if(est && cerrado(d)) filas.push(fila('Resolución', `no se pide: trámite ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`, PL, 'no-hay'));
+  else if(est){
+    const nro = [d.resolucion_numero && 'N° ' + d.resolucion_numero, d.resolucion_fecha && 'del ' + isoATexto(d.resolucion_fecha)].filter(Boolean).join(' ');
+    if(nro) filas.push(fila('Resolución', esc(nro + ' · sin leer'), PL + (v && rojo(v.resolucion_coincide) ? noCoincide('el inventario') : '')));
+    else if(contraInv) filas.push(fila('Resolución', `<b>${esc(v.nro_resolucion ? 'N° ' + v.nro_resolucion : 'una')}${escaneada(r) ? ' escaneada' : ''}</b> · sin leer`, INV + noCoincide('la planilla')));
+    else filas.push(fila('Resolución', 'todavía no hay', PL, 'no-hay'));
+  } else {
+    const nro = d.resolucion_numero ? 'N° ' + d.resolucion_numero + (d.resolucion_fecha ? ' del ' + isoATexto(d.resolucion_fecha) : '') : 'sin número legible';
+    filas.push(fila('Resolución', esc(trozos([nro, TIPO_NOMBRE[d.tipo_documento] || (d.tipo_documento ? '' : 'sin tipo'), r.fuente === 'texto_incompleto' && 'el texto del PDF no alcanzó', rev.revisado && 'controlada a mano']))
+      + (ex.posesion && ex.posesion.texto_original ? `<span class="dice">«${esc(ex.posesion.texto_original)}»</span>` : ''), RES + (v && rojo(v.resolucion_coincide) ? noCoincide('el inventario') : '')));
+  }
+  // La cuenta: la de la planilla o la de la resolución.
+  filas.push(g.cuenta_normalizada ? fila('Cuenta', esc(g.cuenta_normalizada), (est ? PL : RES) + (v && rojo(v.cuenta_coincide) ? noCoincide('el inventario') : '')) : fila('Cuenta', 'sin cuenta', '', 'no-hay'));
+  if((d.matriculas || []).length || d.titulares_registrales) filas.push(fila('Matrícula', esc(trozos([(d.matriculas || []).join(', '), d.titulares_registrales && 'titular ' + d.titulares_registrales])), RES));
+  // Dónde queda: el domicilio de la parcela (planilla o resolución); la manzana y el lote, si no los trae, de Catastro.
+  const pd = partesDonde(d), deCat = (!g.manzana && pd.manzana) || (!g.lote && pd.lote) || pd.designacion, donde = dondeTexto(d, true), sup = ex.inmueble && ex.inmueble.superficie_texto;
+  const depto = g.dep_nombre ? 'Departamento ' + depLindo(g.dep_nombre) : '';
+  filas.push(fila('Dónde queda', esc(trozos([donde, sup, depto]) || 'sin datos'), (pd.domicilio || pd.barrio || pd.localidad ? (est ? PL : RES) : '') + (deCat ? ' ' + CAT : '')));
+  // La parcela según Catastro y, si no está en el mapa, por qué (con «Ubicar en Catastro» a quien puede cargar).
+  const m = fichaMapa(r);
+  if(c.encontrada || m.abajo) filas.push(fila('Parcela', (c.encontrada ? esc(catastroTexto(c)) + (m.abajo ? '<br>' : '') : '') + m.abajo, CAT, c.encontrada ? '' : 'no-hay'));
+  if(!est && rogantesTexto(r)) filas.push(fila(((ex.rogantes || []).length === 1 ? 'Rogante' : 'Rogantes'), esc(rogantesTexto(r)), RES));
+  // El trámite en la planilla (solo la web: en el kit no se carga).
+  if(est) filas.push(fila('Trámite', esc(trozos([`ingresó el ${isoATexto(p.fecha_ingreso) || '—'}, declaró ${p.antiguedad == null ? '—' : plural(String(p.antiguedad).replace('.', ','), 'año', 'años')}`, p.estado, p.etapa, p.tipo_lugar, p.superficie])), PL));
   else if(WEB || hayPlanilla()){
     const pe = r.planilla_estimaba, ep = r.en_planilla || pe;
-    planilla = !ep ? fila('Planilla', hayPlanilla() ? 'no figura en la planilla cargada' : 'no cargada', true)
-      : fila('Planilla', esc(trozos([`el trámite ${declaro(ep.fecha_ingreso, ep.antiguedad)}`, r.en_planilla && r.en_planilla.estado && 'trámite: ' + r.en_planilla.estado, r.en_planilla && r.en_planilla.etapa]))
-        + (pe ? `<br>${esc(`estimaba posesión desde ${pe.posee_desde ? pe.posee_desde.slice(0, 4) : '—'}: ${conEstimado(nombreClase(pe.clasificacion), true)}`)}${pe.coincide === false ? noCoincide('la resolución') : pe.coincide ? ' · coincide con la resolución' : ''}` : ''));
+    if(!ep) filas.push(fila('Trámite', hayPlanilla() ? 'no figura en la planilla' : 'planilla sin cargar', '', 'no-hay'));
+    else filas.push(fila('Trámite', esc(trozos([`ingresó el ${isoATexto(ep.fecha_ingreso) || '—'}, declaró ${ep.antiguedad == null ? '—' : plural(String(ep.antiguedad).replace('.', ','), 'año', 'años')}`, r.en_planilla && r.en_planilla.estado, r.en_planilla && r.en_planilla.etapa,
+      pe && `estimaba ${pe.posee_desde ? pe.posee_desde.slice(0, 4) : '—'}: ${conEstimado(nombreClase(pe.clasificacion), true)}`])), PL + (pe && pe.coincide === false ? noCoincide('la resolución') : '')));
   }
-  // La resolución leída.
-  const rev = d.revision || {}, archivo = r.tomo ? `${r.tomo.archivo} (páginas ${(Number(r.tomo.desde) || 0) + 1} a ${(Number(r.tomo.hasta) || 0) + 1})` : r.archivo;
-  const aparte = est && r.leida_aparte, ex = r.extraido || {}, inm = ex.inmueble ? trozos([ex.inmueble.calle, ex.inmueble.numero, ex.inmueble.manzana && 'mz ' + ex.inmueble.manzana, ex.inmueble.superficie_texto]) : '';
-  const senales = (d.senales || []).filter(x => x !== 'SIN_PARCELA_CATASTRO' && x !== 'PARCELA_BALDIA').map(senal).join(' · '), dudas = conDudas(r) ? (d.revisar ? motivosEnPalabras(r).filter(t => !(r.control_ia && /^la IA leyó otra cosa/.test(t))) : []).concat(dudaPersona(r) || []).join(' · ') : '';
-  const resolucion = aparte
-    ? fila('Resolución', `ya hay un PDF de este expediente cargado, pero ${r.leida_aparte.tipo === 'RESOLUCION_TRAMITE' ? 'es una resolución de trámite: no dice desde cuándo posee' : r.leida_aparte.tipo === 'CEDULA_NOTIFICACION' ? 'es una cédula: no dice desde cuándo posee' : 'no se pudo leer' + (puedeCargar() ? ': falta leerlo con IA (Configuración)' : '')}. Mientras tanto vale la estimación. <a href="#" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>`, true)
-    : est && cerrado(d)
-    ? fila('Resolución', `no se leyó. El trámite está ${esc(d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado')} según la planilla: no se cuenta y no se pide su PDF. Si se lee su resolución, manda la lectura.`, true)
-    : est
-    ? fila('Resolución', 'todavía no se leyó; puede fijar otra antigüedad que la declarada. '
-      + (puedeCargar() ? 'Para confirmarla, subí su PDF en «Cargar y cruzar».' : 'Se confirma al leerla.'), true)
-    : fila('Resolución', esc(trozos([d.resolucion_numero ? 'N° ' + d.resolucion_numero + (d.resolucion_fecha ? ' del ' + isoATexto(d.resolucion_fecha) : '') : 'sin número legible',
-      TIPO_NOMBRE[d.tipo_documento] || (d.tipo_documento ? '' : 'no se pudo saber de qué tipo es'), r.fuente === 'texto' ? 'leída automáticamente' : r.fuente === 'modelo' ? 'leída con IA' : 'sin leer (el texto del PDF no alcanzó)',
-      rev.revisado && 'controlada a mano', archivo && 'archivo ' + archivo]))
-      + `<br><span class="mini">${esc(trozos([d.posee_desde && 'posee desde ' + fechaPosesion(d) + (CRITERIOS[d.posesion_criterio] ? ' (' + CRITERIOS[d.posesion_criterio] + ')' : ''), rogantesTexto(r),
-        inm && 'inmueble: ' + inm, (d.matriculas || []).length && 'matrícula ' + d.matriculas.join(', '), d.titulares_registrales && 'titular ' + d.titulares_registrales]))}</span>`
-      + (ex.posesion && ex.posesion.texto_original ? `<br><span class="mini">dice: «${esc(ex.posesion.texto_original)}»</span>` : '')
-      + (senales ? `<br><span class="mini">${esc(senales)}</span>` : '') + (dudas ? `<br><span class="mini c-r">con dudas: ${esc(dudas)}</span>` : ''));
-  // Catastro: la parcela por la cuenta.
-  const catastro = c.encontrada ? fila('Catastro', esc(catastroTexto(c)))
-    : c.encontrada === false ? fila('Catastro', 'no encontró la parcela de esa cuenta', true)
-    : !g.cuenta_normalizada ? fila('Catastro', 'sin cuenta para consultar' + (g.ubicacion_aproximada ? ': ubicado aproximadamente por la localidad' : ''), true)
-    : fila('Catastro', 'sin consultar', true);   // el botón «Ubicar en Catastro» va arriba, junto a «No está en el mapa»
-  // El Padrón del Registro (cruce por nombre) y el inventario de expedientes digitalizados de la UEST.
-  const i = d.inscripcion, padron = fila('Registro', esc(padronTexto(d)), !i || i.estado === 'NO_FIGURA_EN_PADRON' || i.estado === 'SIN_NOMBRE_PARA_CRUZAR' || sinResolucionPlanilla(d) || cerrado(d));
-  const v = r.inventario, contra = est ? 'la planilla' : 'la resolución', coincide = (x, que) => x === false ? ` (${que}no coincide)` : x ? ` (${que}coincide)` : '';
-  const inventarioRojo = v && (v.cuenta_coincide === false || v.resolucion_coincide === false || v.dni_coincide === false);
-  const inventario = v ? fila('Inventario', (contraInv ? `<b>${esc(v.nro_resolucion ? 'Resolución N° ' + v.nro_resolucion : 'Resolución')}${escaneada(r) ? ' escaneada' : ''}</b> · ` : '')
-      + esc(trozos([v.estado_digitalizacion, 'cuenta ' + (v.cuenta || 'sin cuenta') + coincide(v.cuenta_coincide, ''), !contraInv && 'resolución N° ' + (v.nro_resolucion || 'sin número') + coincide(v.resolucion_coincide, ''),
-      v.iniciador && 'SUAC: ' + v.iniciador + (v.dni ? ' DNI ' + v.dni : '') + coincide(v.dni_coincide, 'DNI ')]))
-      + (contraInv ? noCoincide('la planilla') : inventarioRojo ? noCoincide(contra) : ''))
-    : fila('Inventario', hayInventario() ? 'no está en el inventario cargado' : 'no cargado', true);
+  // El inventario de digitalizados de la UEST: lo que agrega (estado, SUAC) y si coincide.
+  if(v){
+    const t = trozos([v.estado_digitalizacion, !contraInv && v.nro_resolucion && v.resolucion_coincide === false && 'resolución N° ' + v.nro_resolucion, v.cuenta && v.cuenta_coincide !== true && 'cuenta ' + v.cuenta,
+      v.iniciador && 'SUAC: ' + v.iniciador + (v.dni ? ' DNI ' + v.dni : '')]);
+    filas.push(fila('Inventario', esc(t || 'figura'), INV + (v.dni_coincide === false ? noCoincide(est ? 'la planilla (DNI)' : 'la resolución (DNI)') : '')));
+  } else if(hayInventario()) filas.push(fila('Inventario', 'no figura', '', 'no-hay'));
+  if(r.control_ia) filas.push(fila('Control con IA', controlIATexto(r, fuenteTag('IA') + (dudaIA(r) ? noCoincide('la lectura por texto') : ''))));
+  // Las señales y las dudas de la lectura, en ámbar.
+  const senales = (d.senales || []).filter(x => x !== 'SIN_PARCELA_CATASTRO' && x !== 'PARCELA_BALDIA').map(senal), dudas = conDudas(r) ? (d.revisar ? motivosEnPalabras(r).filter(t => !(r.control_ia && /^la IA leyó otra cosa/.test(t))) : []).concat(dudaPersona(r) || []) : [];
+  if(senales.length || dudas.length) filas.push(fila('A revisar', esc(senales.concat(dudas).join(' · ')), '', 'ojo'));
   // Los otros expedientes de la misma parcela: los primeros, con enlace; todos juntos, en la lista.
   const otros = mismaParcela(r), MAX = 8;
-  const parcela = otros.length ? `<p class="parcela-misma">En la misma parcela (cuenta ${esc(g.cuenta_normalizada)}): <b>${plural(otros.length, 'expediente más', 'expedientes más')}</b> · `
+  const parcela = otros.length ? `<p class="parcela-misma">En la misma parcela: <b>${plural(otros.length, 'expediente más', 'expedientes más')}</b> · `
     + otros.slice(0, MAX).map(x => `<a href="#" data-abrir="${esc(x.hash)}">${esc(x.derivado.expediente || 'sin número')}</a> <span>(${esc(resultadoYOrigen(x))})</span>`).join(' · ')
-    + (otros.length > MAX ? ` · y ${miles(otros.length - MAX)} más` : '') + ` · <a href="#" data-cuenta="${esc(g.cuenta_normalizada)}">verlos juntos en la lista</a></p>` : '';
-  // El control con IA (solo si se hizo): si coincide, cuándo; si no, las dos lecturas, con lo que difiere en rojo.
-  const ia = r.control_ia ? fila('Control con IA', controlIATexto(r) + (dudaIA(r) ? noCoincide('la lectura por texto') : '')) : '';
-  // Plegado, salvo que algo no coincida (la IA leyó otra cosa, la planilla estimaba otro resultado, el inventario) o que la
-  // persona lo haya abierto en otra ficha: entonces queda abierto.
-  const alerta = dudaIA(r) || !!(r.planilla_estimaba && r.planilla_estimaba.coincide === false && !est) || inventarioRojo || contraInv;
-  return `<details class="sabe"${alerta || sabeAbierto ? ' open' : ''}><summary>De dónde sale cada dato</summary><dl>${planilla || ''}${resolucion}${ia}${inventario}${catastro}${padron}</dl></details>${parcela}`;
+    + (otros.length > MAX ? ` · y ${miles(otros.length - MAX)} más` : '') + ` · <a href="#" data-cuenta="${esc(g.cuenta_normalizada)}">verlos juntos</a></p>` : '';
+  return `<dl class="ficha-datos">${filas.join('')}</dl>${parcela}`;
 }
-/** «De dónde sale cada dato» queda como lo dejó la persona: si lo abrió en una ficha, las siguientes se abren abiertas. */
-let sabeAbierto = false;
-document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('#filas details.sabe>summary'); if(s) sabeAbierto = !s.parentElement.open; });
 /** El renglón "Control con IA" de la ficha: cuándo la volvió a leer la IA, si coincide y, si no, las dos lecturas. */
-function controlIATexto(r){
+function controlIATexto(r, junto){
   const ci = r.control_ia, rev = r.derivado.revision || {}, cuando = `la IA la volvió a leer el ${fechaHora(ci.en)}`;
   const menores = (ci.diferencias || []).map(x => CAMPO_IA[x.campo] || x.campo);
-  if(ci.coincide) return esc(`${cuando} y coincide con lo leído por texto en lo que decide el resultado${menores.length ? ` (difiere solo en ${enLista(menores)})` : ''}`);
+  if(ci.coincide) return esc(`${cuando} y coincide con lo leído por texto en lo que decide el resultado${menores.length ? ` (difiere solo en ${enLista(menores)})` : ''}`) + (junto ? ' ' + junto : '');
   const eligio = rev.revisado ? (rev.vale ? ` Se eligió la lectura ${rev.vale === 'ia' ? 'de la IA' : 'por texto'}` : ' Se controló a mano') + (rev.revisor ? ' (' + rev.revisor + ')' : '') + '.' : ' Falta elegir cuál vale.';
-  return esc(`${cuando} y leyó otra cosa en ${enLista(decisivasIA(ci).map(x => CAMPO_IA[x.campo] || x.campo))}.${eligio}`) + tablaLecturas(ci);
+  return esc(`${cuando} y leyó otra cosa en ${enLista(decisivasIA(ci).map(x => CAMPO_IA[x.campo] || x.campo))}.${eligio}`) + (junto ? ' ' + junto : '') + tablaLecturas(ci);
 }
 /** "a", "a y b", "a, b y c". */
 const enLista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a.join('');
@@ -6127,7 +6133,7 @@ function abrirFichaDe(hash){
  */
 function fichaHTML(r){
   const controla = !deLaPlanilla(r) && puedeRevisar();
-  return cabFicha(r) + loQueSigue(r, controla) + loQueSeSabe(r) + docsFichaHTML(r) + (controla ? controlHTML(r) : '');
+  return cabFicha(r) + loQueSigue(r, controla) + datosFicha(r) + docsFichaHTML(r) + (controla ? controlHTML(r) : '');
 }
 // ───────────── Los documentos del expediente, leídos por texto (solo el administrador, en la web) ─────────────
 // Lo leído del disco de SIPO por la pasada gratis (pierri_documentos.js): tipo, fechas, página y si menciona a la persona o
@@ -6136,7 +6142,7 @@ function fichaHTML(r){
 function puedeDocsFicha(){ return !!(WEB && YO && (YO.permisos || {}).administrar && discoWeb() && window.PierriDocumentos); }
 function docsFichaHTML(r){
   if(!puedeDocsFicha() || !r.derivado.expediente) return '';
-  return `<details class="sabe ficha-docs" open data-docs-exp="${esc(r.derivado.expediente)}"><summary>Documentos del expediente (leídos por texto)</summary><div class="fd-cuerpo"><p class="mini fd-estado">Buscando lo leído del disco…</p></div></details>`;
+  return `<details class="sabe ficha-docs" open data-docs-exp="${esc(r.derivado.expediente)}"><summary>Documentos del expediente (leídos por texto)</summary><div class="fd-cuerpo"><p class="mini fd-estado">Buscando…</p></div></details>`;
 }
 /** «05/03/1998», «03/1998» o «1998», según la precisión de la fecha leída. */
 function fechaDoc(f, p){ const [a, m, d] = String(f).split('-'); return p === 'A' ? a : p === 'M' ? `${m}/${a}` : `${d}/${m}/${a}`; }
@@ -6152,10 +6158,10 @@ function mencionaDoc(x){
 function limiteCriterio(){ return P.evaluarElegibilidad(null, config()).fechaLimite; }
 function htmlDocsFicha(r, x){
   const D = window.PierriDocumentos, est = deLaPlanilla(r), d = r.derivado;
-  if(!x) return '<p class="mini fd-estado">Todavía no se miró el disco de SIPO: lo hace el administrador en «Cargar y cruzar», en la computadora del disco.</p>';
-  if(!x.mirado) return '<p class="mini fd-estado">Este expediente no está entre lo mirado del disco (todavía no se miró, o el disco no lo trae).</p>';
+  if(!x) return '<p class="mini fd-estado">Todavía no se miró el disco de SIPO.</p>';
+  if(!x.mirado) return '<p class="mini fd-estado">No está entre lo mirado del disco.</p>';
   const conDocs = x.partes.filter(p => p.docs);
-  if(!conDocs.length) return `<p class="mini fd-estado">El expediente está mirado, pero sus documentos ${x.partes.some(p => p.estado && p.estado !== 'viejo') ? 'no se pudieron leer' : 'todavía no se leyeron por texto'}: «Leer los documentos», en la caja del disco de «Cargar y cruzar».</p>`;
+  if(!conDocs.length) return `<p class="mini fd-estado">Sus documentos ${x.partes.some(p => p.estado && p.estado !== 'viejo') ? 'no se pudieron leer' : 'todavía no se leyeron'}.</p>`;
   // Los documentos de todo el expediente, con la página contada en el expediente entero.
   const docs = [];
   for(const p of conDocs) for(const y of p.docs) docs.push(Object.assign({}, y, { d: p.desde + y.d, h: p.desde + y.h, ruta: p.ruta, n0: y.d, total: p.paginas }));
@@ -6169,14 +6175,14 @@ function htmlDocsFicha(r, x){
     li.push(`El documento con la fecha más antigua: <b>${esc(D.nombreTipo(m.tipo))}, de ${esc(fechaDoc(m.fecha, m.precision))}</b> (${esc(D.ROLES[m.rol] || '')}), ${pag(m.desde, m.hasta)}: ${m.antesDelCorte ? 'anterior' : 'posterior'} a ${corte}`
       + (m.vinculo ? '; menciona a quien inició el trámite o el inmueble.' : '; no se sabe si es de quien inició el trámite ni si es el mismo inmueble.'));
     li.push(`Con fecha antes de ${corte}: ${miles(ind.antesDelCorte)} ${ind.antesDelCorte === 1 ? 'documento' : 'documentos'}${ind.antesDelCorte ? ` (${miles(ind.antesConVinculo)} mencionan a la persona o el inmueble)` : ''}, de ${miles(ind.conFecha)} con fecha.`);
-  } else li.push('Ningún documento de los que aporta quien inició el trámite (boletos, cesiones, recibos, boletas, facturas…) trae una fecha que se pueda leer.');
-  if(ind.hueco) li.push(`El mayor hueco entre documentos con fecha: de ${ind.hueco.desde} a ${ind.hueco.hasta} (${plural(ind.hueco.anios, 'año', 'años')}). Solo se muestra: qué hueco importa es una pregunta abierta.`);
+  } else li.push('Ningún documento aportado trae una fecha legible.');
+  if(ind.hueco) li.push(`El mayor hueco entre documentos con fecha: de ${ind.hueco.desde} a ${ind.hueco.hasta} (${plural(ind.hueco.anios, 'año', 'años')}).`);
   if(ind.ddjj) li.push(`La declaración jurada (${pag(ind.ddjj.pagina, ind.ddjj.pagina)}) dice que posee desde ${esc(fechaDoc(ind.ddjj.fecha, ind.ddjj.precision))}.`);
   for(const c of ind.contrastes){
     const que = c.con === 'ddjj' ? 'lo que dice la declaración jurada' : c.con;
     li.push(c.anios ? `El documento más antiguo es ${plural(Math.abs(c.anios), 'año', 'años')} ${c.anios > 0 ? 'anterior' : 'posterior'} a ${esc(que)} (${esc(String(c.fecha).slice(0, 4))}).` : `El documento más antiguo es del mismo año que ${esc(que)}.`);
   }
-  if(ind.sinTexto) li.push(`${plural(ind.sinTexto, 'página', 'páginas')} sin texto útil: lo que digan no se sabe (irían a la IA, si se autoriza).`);
+  if(ind.sinTexto) li.push(`${plural(ind.sinTexto, 'página', 'páginas')} sin texto útil.`);
   const fila = y => {
     const fs = (y.f || []).map(f => `${fechaDoc(f[0], f[1])} <span class="fd-c">(${esc(D.ROLES[f[2]] || '')})</span>`).join('; ');
     const ver = x.conDisco ? `<button class="sec" data-doc-ver data-ruta="${esc(y.ruta)}" data-n="${y.n0}" data-desde="${y.n0}" data-hasta="${y.n0 + (y.h - y.d)}" data-total="${y.total}" data-dif="${y.d - y.n0}">Ver la página</button>` : '';
@@ -6186,12 +6192,12 @@ function htmlDocsFicha(r, x){
   // piezas del trámite, lo que no se sabe qué es y las páginas sin texto útil.
   const aportes = docs.filter(y => D.esAporte(y.t)), otros = docs.filter(y => !D.esAporte(y.t));
   const tabla = l => `<div class="tabla-scroll"><table><thead><tr><th>Páginas</th><th>Tipo</th><th>Fechas (qué fecha es)</th><th>Menciona</th><th></th></tr></thead><tbody>${l.map(fila).join('')}</tbody></table></div>`;
-  const nota = x.conDisco ? '' : `<p class="mini" style="margin:8px 0 0">Para ver una página, el disco tiene que estar enchufado en esta computadora, con la carpeta elegida en «Cargar y cruzar».</p>`;
-  return `<p class="fd-aviso">Es una <b>propuesta para revisar</b>, sacada sin IA del texto de las páginas: los tipos son una lista de trabajo (de referencia) y la fecha que vale de cada documento es una pregunta abierta. <b>El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}</b>: los documentos no lo cambian, y verificar la posesión le corresponde a la autoridad de aplicación.</p>`
+  const nota = x.conDisco ? '' : `<p class="mini" style="margin:8px 0 0">Sin el disco en esta computadora no se ven las páginas.</p>`;
+  return `<p class="fd-aviso"><b>Propuesta para revisar</b>, sin IA. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}.</p>`
     + `<ul class="fd-ind">${li.map(t => `<li>${t}</li>`).join('')}</ul>`
     + `<p class="fd-sub"><b>Lo que aportó quien inició el trámite: ${plural(aportes.length, 'documento', 'documentos')}</b></p>`
-    + (aportes.length ? tabla(aportes) : '<p class="mini fd-estado">El texto no encontró boletos, cesiones, recibos, boletas, facturas ni actas.</p>')
-    + (otros.length ? `<details class="fd-otros"><summary>Las demás piezas del trámite, lo que no se sabe qué es y las páginas sin texto (${miles(otros.length)})</summary>${tabla(otros)}</details>` : '')
+    + (aportes.length ? tabla(aportes) : '<p class="mini fd-estado">Ninguno.</p>')
+    + (otros.length ? `<details class="fd-otros"><summary>Lo demás del expediente (${miles(otros.length)})</summary>${tabla(otros)}</details>` : '')
     + `${nota}<div class="fd-visor oculto"></div>`;
 }
 /** Después de abrir la ficha: pide lo leído del disco (puede abrir la base de esta computadora) y lo dibuja. */
@@ -6241,24 +6247,22 @@ document.addEventListener('click', e => {
   if(!k){ VISOR_DOC.tarea++; visor.classList.add('oculto'); visor.innerHTML = ''; if(VISOR_DOC.doc){ try{ VISOR_DOC.doc.destroy(); }catch(x){} } VISOR_DOC.doc = null; VISOR_DOC.clave = null; return; }
   if(VISOR_DOC.boton) verPaginaDoc(visor, VISOR_DOC.boton, Number(visor.dataset.n) + k);
 });
-/** Arriba de la ficha: el expediente chico, el nombre grande, dónde queda la parcela, el departamento y la cuenta, «Ver en el mapa»; el resultado y los pasos. */
+/** Arriba de la ficha: el expediente chico, el nombre grande y «Ver en el mapa»; el resultado y, al lado, el Registro. */
 function cabFicha(r){
-  const d = r.derivado, est = deLaPlanilla(r), g = d.geo || {};
+  const d = r.derivado, est = deLaPlanilla(r);
   const nombre = d.rogante_principal || ((r.extraido || {}).rogantes || [])[0] && r.extraido.rogantes[0].apellido_nombre || '';
-  const donde = dondeTexto(d, true), lugar = [g.dep_nombre ? 'Departamento ' + depLindo(g.dep_nombre) : null, g.cuenta_normalizada ? 'cuenta ' + g.cuenta_normalizada : 'sin cuenta'].filter(Boolean).join(' · ');
   const ctrl = enModoControl() && !est && puedeRevisar() ? lugarEnControl(r) : null, m = fichaMapa(r);
   return `<div class="ficha-cab">
     ${ctrl && ctrl.n ? `<p class="mini pos-control"><b>${miles(ctrl.n)} de ${miles(ctrl.de)}</b> · Controlar contra el PDF${ctrl.sig ? ' · siguiente: ' + esc(ctrl.sig.derivado.expediente || 'sin número') : ' · es la última'}</p>` : ''}
-    <div class="ficha-top"><div class="ficha-quien"><span class="fq-exp">Expediente ${esc(d.expediente || 'sin número')}</span><h3>${nombre ? esc(nombre) : 'Sin nombre leído'}${d.cantidad_rogantes > 1 ? ` <span class="mini">y ${miles(d.cantidad_rogantes - 1)} más</span>` : ''}</h3>${donde ? `<p class="ficha-donde"><span>Dónde queda:</span> ${esc(donde)}</p>` : ''}<p class="mini">${esc(lugar)}</p></div>${m.arriba}</div>
-    ${m.abajo}
-    <div class="ficha-res-fila">${cajaResultado(r)}${escalera(r)}</div>
-    ${registroDe(d) ? `<p class="ficha-reg"><span>Registro:</span> ${esc(padronTexto(d))}</p>` : ''}
+    <div class="ficha-top"><div class="ficha-quien"><span class="fq-exp">Expediente ${esc(d.expediente || 'sin número')}</span><h3>${nombre ? esc(nombre) : 'Sin nombre leído'}${d.cantidad_rogantes > 1 ? ` <span class="mini">y ${miles(d.cantidad_rogantes - 1)} más</span>` : ''}</h3></div>${m.arriba}</div>
+    <div class="ficha-res-fila">${cajaResultado(r)}${registroFicha(r)}</div>
   </div>`;
 }
 /**
  * El recuadro del resultado: en grande, con el color del sistema (celeste elegible, rojo no elegible, gris sin fecha,
  * dorado en el borde, gris claro hueco lo que no se cuenta) y la marca de certeza (punteado estimado, hueco PDF sin leer,
- * lleno leído, tilde controlado), con su etiqueta; debajo, desde cuándo posee, el corte y qué tan lejos está.
+ * lleno leído, tilde controlado), con su etiqueta; debajo, desde cuándo posee, el corte, la distancia y la fuente. La
+ * aclaración del criterio va una vez, en una línea corta (y entera en el cartel).
  */
 function cajaResultado(r){
   const d = r.derivado, [fam, k, texto, cert] = resultadoMarca(r), x = fam === 'x';
@@ -6266,18 +6270,30 @@ function cajaResultado(r){
   return `<div class="res-caja rc-${fam} rc-${k}" title="${esc(titulo)}">
     <div class="linea-res"><i class="rc-marca" aria-hidden="true">${k === 'controlado' ? '✓' : ''}</i><b class="rc-res">${esc(texto)}</b><span class="rc-cert">${cert}</span>${x ? '<span class="mini">no se cuenta</span>' : ''}</div>
     <p class="fecha-manda">${fechaQueManda(r)}</p>
+    ${x ? '' : '<p class="rc-aclara">Solo la antigüedad de la posesión, según el criterio configurado.</p>'}
   </div>`;
 }
-/** Los tres pasos: Estimado con la planilla → Leer la resolución → Controlar contra el PDF. Los hechos, llenos. Sin planilla cargada (y en el kit), dos. */
-function escalera(r){
-  const d = r.derivado, est = deLaPlanilla(r), k = certeza(r), rev = d.revision || {}, pasos = [];
-  if(hayPlanilla()) pasos.push(est || r.planilla_estimaba ? ['Estimado con la planilla', 'hecho est'] : ['Estimado con la planilla', 'no', r.en_planilla ? 'la planilla no traía con qué' : 'no figura en la planilla']);
-  pasos.push(!est && r.fuente !== 'texto_incompleto' ? [r.fuente === 'modelo' ? 'Leída con IA' : 'Leída automáticamente', 'hecho lei']
-    : ['Leer la resolución', '', est && r.leida_aparte ? 'el PDF cargado no dice la posesión' : !est ? 'el texto del PDF no alcanzó' : '']);
-  pasos.push(est ? ['Controlar contra el PDF', ''] : k === 'controlado' ? [rev.vale ? 'Controlada: elegida la lectura ' + (rev.vale === 'ia' ? 'de la IA' : 'por texto') : rev.revisado ? 'Controlada a mano' : 'Controlada con IA', 'hecho ctrl']
-    : dudaIA(r) ? ['Controlar contra el PDF', 'duda', 'con dudas: la IA leyó otra cosa'] : rev.dudas ? ['Controlar contra el PDF', 'duda', 'con dudas'] : ['Controlar contra el PDF', '']);
-  return `<ol class="escalera" aria-label="Certeza">${pasos.map(([t, cls, nota], i) => `<li class="esc ${cls}"><span class="pf-n" aria-hidden="true">${cls.includes('ctrl') ? '✓' : i + 1}</span><span class="pf-t">${esc(t)}${nota ? `<span class="mini">${esc(nota)}</span>` : ''}</span></li>`).join('')}</ol>`;
+/**
+ * El Registro, al lado del resultado y con palabras llanas: Inscripta, Provisoria u Observada, No figura en el Padrón,
+ * Ambigua, sin cruzar o sin cargar. Con su fuente y, como el cruce es por nombre, la aclaración honesta: «no figura» no es
+ * «no inscripta». Nunca en rojo: no es el resultado.
+ */
+function registroFicha(r){
+  const d = r.derivado, i = d.inscripcion, e = i && i.estado, sinRes = sinResolucionPlanilla(d);
+  const PR = fuenteTag('Padrón del Registro'), PL = fuenteTag('planilla SIA');
+  let t, det = '', src = PR, cls = '';
+  if(cerrado(d)){ t = 'No se cuenta'; det = `trámite ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`; src = PL; cls = 'rg-nada'; }
+  else if(!i){ t = hayPadron() ? 'Sin cruzar' : 'Padrón sin cargar'; src = hayPadron() ? PR : ''; cls = 'rg-nada'; }
+  else if(sinRes){ t = 'Sin resolución'; det = 'nada que inscribir' + (e === 'INSCRIPTA' || e === 'PROVISORIA' || e === 'OBSERVADA' || e === 'AMBIGUO' ? '; el nombre figura en el Padrón (puede ser un homónimo)' : ''); src = PL; cls = 'rg-nada'; }
+  else if(e === 'INSCRIPTA' || e === 'PROVISORIA' || e === 'OBSERVADA'){ t = { INSCRIPTA: 'Inscripta', PROVISORIA: 'Provisoria', OBSERVADA: 'Observada' }[e]; det = trozosReg([i.diario && 'diario ' + i.diario, 'cruce por nombre']); cls = e === 'INSCRIPTA' ? 'rg-si' : 'rg-tr'; }
+  else if(e === 'NO_FIGURA_EN_PADRON'){ t = 'No figura en el Padrón'; det = 'el cruce es por nombre: no prueba que no esté inscripta'; cls = 'rg-no'; }
+  else if(e === 'AMBIGUO'){ t = 'Ambigua'; det = (i.confianza === 'anio_incompatible' ? 'el año de la anotación no cierra' : 'el nombre aparece más de una vez')
+    + (i.candidatas && i.candidatas.length ? ' · ' + i.candidatas.map(x => `diario ${x.diario} (${String(REGISTRO_EXCEL[x.estado] || x.estado || '').toLowerCase()})`).join(', ') : ''); cls = 'rg-amb'; }
+  else if(e === 'SIN_NOMBRE_PARA_CRUZAR'){ t = 'Sin cruzar'; det = 'no hay nombre legible'; cls = 'rg-nada'; }
+  else t = String(e || '').replace(/_/g, ' ').toLowerCase();
+  return `<div class="reg-caja ${cls}"><span class="rg-rot">Registro</span><b class="rg-est">${esc(t)}</b>${det || src ? `<span class="rg-det">${esc(det)}${det && src ? ' ' : ''}${src}</span>` : ''}</div>`;
 }
+const trozosReg = a => a.filter(Boolean).join(' · ');
 /** Por qué la fecha es un «año aproximado»: lo dice el cartel, en la lista y en la ficha. */
 const AÑO_APROX = { est: 'Año aproximado: sale de contar hacia atrás, desde la fecha de ingreso del trámite, los años de posesión que se declararon al iniciarlo. No es la fecha que fija la resolución.',
   lei: 'Año aproximado: la resolución da el año, o cuántos años de posesión, y no el día.' };
@@ -6287,38 +6303,31 @@ function fechaCorta(d){
   const [a, m, di] = String(d.posee_desde).split('-'), p = d.posee_desde_precision;
   return p === 'anio' ? a : p === 'mes' ? `${m}/${a}` : `${di}/${m}/${a}`;
 }
-/** "13 años antes del corte: lejos del borde", "a 5 meses del corte: en el borde". El borde es el de la clasificación. */
+/** "13 años antes del corte", "a 5 meses del corte", "en el mes del corte". Si es del borde, lo dice el resultado. */
 function distanciaCorte(d, limiteIso, palabra){
   const pd = /^\d{4}-\d{2}-\d{2}/.test(d.posee_desde || '') ? d.posee_desde.slice(0, 10).split('-').map(Number) : null, li = /^\d{4}-\d{2}-\d{2}/.test(limiteIso || '') ? limiteIso.slice(0, 10).split('-').map(Number) : null;
   if(!pd || !li) return '';
   let meses = (li[0] - pd[0]) * 12 + (li[1] - pd[1]); if(meses > 0 && li[2] < pd[2]) meses--; else if(meses < 0 && li[2] > pd[2]) meses++;
   const a = Math.abs(meses), cuanto = a < 24 ? plural(a, 'mes', 'meses') : plural(Math.floor(a / 12), 'año', 'años');
-  if(cl(d).endsWith('_BORDE')) return a ? `a ${cuanto} del ${palabra}: en el borde` : `en el mes del ${palabra}: en el borde`;
-  return `${cuanto} ${meses > 0 ? 'antes' : 'después'} del ${palabra}: lejos del borde`;
+  if(cl(d).endsWith('_BORDE')) return a ? `a ${cuanto} del ${palabra}` : `en el mes del ${palabra}`;
+  return `${cuanto} ${meses > 0 ? 'antes' : 'después'} del ${palabra}`;
 }
 /**
- * Debajo del resultado: «Posee desde 2003 · corte 20/11/2016» y, chico, la distancia al corte y de dónde sale la fecha (la
- * resolución, corregida a mano, o estimada con la planilla, que nunca se presenta como firme).
+ * Debajo del resultado: «Posee desde 2003 (año aproximado) · corte 20/11/2016» y, chico, la distancia al corte y la fuente
+ * de la fecha (la resolución, la IA, a mano o la planilla, que nunca se presenta como firme: punteado y «estimado»).
  */
 function fechaQueManda(r){
-  const d = r.derivado, est = deLaPlanilla(r), cfg = config(), rev = d.revision || {}, pl = r.planilla || {};
+  const d = r.derivado, est = deLaPlanilla(r), cfg = config();
   const fijo = cfg.regla === 'CORTE_FIJO', palabra = fijo ? 'corte' : 'límite';
   const limiteIso = fijo ? cfg.fechaCorte : (d.elegibilidad && d.elegibilidad.fechaLimite) || '';
   const corte = fijo ? `corte <b>${esc(isoATexto(cfg.fechaCorte))}</b>` : limiteIso ? `límite <b>${esc(isoATexto(limiteIso))}</b> (diez años)` : 'diez años de posesión al día de hoy';
-  const res = [d.resolucion_numero ? 'Resolución N° ' + d.resolucion_numero : 'la resolución', d.resolucion_fecha ? 'del ' + isoATexto(d.resolucion_fecha) : ''].filter(Boolean).join(' ');
-  const deRes = (/^la /.test(res) ? '' : 'la ') + res;
-  const de = est ? `Sale de la planilla (ingresó en ${String(pl.fecha_ingreso || '').slice(0, 4) || '—'} declarando ${pl.antiguedad == null ? '—' : plural(String(pl.antiguedad).replace('.', ','), 'año', 'años')}); la resolución puede fijar otra fecha.`
-    : rev.posee_desde && rev.vale === 'ia' ? `Es la que leyó la IA al controlarla, elegida${rev.revisor ? ' por ' + rev.revisor : ''} mirando ${deRes}.`
-    : rev.posee_desde ? `Corregida a mano${rev.revisor ? ' por ' + rev.revisor : ''} mirando ${deRes}.`
-    : `Sale de ${deRes}, ${r.fuente === 'modelo' ? 'leída con IA' : 'leída automáticamente'}.`;
-  const dos = (arriba, nota) => `<span class="fm-fecha">${arriba}</span><span class="mini">${nota}</span>`;
+  const dos = (arriba, nota) => `<span class="fm-fecha">${arriba}</span><span class="mini">${nota}</span>`, src = fuentePosesion(r);
   // Un trámite anulado o archivado no se evalúa: la fecha estimada (si la hay) se muestra, pero no manda ningún resultado ni va con el corte.
-  const noSeEvalua = `No se evalúa: ${esc(nombreCerrado(d).toLowerCase())} según la planilla.`;
-  if(est && cerrado(d)) return d.posee_desde ? dos(`Posee desde <b>${esc(fechaCorta(d))}</b> (estimado)`, noSeEvalua) : dos('Sin fecha estimada', noSeEvalua);
-  if(!d.posee_desde) return dos(`Sin fecha de posesión · ${corte}`, esc(est ? (d.sin_estimar || 'la planilla no trae con qué estimarla').replace(/^./, x => x.toUpperCase()) + '.' : r.fuente === 'texto_incompleto' ? 'Falta leer la resolución.' : 'La resolución leída no dice desde cuándo posee.'));
+  if(est && cerrado(d)) return dos(d.posee_desde ? `Posee desde <b>${esc(fechaCorta(d))}</b> (estimado)` : 'Sin fecha estimada', 'no se evalúa ' + fuenteTag('planilla SIA'));
+  if(!d.posee_desde) return dos(`Sin fecha de posesión · ${corte}`, esc(est ? d.sin_estimar || 'la planilla no trae con qué estimarla' : r.fuente === 'texto_incompleto' ? 'el texto del PDF no alcanzó' : 'la resolución no lo dice') + ' ' + src);
   const dist = cl(d) === 'NO_APLICA' ? '' : distanciaCorte(d, limiteIso, palabra);
   const aprox = est || d.posee_desde_precision === 'anio' ? ` <span class="anio-aprox" title="${esc(AÑO_APROX[est ? 'est' : 'lei'])}">(año aproximado)</span>` : '';
-  return dos(`Posee desde <b>${esc(fechaCorta(d))}</b>${aprox} · ${corte}`, esc((dist ? dist.replace(/^./, x => x.toUpperCase()) + '. ' : '') + de));
+  return dos(`Posee desde <b>${esc(fechaCorta(d))}</b>${aprox} · ${corte}`, (dist ? esc(dist.replace(/^./, x => x.toUpperCase())) + ' ' : '') + src);
 }
 /** El botón para ver el PDF de lo leído, o por qué no está (en la web, si todavía no se guardó). sec: con borde. */
 function botonPdf(r, sec){
@@ -6326,7 +6335,7 @@ function botonPdf(r, sec){
   if(deLaPlanilla(r)) return { btn: '', nota: '' };
   if(SERVIDOR && !WEB) return { btn: `<a class="${cls}" href="/api/documento?id=${encodeURIComponent(r.hash)}" target="_blank" rel="noopener" title="se abre en otra pestaña">Ver la resolución original</a>`, nota: '' };
   if(WEB && r.pdf_web) return { btn: `<button class="${cls}" data-verpdf="${esc(r.pdf_web)}" data-desde="${r.tomo ? Number(r.tomo.desde) || 0 : ''}" data-hasta="${r.tomo ? Number(r.tomo.hasta) || 0 : ''}" data-nombre="${esc(r.archivo || '')}" data-exp="${esc(d.expediente || '')}" data-reg="${esc(r.hash)}">Ver la resolución original</button>`, nota: '' };
-  if(WEB) return { btn: '', nota: `El PDF todavía no está guardado en la web.${puedeCargar() ? ' Subilo en «Cargar y cruzar»: si ya estaba leído, no se vuelve a leer.' : ''}` };
+  if(WEB) return { btn: '', nota: `El PDF no está guardado en la web${puedeCargar() ? ': subilo en «Cargar y cruzar» (no se vuelve a leer).' : '.'}` };
   return { btn: '', nota: '' };
 }
 /**
@@ -6340,23 +6349,23 @@ function loQueSigue(r, controla){
   let t, nota = '', boton = '', cls = 'ls-falta';
   if(p === 'PDF'){
     t = (hace ? 'Lo que sigue: conseguir el PDF de la resolución' : 'Falta el PDF de la resolución') + (nro ? ' N° ' + nro : '');
-    nota = planillaContraInventario(r) ? `La planilla dice que no hay resolución, pero el inventario tiene ${v.nro_resolucion ? 'la N° ' + v.nro_resolucion : 'una escaneada'}: una de las dos está mal.`
-      : r.leida_aparte ? `El PDF cargado ${r.leida_aparte.tipo === 'CEDULA_NOTIFICACION' ? 'es una cédula' : r.leida_aparte.tipo === 'RESOLUCION_TRAMITE' ? 'es de trámite' : 'es de otro tipo'}: falta el de la resolución que ordena la inscripción.`
-      : escaneada(r) ? 'El inventario dice que está escaneada.' : '';
+    nota = planillaContraInventario(r) ? `La planilla no registra resolución; el inventario tiene ${v.nro_resolucion ? 'la N° ' + v.nro_resolucion : 'una escaneada'}.`
+      : r.leida_aparte ? `El PDF cargado ${r.leida_aparte.tipo === 'CEDULA_NOTIFICACION' ? 'es una cédula' : r.leida_aparte.tipo === 'RESOLUCION_TRAMITE' ? 'es de trámite' : 'es de otro tipo'}.`
+      : escaneada(r) ? 'Escaneada, según el inventario.' : '';
     boton = ir('cargar', 'Subir el PDF');
   } else if(p === 'LEER'){
     t = hace ? 'Lo que sigue: leer la resolución' : 'Falta leer la resolución';
-    if(est){ nota = 'El PDF cargado no se pudo leer' + (hace ? ': falta leerlo con IA (Configuración).' : '.'); boton = r.leida_aparte && r.leida_aparte.hash ? `<a href="#" class="boton-ver${controla ? ' sec' : ''}" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>` : ''; }
-    else { nota = r.fuente === 'texto_incompleto' ? 'El texto del PDF no alcanzó' + (hace ? ': leela con IA (Configuración) o a mano, con «Corregir la fecha».' : '.') : 'La resolución leída no dice desde cuándo posee' + (controla ? ': mirala en el PDF y corregí la fecha.' : '.'); boton = pdf.btn; }
+    if(est){ nota = 'El PDF cargado no se pudo leer' + (hace ? ': con IA, en Configuración.' : '.'); boton = r.leida_aparte && r.leida_aparte.hash ? `<a href="#" class="boton-ver${controla ? ' sec' : ''}" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>` : ''; }
+    else { nota = r.fuente === 'texto_incompleto' ? (hace ? 'Con IA (Configuración) o con «Corregir la fecha».' : '') : 'La resolución leída no dice desde cuándo posee.'; boton = pdf.btn; }
   } else if(p === 'CONTROLAR'){
     t = dudaIA(r) ? (controla ? 'Lo que sigue: elegir cuál lectura vale' : 'Falta elegir cuál lectura vale') : controla ? 'Lo que sigue: controlarla contra el PDF' : 'Falta controlarla contra el documento';
-    nota = dudaIA(r) ? 'La IA leyó otra cosa que el texto.' + (controla ? ' Mirá el PDF y elegí abajo.' : '') : chocaConPlanilla(r) ? 'No coincide con lo que estimaba la planilla.' : '';
+    nota = dudaIA(r) ? 'La IA leyó otra cosa que el texto.' : chocaConPlanilla(r) ? 'No coincide con lo que estimaba la planilla.' : '';
     boton = pdf.btn;
   } else if(p === 'PADRON'){
-    t = hace ? 'Lo que sigue: confirmar en el Padrón a mano' : 'Falta confirmar en el Padrón'; nota = 'El cruce por nombre dio más de una coincidencia.'; boton = ir('padron', 'Ir al Padrón');
-  } else if(p === 'SIN_RES'){ t = 'Ninguno por ahora: según la planilla, todavía no hay resolución'; cls = 'ls-nada'; }
-  else if(p === 'CERRADO'){ t = `Ninguno: según la planilla, el trámite está ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`; cls = 'ls-nada'; }
-  else if(p === 'NADA'){ t = 'Sin pendientes'; nota = cl(d) === 'NO_APLICA' ? 'No ordena la inscripción: no se cuenta.' : ''; cls = 'ls-nada'; boton = pdf.btn.replace('class="boton-ver"', 'class="boton-ver sec"'); }
+    t = hace ? 'Lo que sigue: confirmar en el Padrón a mano' : 'Falta confirmar en el Padrón'; boton = ir('padron', 'Ir al Padrón');
+  } else if(p === 'SIN_RES'){ t = 'Nada por ahora: todavía no hay resolución'; cls = 'ls-nada'; }
+  else if(p === 'CERRADO'){ t = `Nada: el trámite está ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`; cls = 'ls-nada'; }
+  else if(p === 'NADA'){ t = 'Sin pendientes'; cls = 'ls-nada'; boton = pdf.btn.replace('class="boton-ver"', 'class="boton-ver sec"'); }
   else { t = 'Va con la estimación de su expediente'; nota = 'Este PDF no dice desde cuándo posee.'; cls = 'ls-nada'; boton = pdf.btn; }
   if(!boton && pdf.nota && !est && p !== 'SIN_RES' && p !== 'CERRADO') nota = (nota ? nota + ' ' : '') + pdf.nota;
   return `<div class="lo-que-sigue ${cls}"><div class="ls-txt"><b>${esc(t)}</b>${nota ? `<span class="mini">${esc(nota)}</span>` : ''}</div>${boton ? `<div class="acciones ficha-pdf">${boton}</div>` : ''}</div>`;
@@ -6382,7 +6391,7 @@ function controlHTML(r){
     notaIA = `<p class="mini" style="margin:6px 0 0">«Vale la de la IA» toma la fecha y el tipo que leyó la IA.${otros.length ? ` ${otros.join(' y ').replace(/^./, x => x.toUpperCase())} ${otros.length > 1 ? 'quedan' : 'queda'} como ${otros.length > 1 ? 'los' : 'la'} leyó el texto: si vale ${otros.length > 1 ? 'lo' : 'la'} de la IA, anotalo en la observación.` : ''}</p>`;
   }
   const tipos = [['RESOLUCION_INSCRIPCION', 'ordena la inscripción'], ['RESOLUCION_RECTIFICA', 'rectifica o amplía'], ['RESOLUCION_DESESTIMA', 'desestima'], ['RESOLUCION_CANCELA', 'cancela'], ['RESOLUCION_TRAMITE', 'de trámite (aprueba, emplaza, suspende)']];
-  const quien = YO ? `Lo controla ${esc(YO.nombre || YO.usuario)} (el usuario con que ingresaste).` : '';
+  const quien = YO ? `Lo controla ${esc(YO.nombre || YO.usuario)}.` : '';
   const estado = rev.en ? (rev.vale ? `Elegida la lectura ${rev.vale === 'ia' ? 'de la IA' : 'por texto'} el ` : rev.revisado ? 'Controlada a mano el ' : rev.dudas ? 'Marcada con dudas el ' : 'Corrección guardada el ') + fechaHora(rev.en) + (rev.revisor ? ' por ' + esc(rev.revisor) : '') : 'Sin controlar';
   return `<div class="revision" data-id="${encodeURIComponent(r.hash)}" data-modo="${modo}"${ci ? ` data-ia-fecha="${esc(iaFecha)}" data-ia-tipo="${esc(iaTipo)}"` : ''}>
     <div class="rv-modos" role="group" aria-label="Qué dice el PDF">${ci ? modosIA : b('ok', 'Coincide')}${b('corregir', 'Corregir la fecha')}${b('dudas', 'Con dudas')}</div>${notaIA}
@@ -6446,10 +6455,8 @@ function notaVale(r, vale){
  */
 function porQueNoEnMapa(r){
   const g = r.derivado.geo || {}, c = g.catastro || {}, aprox = g.lat != null && g.ubicacion_aproximada;
-  const por = !g.cuenta_normalizada ? 'no tiene cuenta para buscar su parcela en Catastro'
-    : c.encontrada === false ? `Catastro no encontró la parcela de la cuenta ${g.cuenta_normalizada}`
-    : `la cuenta ${g.cuenta_normalizada} todavía no se consultó en Catastro`;
-  return por + (aprox ? `. Está ubicado solo por la localidad (${loc(r.derivado)}): no se dibuja, se cuenta en "Por lugar"` : '');
+  const por = !g.cuenta_normalizada ? 'sin cuenta para buscarla en Catastro' : c.encontrada === false ? 'Catastro no encontró esa cuenta' : 'la cuenta no se consultó en Catastro';
+  return por + (aprox ? `; se cuenta en «Por lugar» (${depLindo(loc(r.derivado))})` : '');
 }
 /**
  * "Ver en el mapa" en la ficha, arriba a la derecha; si no se puede, por qué (debajo del lugar), y "Ubicar en Catastro" a
@@ -6462,7 +6469,7 @@ function fichaMapa(r){
   const sinConsultar = !!(g.cuenta_normalizada && !c.encontrada && c.encontrada !== false);
   const ubicar = SERVIDOR && puedeCargar() && (sinConsultar || (!WEB && noEncontro)), btnUbicar = '<button class="sec" data-ubicar="1">Ubicar en Catastro</button>';
   if(enElMapa(r)) return { arriba: `<div class="acciones ficha-mapa"><a href="#" class="ver-en-mapa" data-ver-mapa="${esc(r.hash)}">Ver en el mapa</a>${ubicar && sinConsultar ? btnUbicar : ''}</div>`, abajo: '' };
-  return { arriba: '', abajo: `<p class="sin-mapa mini">No está en el mapa: ${esc(porQueNoEnMapa(r))}.${ubicar ? ' ' + btnUbicar : WEB && noEncontro ? ' Se vuelve a probar en Catastro pasados 30 días de la consulta.' : ''}</p>` };
+  return { arriba: '', abajo: `<span class="sin-mapa">No está en el mapa: ${esc(porQueNoEnMapa(r))}.${ubicar ? ' ' + btnUbicar : WEB && noEncontro ? ' Se vuelve a probar a los 30 días.' : ''}</span>` };
 }
 /**
  * "Ver en el mapa" (en cada fila y en la ficha): pasa a Mapa, lo centra y abre su globo. Si no está en el mapa, abre la
@@ -6980,10 +6987,10 @@ function pintarPadron(){
     return `<div class="ep${n ? ' clicable' : ''}"${n ? ` data-lista="${pre}INSC:${e}" role="button" tabindex="0" title="Ver cuáles son en Expedientes"` : ''}><b class="${n ? col : 'c-g'}">${miles(n)}</b><span>${t}</span>${det}</div>`; };
   // La cifra de la tarjeta: las ambiguas, que son las que hay que confirmar a mano; el resto, en «Ver el cruce».
   const nAmb = (cL.AMBIGUO || 0) + (cE.AMBIGUO || 0);
-  $('cifraPadron').innerHTML = `<b class="${nAmb ? 'c-a' : ''}">${miles(nAmb)}</b> <span>${nAmb === 1 ? 'ambigua: confirmar a mano' : nAmb ? 'ambiguas: confirmar a mano' : 'ambiguas: nada para confirmar a mano'}</span>`;
+  $('cifraPadron').innerHTML = `<b class="${nAmb ? 'c-a' : ''}">${miles(nAmb)}</b> <span>${nAmb === 1 ? 'ambigua' : 'ambiguas'}</span>`;
   const fuera = [sinRes ? plural(sinRes, 'trámite sin resolución (nada que inscribir)', 'trámites sin resolución (nada que inscribir)') : '', cerr ? plural(cerr, 'trámite anulado o archivado', 'anulados o archivados') : ''].filter(Boolean);
   $('padronTarjetas').innerHTML = `<div class="estados-padron">${ESTADOS_PADRON.map(fila).join('')}</div>
-    <p class="mini" style="margin:10px 0 0">${conPlan ? `Cuenta ${plural(Lr.length, 'resolución leída', 'resoluciones leídas')} y ${plural(Er.length, 'expediente', 'expedientes')} con resolución según la planilla${fuera.length ? `; no se ${sinRes + cerr === 1 ? 'cuenta' : 'cuentan'} ${fuera.join(' ni ')}` : ''}. ` : ''}El cruce es por nombre: un «no figura» se confirma a mano antes de darlo por no inscripto.</p>`;
+    <p class="mini" style="margin:10px 0 0">${conPlan ? `Cuenta ${plural(Lr.length, 'resolución leída', 'resoluciones leídas')} y ${plural(Er.length, 'expediente', 'expedientes')} con resolución según la planilla${fuera.length ? `; no se ${sinRes + cerr === 1 ? 'cuenta' : 'cuentan'} ${fuera.join(' ni ')}` : ''}. ` : ''}Cruce por nombre: «no figura» no es «no inscripta».</p>`;
 }
 $('padronTarjetas').addEventListener('click', e => { const a = e.target.closest('[data-lista]'); if(a){ e.preventDefault(); abrirLista(a.dataset.lista); } });
 $('padronTarjetas').addEventListener('keydown', e => { const t = e.target.closest('[data-lista]'); if(t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); abrirLista(t.dataset.lista); } });
@@ -6997,7 +7004,7 @@ async function cargarInventarioVista(){
   $('cifraInv').querySelectorAll('.fu-n').forEach(e => e.remove());
   if(inv.cargado) $('cifraInv').insertAdjacentHTML('afterbegin', `<b class="fu-n">${miles(Number(inv.con_resolucion) || 0)}</b> <span class="fu-n">con la resolución escaneada</span>`);
   $('ultInv').innerHTML = inv.cargado ? ultimoArchivo(inv.archivo || 'inventario', inv.cargado_en, inv.total ? plural(inv.total, 'expediente', 'expedientes') : '') : ultimoArchivo();
-  if(!inv.cargado){ $('invVacio').textContent = puedeCargar() ? 'Es el CSV de expedientes digitalizados que manda la UEST.' : 'Todavía no se cargó el inventario de expedientes digitalizados.';
+  if(!inv.cargado){ $('invVacio').textContent = puedeCargar() ? 'El CSV de la UEST.' : '';
     $('invTarjetas').innerHTML = ''; $('invLocalidades').innerHTML = ''; $('invSubLoc').textContent = ''; $('invResumen').innerHTML = ''; return; }
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0, n = x => miles(Number(x) || 0);
   // Las cuatro cifras, en cuadros como los del Padrón; el resto va en «Ver el detalle».
