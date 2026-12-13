@@ -160,22 +160,64 @@
     for (const e of porExp.keys()) if (enMuestra(e)) M.expedientes++;
     for (const r of registros || []) {
       if (!r.derivado || r.repetido_de || r.error || r.fuente === 'planilla' || !r.derivado.tipo_documento) continue;
-      const c1 = P.clasificar(r.derivado); if (c1 === 'NO_APLICA') continue;
+      if (P.clasificar(r.derivado) === 'NO_APLICA') continue;
       const f = porExp.get(canonExpediente(r.derivado.expediente)); if (!f) continue;
-      const e = registroDePlanilla(f, cfg, tabla).derivado; delete e.tramite_cerrado;
-      const c2 = P.clasificar(e);
-      const evaluables = !/^(SIN_DATO|REVISAR)$/.test(c1) && c2 !== 'SIN_DATO';
-      const coincide = evaluables ? c1.startsWith('ELEGIBLE') === c2.startsWith('ELEGIBLE') : null;
-      const m = enMuestra(f.expediente);
-      r.planilla_estimaba = { posee_desde: e.posee_desde, clasificacion: c2, coincide, fecha_ingreso: f.fecha_ingreso, antiguedad: numero(f.antiguedad), en_muestra: m };
+      const x = compararUna(r.derivado, f, cfg, tabla), m = x.en_muestra;
+      r.planilla_estimaba = { posee_desde: x.posee_planilla, clasificacion: x.c2, coincide: x.coincide, fecha_ingreso: f.fecha_ingreso, antiguedad: numero(f.antiguedad), en_muestra: m };
       if (m) M.leidas++;
-      if (!evaluables) { out.sin_comparar++; continue; }
-      out.comparadas++; if (coincide) out.coinciden++;
-      if (m) { M.comparadas++; if (coincide) M.coinciden++; }
-      const d = Math.abs(Number(String(r.derivado.posee_desde).slice(0, 4)) - Number(String(e.posee_desde).slice(0, 4)));
-      if (Number.isFinite(d)) { difs.push(d); if (d <= 1) out.hasta_un_anio++; }
+      if (!x.evaluables) { out.sin_comparar++; continue; }
+      out.comparadas++; if (x.coincide) out.coinciden++;
+      if (m) { M.comparadas++; if (x.coincide) M.coinciden++; }
+      if (x.dif != null) { const d = Math.abs(x.dif); difs.push(d); if (d <= 1) out.hasta_un_anio++; }
     }
     if (difs.length) { difs.sort((a, b) => a - b); out.diferencia_mediana_anios = difs[Math.floor(difs.length / 2)]; }
+    return out;
+  }
+  function compararUna(d, f, cfg, tabla) {
+    const c1 = P.clasificar(d);
+    const e = registroDePlanilla(f, cfg, tabla).derivado; delete e.tramite_cerrado;
+    const c2 = P.clasificar(e);
+    const evaluables = !/^(SIN_DATO|REVISAR|NO_APLICA)$/.test(c1) && c2 !== 'SIN_DATO';
+    const dif = Number(String(e.posee_desde).slice(0, 4)) - Number(String(d.posee_desde).slice(0, 4));
+    return { c1, c2, evaluables, coincide: evaluables ? c1.startsWith('ELEGIBLE') === c2.startsWith('ELEGIBLE') : null,
+      dif: Number.isFinite(dif) ? dif : null, posee_planilla: e.posee_desde, en_muestra: enMuestra(f.expediente) };
+  }
+  const TRAMOS_DIFERENCIA = Object.freeze([['vieja', 11, Infinity, 'más de 10'], ['vieja', 6, 10, '6 a 10'], ['vieja', 3, 5, '3 a 5'], ['vieja', 1, 2, '1 a 2'],
+    ['igual', 0, 0, 'igual año'], ['nueva', 1, 2, '1 a 2'], ['nueva', 3, 5, '3 a 5'], ['nueva', 6, 10, '6 a 10'], ['nueva', 11, Infinity, 'más de 10']]);
+  const medidaDisco = () => ({ comparadas: 0, coinciden: 0, borde: { comparadas: 0, coinciden: 0 }, cambia: { planilla_elegible: 0, planilla_no_elegible: 0 },
+    mediana: null, tramos: TRAMOS_DIFERENCIA.map(([lado, , , t]) => ({ lado, t, n: 0 })), difs: [] });
+  function compararConDisco(lecturas, porExp, cfg, tabla) {
+    const out = { lecturas: 0, sin_planilla: 0, sin_estimar: 0, margen: Object.assign({}, P.CONFIG_DEFAULT, cfg || {}).margenBordeMeses,
+      todo: medidaDisco(), muestra: Object.assign(medidaDisco(), { expedientes: 0, leidas: 0 }), cambian: [] };
+    for (const e of porExp.keys()) if (enMuestra(e)) out.muestra.expedientes++;
+    for (const l of lecturas || []) {
+      const e = canonExpediente(l && l.expediente), pd = e ? P.calcularPoseeDesde(l.posesion) : null;
+      if (!pd || !pd.fecha) continue;
+      out.lecturas++;
+      const f = porExp.get(e); if (!f) { out.sin_planilla++; continue; }
+      const d = { expediente: e, tipo_documento: l.tipo ? 'RESOLUCION_' + l.tipo : 'RESOLUCION_INSCRIPCION', posee_desde: P.fmtFecha(pd.fecha),
+        posee_desde_precision: pd.precision, elegibilidad: P.evaluarElegibilidad(pd.fecha, cfg) };
+      const x = compararUna(d, f, cfg, tabla);
+      if (x.en_muestra) out.muestra.leidas++;
+      if (!x.evaluables) { out.sin_estimar++; continue; }
+      const borde = x.c1.endsWith('_BORDE') || x.c2.endsWith('_BORDE'), de = x.c2.startsWith('ELEGIBLE') ? 'planilla_elegible' : 'planilla_no_elegible';
+      for (const M of x.en_muestra ? [out.todo, out.muestra] : [out.todo]) {
+        M.comparadas++; if (x.coincide) M.coinciden++;
+        if (borde) { M.borde.comparadas++; if (x.coincide) M.borde.coinciden++; }
+        if (!x.coincide) M.cambia[de]++;
+        if (x.dif != null) {
+          M.difs.push(x.dif);
+          const lado = x.dif < 0 ? 'vieja' : x.dif > 0 ? 'nueva' : 'igual', a = Math.abs(x.dif);
+          const k = TRAMOS_DIFERENCIA.findIndex(([l2, desde, hasta]) => l2 === lado && a >= desde && a <= hasta);
+          if (k >= 0) M.tramos[k].n++;
+        }
+      }
+      if (!x.coincide) out.cambian.push({ expediente: e, de, en_muestra: x.en_muestra });
+    }
+    for (const M of [out.todo, out.muestra]) {
+      if (M.difs.length) { M.difs.sort((a, b) => a - b); M.mediana = M.difs[Math.floor(M.difs.length / 2)]; }
+      delete M.difs;
+    }
     return out;
   }
 
@@ -190,5 +232,5 @@
     }
   }
 
-  return { TIPO, canonExpediente, CAMPOS, filasSIA, registroDePlanilla, tramiteCerrado, compararConLeidas, controlarCruce, enMuestra, MUESTRA_CADA };
+  return { TIPO, canonExpediente, CAMPOS, filasSIA, registroDePlanilla, tramiteCerrado, compararConLeidas, compararConDisco, TRAMOS_DIFERENCIA, controlarCruce, enMuestra, MUESTRA_CADA };
 });

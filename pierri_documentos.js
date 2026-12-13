@@ -4,7 +4,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_DOCS = 'docs-1';
+  const VERSION_DOCS = 'docs-2';
+  const CAMBIAN_DOCS_2 = new Set(['NO_IDENTIFICADO', 'TRAMITE_INTERNO', 'RESOLUCION', 'RESOLUCION_TRAMITE']);
+  const SIGUEN_DOCS = Object.freeze({ 'docs-1': rd => !(rd.docs || []).some(d => CAMBIAN_DOCS_2.has(d.t)) });
   const MAX_FECHAS = 12;            // fechas que se guardan por documento: las más viejas y la más nueva
   const CONTINUA_MAX = 3;           // páginas «no se sabe» seguidas que pueden ser la continuación de un documento
   const TITULO_CARACTERES = 160;    // el título de una página: sus primeros caracteres [C]
@@ -84,9 +86,10 @@
     ['PLANO_CROQUIS', /PLANO DE MENSURA|\bPLANO\b|\bCROQUIS\b|\bMENSURA\b/, null],
     ['INFORME_CATASTRO', /INFORME (DE |DEL )?CATASTR|CERTIFICADO CATASTRAL|DIRECCION (GENERAL )?DE CATASTRO|INFORME DE DOMINIO|CERTIFICADO DE DOMINIO|FOLIO REAL/, null],
     ['PROVIDENCIA_ARCHIVO', /\bARCHIVESE\b|\bARCHIVENSE\b|PASE AL ARCHIVO/, /\b(ARCHIVESE|ARCHIVENSE)\b|ORDENA(SE)? EL ARCHIVO/],
-    ['REQUERIMIENTO', /CEDULA DE NOTIFICACION|EMPLAZAMIENTO|INTIMACION|REQUERIMIENTO/, /\bSE (LE )?EMPLAZA\b|\bEMPLACESE\b|\bINTIMESE\b|\bSE (LE )?INTIMA\b/],
+    ['REQUERIMIENTO', /C ?E ?D ?U ?L ?A (DE )?NOT[I1L]F[I1L]CAC[I1L][O0]N|EMPLAZAMIENTO|INTIMACION|REQUERIMIENTO/,
+      /\bSE (LE )?EMPLAZA\b|\bEMPLACESE\b|\bINTIMESE\b|\bSE (LE )?INTIMA\b|\bSE (LE|LES) NOT[I1L]F[I1L]CA\b|\bSE NOT[I1L]F[I1L]CA (A )?(UDS?|VDS?|USTED(ES)?|(AL? )?(LA |EL )?(SR|SRA|SENOR|SENORA))\b|\bHAG[O0]LES? SABER\b|\b(LE|LES) HAGO SABER\b|\bQUEDAN? (UDS?\.? |VD\.? |USTED(ES)? )?(DEBIDAMENTE )?NOT[I1L]F[I1L]CAD|\bOFICIAL NOT[I1L]F[I1L]CADOR|\bRECIB[I1L] (UNA )?COPIA\b|\bSE HA DICTADO LA SIGUIENTE\b/],
     ['TRAMITE_INTERNO', /CARATULA|FECHA DE INGRESO|FOLIATURA|CONSTANCIA DE DIGITALIZACION|NOTA DE ELEVACION|\bOFICIO\b|\bPROVIDENCIA\b|INFORME TECNICO|\bCONSTANCIA\b|\bDICTAMEN\b/,
-      /CUMPLIDO,? VUELVA|PASE A LA (OFICINA|UNIDAD|ASESORIA|DIRECCION)/],
+      /CUMPLIDO,? VUELVA|PASE A LA (OFICINA|UNIDAD|ASESORIA|DIRECCION)|\bPASEN? (LAS )?(PRESENTES )?(ACTUACIONES )?A (LA |EL )?(OFICINA|UNIDAD|ASESORIA|DIRECCION|SUBDIRECCION|AREA|DEPARTAMENTO|SECCION|MESA DE ENTRADAS|DESPACHO|JEFATURA)\b|\b(REMITASE|REMITANSE|GIRESE|GIRENSE|ELEVESE|ELEVENSE)\b|\bTOMESE (CONOCIMIENTO|NOTA)\b/],
   ];
   const RE_MENCION = /(COPIA|COPIAS|ACOMPANA|ACOMPANO|ACOMPANAN|ADJUNTA|ADJUNTO|AGREGA|AGREGO|SEGUN|CONFORME|OBRA|OBRANTE|CITADO|CITADA|DICHO|DICHA|ESTE|ESTA|SU|EL|LA|DEL|DE LA)\s*$/;
   function clasificarPagina(texto, ddjjMarcada) {
@@ -335,7 +338,8 @@
   }
 
   const baseDe = reg => `${reg.v}|${reg.huella || ''}|${reg.paginas || 0}|${reg.firma || reg.tamano || ''}`;
-  const yaLeido = (rd, reg) => !!(rd && reg && rd.v === VERSION_DOCS && rd.base === baseDe(reg) && !['falla', 'lectura'].includes(rd.estado));
+  const yaLeido = (rd, reg) => !!(rd && reg && rd.base === baseDe(reg) && !['falla', 'lectura'].includes(rd.estado)
+    && (rd.v === VERSION_DOCS || (Object.prototype.hasOwnProperty.call(SIGUEN_DOCS, rd.v) && SIGUEN_DOCS[rd.v](rd))));
 
   const nombreError = e => { const s = String((e && e.name) || 'Error'); return /^[A-Za-z]{1,40}$/.test(s) ? s : 'Error'; };
   async function leerExpediente(e, deps) {

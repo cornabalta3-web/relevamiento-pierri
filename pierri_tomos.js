@@ -147,10 +147,9 @@
     return false;
   }
   function esDispositiva(t) { const s = String(t || ''); return RE_DISPOSITIVA_FUERTE.test(s) || RE_VERBO_MAYUSCULAS.test(s) || articuloPrimeroDispositivo(s); }
-  const RE_CEDULA_TITULO = /C[EÉ]DULA\s+DE\s+NOTIFICACI[OÓ]N|OFICIO\s+DE\s+NOTIFICACI[OÓ]N/i;
+  const RE_CEDULA_TITULO = PierriTexto.CEDULA_TITULO;
   const CEDULA_TITULO_CARACTERES = 300;
-  const RE_CEDULA_FORMULA = /en\s+su\s+parte\s+(?:pertinente|resolutiva|dispositiva)\s+(?:dice|reza|expresa|establece|dispone)|qued(?:a|an)\s+(?:(?:Ud|Uds|Vd|usted|ustedes)\.?\s+)?(?:debidamente\s+)?notificad[oa]s?|se\s+(?:le|les)\s+(?:hace\s+saber|notifica)\b|hago\s+saber\s+a\s+(?:Ud|Uds|Vd|usted|ustedes)\b/i;
-  const RE_NOTIFICADO = /notificad[oa]s?\b/i;
+  const RE_NOTIFICADO = /n[oó0]t[iíl1]f[iíl1]cad[oa]s?\b|\brecib[ií1l]\s+(?:una\s+)?c[oó0]pia/i;
   const tituloCedula = s => RE_CEDULA_TITULO.test(String(s || '').slice(0, CEDULA_TITULO_CARACTERES));
   function inicioOCedula(t) {
     const s = String(t || '');
@@ -159,8 +158,7 @@
     const pos = [visto, arriba.search(RE_RESOLUCION_NRO), arriba.search(RE_TITULO_SIN_NUMERO)].filter(i => i >= 0);
     const inicio = pos.length ? Math.min(...pos) : -1;
     const titulo = s.slice(0, CEDULA_TITULO_CARACTERES).search(RE_CEDULA_TITULO);
-    const formula = s.search(RE_CEDULA_FORMULA);
-    const cedula = titulo >= 0 ? (inicio < 0 || titulo < inicio) : (formula >= 0 && (inicio < 0 || formula < inicio));
+    const cedula = titulo >= 0 ? (inicio < 0 || titulo < inicio) : !!PierriTexto.marcasNotificacion(inicio < 0 ? s : s.slice(0, inicio));
     return { inicio: !cedula && inicio >= 0, cedula, soloNumero: !cedula && inicio >= 0 && visto < 0 };
   }
   function esCedula(t) { return inicioOCedula(t).cedula; }
@@ -251,6 +249,11 @@
     for (let p = 0; p < n; p++) {
       const t = txt[p], mk = marcas[p], esFin = esFinExpediente(t);
       if ((mk & MARCAS.CEDULA) && !(abierta && !abierta.cedula && !tituloCedula(t))) {
+        if (abierta && abierta.cedula && !tituloCedula(t) && abierta.hasta === p - 1) {
+          abierta.hasta = p;
+          if (esFin || RE_NOTIFICADO.test(t) || abierta.hasta - abierta.desde >= 3) cerrar();
+          continue;
+        }
         cerrar();
         abierta = { desde: p, hasta: p, expediente: expDe(t), cedula: true };
         if (esFin || RE_NOTIFICADO.test(t)) cerrar();
@@ -289,6 +292,7 @@
     const texto = u => txt.slice(u.desde, u.hasta + 1).join(' ');
     const cedulas = [], candidatas = [], cuerpo = [];
     for (const b of bloques) {
+      if (!b.cedula && b.dudosa && PierriTexto.esCedulaTexto(texto(b))) b.cedula = true;
       if (b.cedula) cedulas.push({ desde: b.desde, hasta: b.hasta, expediente: b.expediente, transcribe: esDispositiva(texto(b)) });
       else (esDispositiva(texto(b)) && !esProvidencia(texto(b)) ? candidatas : cuerpo).push(b);
     }

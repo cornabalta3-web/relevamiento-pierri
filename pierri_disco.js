@@ -4,8 +4,11 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_REGLAS = 'disco-5';
-  const SIGUEN_VALIENDO = Object.freeze({ 'disco-4': reg => !reg.resolucion || (!!reg.resolucion.ordena && !reg.resolucion.dudosa) });
+  const VERSION_REGLAS = 'disco-6';
+  const SIGUEN_VALIENDO = Object.freeze({
+    'disco-5': reg => !reg.resolucion,
+    'disco-4': reg => !reg.resolucion,
+  });
   const vigente = reg => !!reg && (reg.v === VERSION_REGLAS || (Object.prototype.hasOwnProperty.call(SIGUEN_VALIENDO, reg.v) && SIGUEN_VALIENDO[reg.v](reg)));
   const EN_BLANCO_PROPORCION = 0.3;      // una página sin texto útil cuya imagen pesa menos que esto × la mediana del archivo
   const EN_BLANCO_MIN_PAGINAS = 4;       // con menos páginas con imagen, la mediana no dice nada
@@ -555,6 +558,7 @@
       const r = { desde: u.desde, hasta: u.hasta, ordena: !!u.ordena, fin: contar(u.hasta + 1, n), k: contar(u.desde, n),
         lectura: lect.suficiente && !(expLeido && reg.expediente && expLeido !== reg.expediente) ? 'completa' : 'incompleta',
         tipo: tipoCorto(lect.extraido.tipo_documento), con_fecha: fechaLeida(lect.extraido.posesion) };
+      if (hEvaluable(r)) r.posesion = posesionLeida(lect.extraido.posesion, pags, u.desde, u.hasta, X);
       if (expLeido && reg.expediente && expLeido !== reg.expediente) r.exp_distinto = true;
       if (corte.unidades.length > 1) r.candidatas = corte.unidades.length;
       if (u.dudosa) r.dudosa = true;
@@ -575,6 +579,14 @@
   const tipoCorto = t => (t ? String(t).replace(/^RESOLUCION_/, '').replace(/^CEDULA_NOTIFICACION$/, 'CEDULA') : null);
   const fechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(String(f || '')) && !Number.isNaN(Date.parse(f));
   const fechaLeida = pos => !!pos && (fechaValida(pos.fecha_inicio_declarada) || (fechaValida(pos.fecha_referencia) && Number(pos.antiguedad_anios) > 0));
+  const CAMPOS_POSESION = ['fecha_inicio_declarada', 'fecha_referencia', 'antiguedad_anios', 'antiguedad_meses'];
+  const datosPosesion = pos => { const o = {}; for (const k of CAMPOS_POSESION) if (pos && pos[k] != null && pos[k] !== '') o[k] = pos[k]; return o; };
+  const clavePosesion = o => CAMPOS_POSESION.map(k => (o[k] == null ? '' : String(o[k]))).join('|');
+  function posesionLeida(pos, pags, desde, hasta, X) {
+    const o = datosPosesion(pos), clave = clavePosesion(o);
+    for (let i = hasta; i >= desde; i--) if (clavePosesion(datosPosesion(X.extraerDeTexto(pags[i], null).extraido.posesion)) === clave) { o.pagina = i; break; }
+    return o;
+  }
   const sinCeros = f => { const p = partesFecha(f); return p ? `${p[2]}-${p[1]}-${p[0]}` : null; };
 
   const compararRutas = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
@@ -596,9 +608,8 @@
         en_muestra: !!archivos[0].en_muestra, resolucion: null, ddjj: null, ddjj_anterior: null, doc_fecha: 0, cedula_transcribe: false, primeras: [],
         paginas_sin_texto: pags.some(ps => ps.some(p => conContenido(p) && p.calidad < 2)),
         con_texto_util: pags.some(ps => ps.some(p => p.calidad === 2)) };
-      let elegido = -1;
+      const elegido = elegirResolucion(ok);
       ok.forEach((r, i) => {
-        if (r.resolucion && (elegido < 0 || (r.resolucion.ordena && !ok[elegido].resolucion.ordena) || r.resolucion.ordena === ok[elegido].resolucion.ordena)) elegido = i;
         if (r.cedulas && r.cedulas.some(c => c[2])) g.cedula_transcribe = true;
         g.doc_fecha += r.doc_fecha || 0;
         const antes = llenas.slice(0, i).reduce((a, b) => a + b, 0);
@@ -614,6 +625,31 @@
       out.push(g);
     }
     return out.sort((a, b) => compararRutas(a.archivos[0].ruta, b.archivos[0].ruta));
+  }
+  function elegirResolucion(ok) {
+    let elegido = -1;
+    ok.forEach((r, i) => {
+      if (r.resolucion && (elegido < 0 || (r.resolucion.ordena && !ok[elegido].resolucion.ordena) || r.resolucion.ordena === ok[elegido].resolucion.ordena)) elegido = i;
+    });
+    return elegido;
+  }
+  function posesionesLeidas(registros) {
+    const mapa = new Map();
+    for (const r of registros || []) {
+      if (!r || r.estado !== 'ok' || !r.expediente) continue;
+      if (!mapa.has(r.expediente)) mapa.set(r.expediente, []);
+      mapa.get(r.expediente).push(r);
+    }
+    const lecturas = [];
+    let sinGuardar = 0;
+    for (const [expediente, lista] of mapa) {
+      const ok = lista.slice().sort((a, b) => compararRutas(a.ruta, b.ruta)), i = elegirResolucion(ok);
+      const res = i >= 0 ? ok[i].resolucion : null;
+      if (!hEvaluable(res)) continue;
+      if (res.posesion) lecturas.push({ expediente, tipo: res.tipo || null, posesion: datosPosesion(res.posesion) });
+      else sinGuardar++;
+    }
+    return { lecturas, sinGuardar };
   }
   function situacion(g) {
     if (!g.ok) return 'no_abre';
@@ -1117,7 +1153,38 @@
       if (E.planilla && typeof E.planilla.forEach === 'function') E.planilla.forEach((f, e) => { if (f && f.posee) posee.set(e, f.posee); });
       for (const l of Dc.lineasResumen(E.documentos, { limite: E.limite, mirados: ok.length, totalExpedientes: total, posee, precios: PRECIOS, tokens: TOKENS })) linea(l);
     }
+
+    const pl = posesionesLeidas(R);
+    if (E.contraPlanilla || pl.lecturas.length || pl.sinGuardar) {
+      titulo('16. La planilla contra la resolución leída por texto (sin controlar; el resultado, con el criterio configurado; no cambia ningún resultado)');
+      for (const l of lineasContraPlanilla(E.contraPlanilla || null, pl)) linea(l);
+    }
     return L.join('\n');
+  }
+  function lineasContraPlanilla(x, pl) {
+    const out = [], p = pl || { lecturas: [], sinGuardar: 0 };
+    out.push(`- Resoluciones leídas enteras por texto que evalúan la posesión, con la fecha leída: ${miles(p.lecturas.length + p.sinGuardar)}`
+      + (p.sinGuardar ? ` · todavía sin la fecha guardada (miradas con las reglas anteriores: «Seguir» las vuelve a mirar una vez): ${miles(p.sinGuardar)}` : ''));
+    if (!x) { out.push('- Sin la planilla de trámites: no hay con qué comparar.'); return out; }
+    out.push(`- Comparadas con la estimación de la planilla: ${miles(x.todo.comparadas)} · la planilla no trae con qué estimar: ${miles(x.sin_estimar)} · no están en la planilla: ${miles(x.sin_planilla)}`);
+    const pct = (a, b) => (b ? ` (${dec(a / b * 100, 0)} %)` : '');
+    const coincide = M => (M.comparadas ? `coincide el resultado en ${miles(M.coinciden)} de ${miles(M.comparadas)}${pct(M.coinciden, M.comparadas)}` : 'ninguna comparada todavía');
+    const mu = x.muestra, to = x.todo;
+    out.push(`- En la muestra al azar (1 de cada 200 por el número de expediente; ${miles(mu.expedientes)} de la planilla, ${miles(mu.leidas)} con la resolución leída en el disco): ${coincide(mu)}`);
+    out.push(`- En todo lo leído por texto (no es al azar): ${coincide(to)}`);
+    if (x.margen > 0) out.push(`- En el borde (a ${miles(x.margen)} meses del corte o menos, por cualquiera de las dos): muestra ${miles(mu.borde.coinciden)} de ${miles(mu.borde.comparadas)}`
+      + ` · todo ${miles(to.borde.coinciden)} de ${miles(to.borde.comparadas)}`);
+    out.push(`- Cambian de lado del corte: la planilla decía elegible y la resolución no: muestra ${miles(mu.cambia.planilla_elegible)} · todo ${miles(to.cambia.planilla_elegible)}`
+      + ` · la planilla decía no elegible y la resolución sí: muestra ${miles(mu.cambia.planilla_no_elegible)} · todo ${miles(to.cambia.planilla_no_elegible)}`);
+    const signo = n => (n == null ? 'sin dato' : n > 0 ? '+' + miles(n) : n < 0 ? '−' + miles(-n) : '0');
+    out.push(`- Diferencia en años (la planilla menos la resolución), mediana: muestra ${signo(mu.mediana)} · todo ${signo(to.mediana)}`);
+    const tramos = M => {
+      const de = lado => M.tramos.filter(t => t.lado === lado).map(t => `${t.t}: ${miles(t.n)}`).join(' · ');
+      return `la planilla más vieja, ${de('vieja')} · ${M.tramos.filter(t => t.lado === 'igual').map(t => `${t.t}: ${miles(t.n)}`).join('')} · la planilla más nueva, ${de('nueva')}`;
+    };
+    out.push(`- La diferencia en años, en todo lo leído: ${tramos(to)}`);
+    if (mu.comparadas) out.push(`- La diferencia en años, en la muestra al azar: ${tramos(mu)}`);
+    return out;
   }
 
   function proyeccion(grupos, E, K, KP, escala, kbPagina) {
@@ -1225,6 +1292,7 @@
         const c = { id: k + '|' + clave, g: k, expediente: g.expediente || null, rutas: ok.map(r => r.ruta), paginas, total, desde: null, hasta: null, orden };
         const r = g.resolucion;
         if ('ABCHI'.includes(k)) { c.desde = antes[r.archivo] + r.desde; c.hasta = antes[r.archivo] + r.hasta; }
+        if (k === 'H' && r.posesion) { c.posesion = datosPosesion(r.posesion); c.paginaFecha = Number.isInteger(r.posesion.pagina) ? antes[r.archivo] + r.posesion.pagina : null; }
         if (k === 'D') {
           c.desde = c.hasta = antes[g.ddjj.archivo] + g.ddjj.pagina;
           c.id = idViejo + '|' + c.desde;
@@ -1260,14 +1328,23 @@
   const preguntaFecha = mostrar => (mostrar ? `¿La fecha de posesión que leyó, ${mostrar}, es la que dice la resolución?` : '¿La fecha de posesión que leyó es la que dice la resolución?');
   function fechaPosesion(textos, deps) {
     const X = deps.X, P = deps.P;
-    const leer = t => { const pd = P.calcularPoseeDesde(X.extraerDeTexto(t, null).extraido.posesion); return pd && pd.fecha ? { fecha: P.fmtFecha(pd.fecha), precision: pd.precision, origen: pd.origen } : null; };
+    const leer = t => fechaDeLectura(X.extraerDeTexto(t, null).extraido.posesion, P);
     const todo = leer((textos || []).join(' '));
     if (!todo) return null;
     let pagina = null;
     for (let i = textos.length - 1; i >= 0 && pagina == null; i--) { const x = leer(textos[i]); if (x && x.fecha === todo.fecha) pagina = i; }
-    const [a, m, d] = todo.fecha.split('-');
-    const mostrar = todo.origen === 'fecha_inicio_declarada' && todo.precision === 'anio' ? a : `${d}/${m}/${a}`;
-    return { fecha: todo.fecha, precision: todo.precision, mostrar, pagina };
+    return { fecha: todo.fecha, precision: todo.precision, mostrar: todo.mostrar, pagina };
+  }
+  function fechaDeLectura(pos, P) {
+    const pd = pos ? P.calcularPoseeDesde(pos) : null;
+    if (!pd || !pd.fecha) return null;
+    const fecha = P.fmtFecha(pd.fecha), [a, m, d] = fecha.split('-');
+    return { fecha, precision: pd.precision, origen: pd.origen, mostrar: pd.origen === 'fecha_inicio_declarada' && pd.precision === 'anio' ? a : `${d}/${m}/${a}` };
+  }
+  function fechaDeRegistro(res, P) {
+    if (!res || !res.posesion) return null;
+    const f = fechaDeLectura(res.posesion, P);
+    return f ? { fecha: f.fecha, precision: f.precision, mostrar: f.mostrar, pagina: Number.isInteger(res.posesion.pagina) ? res.posesion.pagina : null } : null;
   }
   function preguntaDocumento(doc) {
     if (!doc) return '¿El tipo y la fecha están bien?';
@@ -1349,7 +1426,7 @@
     resumenDiagnostico, controlResumen, leerListadoSipo, buscadorListado, elegirMuestra, mascaraNombre, fnv1a, familiaDe,
     modoResumen, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
     muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento, preguntaFecha, respuestaDe,
-    ddjjDe, paginaDdjj, fechaPosesion,
+    ddjjDe, paginaDdjj, fechaPosesion, fechaDeLectura, fechaDeRegistro, posesionesLeidas, lineasContraPlanilla, elegirResolucion,
     fechaEnTexto, miles, dec, huellaDe, yaMirado, vigente, hEvaluable,
     VERSION_REGLAS,
     EN_BLANCO_PROPORCION,

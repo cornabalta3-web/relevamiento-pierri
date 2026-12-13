@@ -1878,7 +1878,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=cdkefkgcbbag';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=npifbcngbpin';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -2571,6 +2571,33 @@
     if ((await handle.queryPermission(o)) === 'granted') return true;
     return (await handle.requestPermission(o)) === 'granted';
   }
+  /**
+   * Sin volver a listar: la carpeta de esta visita sale de lo listado y guardado (rutas, tamaños, la firma de cada carpeta
+   * de páginas), y cada expediente se le pide a Chrome por su ruta cuando toca mirarlo. Solo con la carpeta elegida con
+   * el cuadro de Windows (la otra manera no guarda la carpeta) y ya comprobada con el testigo. Si no hay lo listado, no.
+   */
+  function usarListadoGuardado(f) {
+    const a = DISCO.ajustes.archivos, c = DISCO.ajustes.carpetas;
+    if (f.tipo !== 'carpeta' || !f.comprobada || !a || !c || !c.unidades || !c.unidades.length) return false;
+    const dirDe = async ruta => { let d = f.handle; if (ruta !== '.') for (const p of ruta.split('/')) d = await conPlazoDisco(d.getDirectoryHandle(p)); return d; };
+    const perezosa = u => {
+      let real = null;
+      const cargar = async () => {
+        if (real) return real;
+        const d = await dirDe(u.ruta), ns = [], it = d.values();
+        for (;;) { const r = await conPlazoDisco(it.next()); if (r.done) break; if (r.value.kind === 'file' && window.PierriDisco.esArchivoDeCarpeta(r.value.name)) ns.push(r.value.name); }
+        real = carpetaDePaginas(u.ruta, d, ns);
+        cp.nombres = real.nombres;
+        return real;
+      };
+      const cp = { ruta: u.ruta, firma: u.firma, nombres: null, n: u.n || 0, archivos: async () => (await cargar()).archivos(), primero: async () => (await cargar()).primero() };
+      return cp;
+    };
+    DISCO.lista = a.map(x => ({ ruta: x.ruta, tamano: x.tamano, fechaMod: x.fechaMod, obtener: () => conPlazoDisco(archivoEnCarpeta(f.handle, x.ruta)) }));
+    DISCO.carpetasVisita = new Map(c.unidades.map(u => [u.ruta, perezosa(u)]));
+    DISCO.fuente = f; REV.fuente = null;
+    return true;
+  }
   /** Lista la carpeta y, si es la misma (el testigo), la deja como la de esta visita y guarda lo listado. */
   async function listarCarpeta(f) {
     DISCO.estado = 'listando'; DISCO.error = ''; DISCO.mensaje = ''; DISCO.avance = { que: 'listando', n: 0 }; avisarDisco(true);
@@ -2777,7 +2804,10 @@
         const f = DISCO.fuente || fuenteDeCarpeta(DISCO.handle);
         await comprobarCarpeta(f);
         // Sin lo listado en esta visita, o con todo mirado («Mirar lo que cambió»): se lista de nuevo.
-        if (!DISCO.fuente || completoDisco(modo)) await listarCarpeta(f);
+        // Con algo por mirar y lo listado guardado, no se vuelve a recorrer el disco entero (35.007 carpetas en un disco
+        // externo: minutos, y si una tarda se corta): cada expediente se pide por su ruta. «Mirar lo que cambió» (todo
+        // mirado) sí lista de nuevo, que es para eso.
+        if (completoDisco(modo) || (!DISCO.fuente && !usarListadoGuardado(f))) await listarCarpeta(f);
       }
       await recuperarCaidos();
       const cola = [], alFinal = [], caidos = [];
@@ -2794,7 +2824,7 @@
           const cp = DISCO.carpetasVisita && DISCO.carpetasVisita.get(x.ruta);
           if (!cp) continue;   // no está en lo listado en esta visita (no pasa: se lista antes)
           // obtener: el primer archivo, para ver si el disco contesta (discoResponde).
-          it = { ruta: x.ruta, carpeta: true, firma: cp.firma, n: cp.nombres.length, archivos: () => cp.archivos(), obtener: () => cp.primero(), intento: 0, caida };
+          it = { ruta: x.ruta, carpeta: true, firma: cp.firma, n: cp.nombres ? cp.nombres.length : cp.n, archivos: () => cp.archivos(), obtener: () => cp.primero(), intento: 0, caida };
         } else {
           const l = sueltos.get(x.ruta);
           if (!l) continue;
@@ -3418,6 +3448,39 @@
     try { await alDiaDisco(); return await armarResumen(s); }
     finally { soltar(); }
   }
+  // ── La planilla contra el disco ──
+  /*
+   * Cuánto acierta la planilla contra la resolución leída por texto en el disco (sin IA, sin costo, sin controlar): de cada
+   * expediente mirado, la resolución leída entera que evalúa la posesión, con la fecha que guardan las reglas disco-6
+   * (PierriDisco.posesionesLeidas), contra la estimación de la planilla con el criterio fijado (PierriSIA.compararConDisco).
+   * Va al punto 16 del resumen y a la pestaña Planilla de trámites (solo el administrador). No cambia ningún resultado.
+   */
+  const PVD = { firma: null, x: null };
+  /** La cuenta, sobre los registros dados (los del resumen, o lo mirado). null sin la planilla. Se guarda la última. */
+  function contraPlanilla(c, regs) {
+    const filas = (c && c.sia && c.sia.filas) || [];
+    if (!filas.length) return null;
+    const pl = window.PierriDisco.posesionesLeidas(regs), cfg = cfgDe(c);
+    const firma = [firmaBaseDisco(), regs.length, pl.lecturas.length, pl.sinGuardar, JSON.stringify(cfg)].join('|');
+    if (PVD.x && PVD.firma === firma && PVD.de === c.sia) return PVD.x;
+    const porExp = new Map(filas.map(f => [f.expediente, f]));
+    const x = Object.assign(window.PierriSIA.compararConDisco(pl.lecturas, porExp, cfg, tabla()), { sinGuardar: pl.sinGuardar });
+    Object.assign(PVD, { firma, de: c.sia, x });
+    return x;
+  }
+  /** Para el proceso del resumen: solo las cifras, sin la lista de los que cambian. */
+  const cifrasContraPlanilla = x => (x ? Object.assign({}, x, { cambian: undefined }) : null);
+  /**
+   * Para la pestaña Planilla de trámites: las cifras y los que cambian de lado del corte (para el filtro de Expedientes;
+   * nunca van a la dirección). null si no hay con qué: sin la llave del disco, sin nada mirado o sin la planilla.
+   */
+  async function planillaContraDisco() {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) return null;
+    if (!DISCO.registros.size) return null;
+    const x = contraPlanilla(await cacheDatos(s), registrosDelDisco());
+    return x ? structuredClone(x) : null;
+  }
   /** Lo que cambia el resumen: lo mirado, lo listado, el listado de SIPO y la planilla. Si cambió, el guardado es de antes. */
   function firmaBaseDisco() {
     let ok = 0;
@@ -3456,7 +3519,9 @@
     const extra = { modo, muestra, totalExpedientes: unidades.length || regs.length, archivos: arch.map(x => ({ ruta: x.ruta, tamano: x.tamano })),
       carpetas: DISCO.ajustes.carpetas && DISCO.ajustes.carpetas.unidades.length ? DISCO.ajustes.carpetas : null,
       equipo: (DISCO.ajustes.ultima && DISCO.ajustes.ultima.equipo) || equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0,
-      revision: respuestasRevision(), documentos: documentosAlDia(), limite: limiteDelCriterio(await cacheDatos(s)) };
+      revision: respuestasRevision(), documentos: documentosAlDia(), limite: limiteDelCriterio(await cacheDatos(s)),
+      // El punto 16: la cuenta se hace acá, que tiene la planilla y el criterio; al proceso van solo las cifras.
+      contraPlanilla: cifrasContraPlanilla(contraPlanilla(await cacheDatos(s), regs)) };
     DISCO.avance = { que: 'resumen' }; avisarDisco(true);
     let texto;
     try { texto = (await enProcesoDisco({ tipo: 'resumen', registros: regs, extra })).texto; }
@@ -3571,7 +3636,7 @@
       dir = f.handle;
       try {
         if (ruta !== '.') for (const p of ruta.split('/')) dir = await conPlazoDisco(dir.getDirectoryHandle(p));
-        if (cp) nombres = cp.nombres;
+        if (cp && cp.nombres) nombres = cp.nombres;
         else {
           const ns = [], it = dir.values();
           for (;;) { const r = await conPlazoDisco(it.next()); if (r.done) break; if (r.value.kind === 'file' && window.PierriDisco.esArchivoDeCarpeta(r.value.name)) ns.push(r.value.name); }
@@ -3624,16 +3689,23 @@
     return Object.assign(await leerPagina(reg, j, o), { pagina: n + 1, total: c.total });
   }
   /**
-   * Del grupo H: la fecha de posesión que leen las reglas en las páginas de la resolución, leídas otra vez del disco en
-   * esta computadora (el registro no la guarda), y la página donde aparece (si no se la encuentra, la primera de la
-   * resolución). El texto se usa acá y se tira; la fecha queda en la memoria de la página hasta que se contesta, y entonces
-   * va cifrada con la respuesta. Devuelve { fecha (aaaa-mm-dd) | null, mostrar, pagina (del expediente, desde 0), ubicada }.
+   * Del grupo H: la fecha de posesión que leen las reglas en las páginas de la resolución, y la página donde aparece (si no
+   * se la encuentra, la primera de la resolución). Mirado con disco-6, el registro la guarda (c.posesion, c.paginaFecha) y
+   * no hace falta el disco; si no, se leen otra vez del disco en esta computadora. El texto se usa acá y se tira; la fecha
+   * queda en la memoria de la página hasta que se contesta, y entonces va cifrada con la respuesta. Devuelve { fecha
+   * (aaaa-mm-dd) | null, mostrar, pagina (del expediente, desde 0), ubicada, guardada }.
    */
   async function fechaRevision(id) {
     exigir('administrar');
     const c = casoRevision(id);
     if (c.g !== 'H') throw new Error('Ese caso no pregunta por una fecha.');
     if (REV.fechas.has(id)) return REV.fechas.get(id);
+    const g = c.posesion ? window.PierriDisco.fechaDeLectura(c.posesion, window.PierriCore) : null;
+    if (g) {
+      const out = { fecha: g.fecha, mostrar: g.mostrar, pagina: c.paginaFecha != null ? c.paginaFecha : c.desde, ubicada: c.paginaFecha != null, guardada: true };
+      REV.fechas.set(id, out);
+      return out;
+    }
     const lib = await pdfjs(), textos = [];
     let doc = null, clave = null;
     try {
@@ -4248,7 +4320,7 @@
   const disco = { sincronizar: () => sincronizar().then(fotoDisco), abrir: abrirPanelDisco, foto: fotoDisco, elegirCarpeta: unaPorVez(elegirCarpetaDisco), carpetaDeLista: unaPorVez(carpetaDeListaDisco),
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
-    revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision,
+    revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision, planilla: planillaContraDisco,
     correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento };
 
   // Cerrar la pestaña con PDF leídos sin guardar, mientras se lee o se sube una tanda, o mientras se mira el disco: el navegador pregunta antes.

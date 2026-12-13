@@ -170,7 +170,45 @@
     for (const m of zona.matchAll(RE_SUSPENDE)) if (!RE_NO_SUSPENDE.test(zona.slice(Math.max(0, m.index - 160), m.index))) return true;
     return false;
   }
+  const ocr = w => w.replace(/[iíoó]/gi, c => (/[iíIÍ]/.test(c) ? '[iíIÍl1|]' : '[oóOÓ0]'));
+  const NOTIFICACION = ocr('notificacion');
+  const CEDULA_TITULO = new RegExp(`C\\s?[EÉ]\\s?D\\s?U\\s?L\\s?A\\s+(?:DE\\s+)?${NOTIFICACION}|${ocr('OFICIO')}\\s+DE\\s+${NOTIFICACION}`, 'i');
+  const UD = '(?:Ud|Uds|Vd|Vds|usted|ustedes|V\\.\\s?S)\\b\\.?';
+  const CEDULA_FUERTES = Object.freeze([
+    ['se_notifica', new RegExp(`\\bse\\s+(?:le|les)\\s+${ocr('notifica')}\\b|\\bse\\s+${ocr('notifica')}\\s+(?:a\\s+)?(?:${UD}|(?:al?\\s+)?(?:la\\s+|el\\s+)?(?:Sr|Sra|Srta|señor|señora)\\b)`, 'i')],
+    ['hago_saber', new RegExp(`\\bh[aá]g[oó0]les?\\s+saber|\\b(?:le|les)\\s+hago\\s+saber|\\bhago\\s+saber\\s+a\\s+${UD}`, 'i')],
+    ['queda_notificado', new RegExp(`\\bqued(?:a|an)\\s+(?:${UD}\\s*)?(?:debidamente\\s+)?${ocr('notificad')}[oa]s?\\b`, 'i')],
+    ['se_hace_saber', /\bse\s+(?:le|les)\s+hace\s+saber/i],
+    ['parte_pertinente', /\ben\s+su\s+parte\s+(?:pertinente|resolutiva|dispositiva)\s+(?:dice|reza|expresa|establece|dispone)/i],
+    ['siguiente_resolucion', /\b(?:se\s+ha\s+dictado|ha\s+reca[ií1l]do|se\s+dict[oó0])\s+la\s+siguiente\b/i],
+  ]);
+  const CEDULA_DE_QUIEN_NOTIFICA = Object.freeze([
+    ['domicilio', /\b(?:Sr|Sra|Srta|Sres|Señor|Señora)\b\.?\s[^:]{0,80}?\bDomicilio\s*:/i],
+    ['notificador', new RegExp(`\\b${ocr('notificador')}a?\\b`, 'i')],
+    ['recibi_copia', new RegExp(`\\brecib[ií1l]\\s+(?:una\\s+)?c[oó0]pia`, 'i')],
+    ['me_constitui', new RegExp(`\\bme\\s+c[oó0]nst[ií1l]tu[ií1l]\\s+en\\s+(?:el\\s+)?d[oó0]m[ií1l]c[ií1l]l[ií1l][oó0]`, 'i')],
+  ]);
+  const CEDULA_COMUNES = Object.freeze([
+    ['dia_de_la_fecha', /\ben\s+el\s+d[ií1l]a\s+de\s+la\s+fecha/i],
+    ['notifiquese_a', new RegExp(`\\b${ocr('notifiquese')}\\s+al?\\b`, 'i')],
+    ['cedula', /\bc[eé]dula\b/i],
+    ['notificacion', new RegExp(`\\b${NOTIFICACION}\\b`, 'i')],
+  ]);
+  const RE_ABRE_RESOLUCION = new RegExp(`\\bV\\s?[IÍl1]\\s?S\\s?T\\s?[OÓ0]\\s?S?\\b|${ocr('RESOLUCION')}\\s*(?:N\\s*[°ºoO]|NRO|N\\.|N[UÚ]MERO)`, 'i');
+  function marcasNotificacion(texto) {
+    const s = String(texto || ''), fuertes = CEDULA_FUERTES.filter(([, re]) => re.test(s)).map(([k]) => k);
+    if (fuertes.length) return fuertes;
+    const propias = CEDULA_DE_QUIEN_NOTIFICA.filter(([, re]) => re.test(s)).map(([k]) => k), comunes = CEDULA_COMUNES.filter(([, re]) => re.test(s)).map(([k]) => k);
+    return propias.length && propias.length + comunes.length >= 2 ? propias.concat(comunes) : null;
+  }
+  const CEDULA_TITULO_CARACTERES = 300;
+  function esCedulaTexto(t) {
+    const s = String(t || '').replace(/\s+/g, ' ').trim(), i = s.search(RE_ABRE_RESOLUCION), antes = i < 0 ? s : s.slice(0, i);
+    return CEDULA_TITULO.test(antes.slice(0, CEDULA_TITULO_CARACTERES)) || !!marcasNotificacion(antes);
+  }
+
   function tipoDocumento(t) {
+    if (esCedulaTexto(t)) return 'CEDULA_NOTIFICACION';
     if (/ORDENAR[\s\S]{0,400}?(Registro\s+Personal\s+de\s+Poseedores|inscripci[oó]n[\s\S]{0,160}?Registro)/i.test(t)) return 'RESOLUCION_INSCRIPCION';
     if (RE.cedula.test(t)) return 'CEDULA_NOTIFICACION';
     if (suspendeTramite(t)) return 'RESOLUCION_SUSPENDE';
@@ -309,5 +347,10 @@
     return { extraido: e, faltan, suficiente: criticosFaltantes.length === 0, cobertura: (totales.length - faltan.length) / totales.length };
   }
 
-  return { extraerDeTexto, antiguedad, antiguedadTodas, aNumero, suspendeTramite, CRITICOS };
+  return { extraerDeTexto, antiguedad, antiguedadTodas, aNumero, suspendeTramite, esCedulaTexto, marcasNotificacion,
+    CEDULA_TITULO,
+    CEDULA_FUERTES,
+    CEDULA_DE_QUIEN_NOTIFICA,
+    CEDULA_COMUNES,
+    CRITICOS };
 });
