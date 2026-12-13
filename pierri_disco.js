@@ -4,7 +4,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_REGLAS = 'disco-4';
+  const VERSION_REGLAS = 'disco-5';
+  const SIGUEN_VALIENDO = Object.freeze({ 'disco-4': reg => !reg.resolucion || (!!reg.resolucion.ordena && !reg.resolucion.dudosa) });
+  const vigente = reg => !!reg && (reg.v === VERSION_REGLAS || (Object.prototype.hasOwnProperty.call(SIGUEN_VALIENDO, reg.v) && SIGUEN_VALIENDO[reg.v](reg)));
   const EN_BLANCO_PROPORCION = 0.3;      // una página sin texto útil cuya imagen pesa menos que esto × la mediana del archivo
   const EN_BLANCO_MIN_PAGINAS = 4;       // con menos páginas con imagen, la mediana no dice nada
   const CON_TEXTO_PROPORCION = 0.9;      // CON_TEXTO: el 90 % o más de las páginas no vacías con texto útil
@@ -177,7 +179,7 @@
     return out;
   }
   const paginasDe = reg => (reg && reg.pp ? desempaquetarPaginas(deBase64(reg.pp), /^disco-[123]$/.test(String(reg.v)) ? 20 : BYTES_POR_PAGINA) : []);
-  const yaMirado = (reg, archivo) => !!(reg && archivo && reg.v === VERSION_REGLAS && reg.estado !== 'falla'
+  const yaMirado = (reg, archivo) => !!(reg && archivo && vigente(reg) && reg.estado !== 'falla'
     && (archivo.firma != null ? reg.firma === archivo.firma
       : reg.tamano === archivo.tamano && (reg.fechaMod == null ? archivo.fechaMod == null : reg.fechaMod === archivo.fechaMod)));
   const conContenido = p => (p.clase !== 'VACIA' || p.sinPerfil) && !p.enBlanco;
@@ -551,7 +553,8 @@
       const lect = X.extraerDeTexto(texto, null);
       const expLeido = lect.extraido.expediente ? S.canonExpediente(lect.extraido.expediente) : null;
       const r = { desde: u.desde, hasta: u.hasta, ordena: !!u.ordena, fin: contar(u.hasta + 1, n), k: contar(u.desde, n),
-        lectura: lect.suficiente && !(expLeido && reg.expediente && expLeido !== reg.expediente) ? 'completa' : 'incompleta' };
+        lectura: lect.suficiente && !(expLeido && reg.expediente && expLeido !== reg.expediente) ? 'completa' : 'incompleta',
+        tipo: tipoCorto(lect.extraido.tipo_documento), con_fecha: fechaLeida(lect.extraido.posesion) };
       if (expLeido && reg.expediente && expLeido !== reg.expediente) r.exp_distinto = true;
       if (corte.unidades.length > 1) r.candidatas = corte.unidades.length;
       if (u.dudosa) r.dudosa = true;
@@ -569,6 +572,9 @@
     const docs = corte.marcas.filter(m => m & M.DOC_FECHA).length;
     if (docs) reg.doc_fecha = docs;
   }
+  const tipoCorto = t => (t ? String(t).replace(/^RESOLUCION_/, '').replace(/^CEDULA_NOTIFICACION$/, 'CEDULA') : null);
+  const fechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(String(f || '')) && !Number.isNaN(Date.parse(f));
+  const fechaLeida = pos => !!pos && (fechaValida(pos.fecha_inicio_declarada) || (fechaValida(pos.fecha_referencia) && Number(pos.antiguedad_anios) > 0));
   const sinCeros = f => { const p = partesFecha(f); return p ? `${p[2]}-${p[1]}-${p[0]}` : null; };
 
   const compararRutas = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
@@ -1044,6 +1050,11 @@
     const buscadas = grupos.filter(g => !['no_abre', 'sin_texto'].includes(g.situacion));
     const encontradas = grupos.filter(g => g.resolucion);
     linea(`- Buscadas (con algo de texto útil): ${miles(buscadas.length)} · encontradas: ${miles(encontradas.length)} · solo una cédula que la transcribe: ${miles(sit.get('solo_transcripcion') || 0)}`);
+    const tipoDe = t => encontradas.filter(g => g.resolucion.tipo === t).length;
+    const sinTipo = encontradas.filter(g => g.resolucion.tipo === undefined).length;
+    linea(`- De las encontradas, por el tipo que leyó el texto: suspenden ${miles(tipoDe('SUSPENDE'))} · desestiman ${miles(tipoDe('DESESTIMA'))}`
+      + ` · cancelan ${miles(tipoDe('CANCELA'))} · aprueban o emplazan ${miles(tipoDe('TRAMITE'))}`
+      + (sinTipo ? ` · sin el tipo (miradas con las reglas anteriores): ${miles(sinTipo)}` : ''));
     const conPl = encontradas.filter(g => g.resolucion.coincide != null);
     const filaPl = g => (g.expediente && E.planilla && typeof E.planilla.get === 'function' ? E.planilla.get(g.expediente) : null) || {};
     const sinComparar = encontradas.filter(g => g.resolucion.coincide == null && (filaPl(g).numero_res || filaPl(g).fecha_res)).length;
@@ -1096,7 +1107,7 @@
     if (resp && Object.values(resp).some(respuestaValida)) {
       titulo('14. Revisión a ojo (las páginas se miraron solo en la computadora del disco; acá van las respuestas contadas)');
       const mr = muestraDeGrupos(grupos, resp, E.documentos, E.Docs);
-      for (const l of lineasRevision(recuentoRevision(mr, resp), mr.anteriores)) linea(l);
+      for (const l of lineasRevision(recuentoRevision(mr, resp), mr.anteriores, mr.anterioresH)) linea(l);
     }
 
     const Dc = E.Docs || (typeof self !== 'undefined' && self.PierriDocumentos) || null;
@@ -1146,7 +1157,7 @@
     return out;
   }
 
-  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5, G: 10, H: 15 };
+  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5, G: 10, H: 15, I: 10 };
   const GRUPOS_REVISION = [
     { g: 'A', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y la planilla no la registra' },
     { g: 'B', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y no tiene el número ni la fecha que trae la planilla' },
@@ -1156,7 +1167,11 @@
     { g: 'F', tema: 'resolucion', tipo: 'expediente', titulo: 'La planilla registra la resolución y no apareció, con todo el expediente con texto' },
     { g: 'G', tema: 'documento', tipo: 'pagina', titulo: 'Documento leído por texto: ¿el tipo y la fecha están bien?' },
     { g: 'H', tema: 'fecha', tipo: 'pagina', titulo: 'La fecha de posesión que leyó el texto, en la resolución leída entera' },
+    { g: 'I', tema: 'suspension', tipo: 'pagina', titulo: 'Resolución de suspensión, según el texto' },
   ];
+  const TIPOS_SIN_POSESION = ['SUSPENDE', 'DESESTIMA', 'CANCELA', 'TRAMITE', 'CEDULA'];
+  const hEvaluable = r => !!r && r.lectura === 'completa'
+    && (r.tipo !== undefined ? !!r.tipo && !TIPOS_SIN_POSESION.includes(r.tipo) && !!r.con_fecha : !!r.ordena);
   const RESPUESTAS_REVISION = ['si', 'no', 'nose'];
   const TRAMOS_PRINCIPIO = [[1, 6, '1 a 6'], [7, 12, '7 a 12'], [13, 36, '13 a 36'], [37, Infinity, '37 o más']];
   const TRAMOS_FINAL = [[0, 2, '0 a 2'], [3, 5, '3 a 5'], [6, 8, '6 a 8'], [9, 15, '9 a 15'], [16, Infinity, '16 o más']];
@@ -1168,7 +1183,8 @@
     if (g.ddjj) out.push('D');
     if (g.ok && g.con_texto_util && !g.ddjj) out.push('E');
     if (gr === 'con_resolucion' && g.situacion === 'no_aparece_todo_con_texto') out.push('F');
-    if (r && r.lectura === 'completa') out.push('H');
+    if (hEvaluable(r)) out.push('H');
+    if (r && r.tipo === 'SUSPENDE') out.push('I');
     return out;
   }
   const respuestaValida = x => !!(x && RESPUESTAS_REVISION.includes(x.r));
@@ -1177,7 +1193,7 @@
     const resp = respuestas || {}, por = new Map(GRUPOS_REVISION.map(x => [x.g, []]));
     const Dc = Docs || (typeof self !== 'undefined' && self.PierriDocumentos) || null;
     const docsDe = new Map(Dc ? (documentos || []).filter(d => d && d.estado === 'ok').map(d => [d.ruta, d]) : []);
-    const anteriores = { si: 0, no: 0, nose: 0 };
+    const anteriores = { si: 0, no: 0, nose: 0 }, anterioresH = { si: 0, no: 0, nose: 0 };
     for (const g of grupos || []) {
       if (!g.ok) continue;
       const lista = gruposDeRevision(g);
@@ -1208,7 +1224,7 @@
       for (const k of lista) {
         const c = { id: k + '|' + clave, g: k, expediente: g.expediente || null, rutas: ok.map(r => r.ruta), paginas, total, desde: null, hasta: null, orden };
         const r = g.resolucion;
-        if ('ABCH'.includes(k)) { c.desde = antes[r.archivo] + r.desde; c.hasta = antes[r.archivo] + r.hasta; }
+        if ('ABCHI'.includes(k)) { c.desde = antes[r.archivo] + r.desde; c.hasta = antes[r.archivo] + r.hasta; }
         if (k === 'D') {
           c.desde = c.hasta = antes[g.ddjj.archivo] + g.ddjj.pagina;
           c.id = idViejo + '|' + c.desde;
@@ -1217,6 +1233,8 @@
         por.get(k).push(c);
       }
       if (viejo && !aliasUsado) anteriores[viejo.r]++;
+      const viejoH = respuestaValida(resp['H|' + clave]) ? resp['H|' + clave] : null;
+      if (viejoH && !lista.includes('H')) anterioresH[viejoH.r]++;
     }
     const casos = [], salida = [];
     for (const def of GRUPOS_REVISION) {
@@ -1231,12 +1249,13 @@
         c.pregunta = def.tipo === 'expediente' ? (def.tema === 'ddjj' ? '¿Hay una declaración jurada en el expediente?' : '¿Está la resolución en el expediente?')
           : def.tema === 'documento' ? preguntaDocumento(c.doc)
           : def.tema === 'fecha' ? preguntaFecha(null)
+          : def.tema === 'suspension' ? (c.hasta > c.desde ? '¿Estas páginas son una resolución que suspende el trámite?' : '¿Esta página es una resolución que suspende el trámite?')
           : def.tema === 'ddjj' ? '¿Esta página es la declaración jurada?' : c.hasta > c.desde ? '¿Estas páginas son la resolución?' : '¿Esta página es la resolución?';
         casos.push(c);
       }
       salida.push(Object.assign({}, def, { cupo, elegibles: lista.length, casos: elegidos.length }));
     }
-    return { casos, grupos: salida, anteriores };
+    return { casos, grupos: salida, anteriores, anterioresH };
   }
   const preguntaFecha = mostrar => (mostrar ? `¿La fecha de posesión que leyó, ${mostrar}, es la que dice la resolución?` : '¿La fecha de posesión que leyó es la que dice la resolución?');
   function fechaPosesion(textos, deps) {
@@ -1282,7 +1301,7 @@
       return x;
     });
   }
-  function lineasRevision(recuento, anteriores) {
+  function lineasRevision(recuento, anteriores, anterioresH) {
     const out = recuento.map(x => {
       const si = x.tipo === 'expediente' ? 'sí, está' : 'sí', no = x.tipo === 'expediente' ? 'no está' : 'no';
       let l = `- ${x.g}. ${x.titulo}: ${miles(x.casos)} ${x.casos === 1 ? 'caso' : 'casos'} (de ${miles(x.elegibles)}) · ${si} ${miles(x.si)} · ${no} ${miles(x.no)} · no sé ${miles(x.nose)} · sin responder ${miles(x.falta)}`;
@@ -1295,6 +1314,8 @@
     });
     const a = anteriores || {}, na = (a.si || 0) + (a.no || 0) + (a.nose || 0);
     if (na) out.push(`- D, contestadas con la regla anterior (que tomaba también la resolución por la declaración) sobre una página que ya no es la marcada: ${miles(na)} · sí ${miles(a.si || 0)} · no ${miles(a.no || 0)} · no sé ${miles(a.nose || 0)}`);
+    const h = anterioresH || {}, nh = (h.si || 0) + (h.no || 0) + (h.nose || 0);
+    if (nh) out.push(`- H, contestadas con la regla anterior (que tomaba también las resoluciones que no evalúan la posesión, como la de suspensión) en expedientes que ya no son de H: ${miles(nh)} · sí ${miles(h.si || 0)} · no ${miles(h.no || 0)} · no sé ${miles(h.nose || 0)}`);
     return out;
   }
 
@@ -1329,7 +1350,7 @@
     modoResumen, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
     muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento, preguntaFecha, respuestaDe,
     ddjjDe, paginaDdjj, fechaPosesion,
-    fechaEnTexto, miles, dec, huellaDe, yaMirado,
+    fechaEnTexto, miles, dec, huellaDe, yaMirado, vigente, hEvaluable,
     VERSION_REGLAS,
     EN_BLANCO_PROPORCION,
     CON_TEXTO_PROPORCION,

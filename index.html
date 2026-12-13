@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-GTwzojlIzwh2zPOtAn2Za4eGJnWRNRaCi3LZBc+ODbQ=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-2fmGnhKS5/Jfi+n7PQbGkmPcmWzy9hnLPbt0MMCsxOw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-AFyuO29Fo3JceZwljNzX8sYYuyNiaHedceCoq5wLLfk=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-tyY9GdYM4QVaui499OyGdrj//2C1PxCT8jHgJMXa79A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -386,7 +386,6 @@ button.boton-ver{cursor:pointer}
 .revision .controles{gap:8px 10px}
 .detalle .sabe dd button,.detalle .ficha-datos dd button{padding:3px 9px;font-size:12px;margin-left:6px}
 .clicable{cursor:pointer;transition:box-shadow .12s,border-color .12s}
-tr.rc-resalte td{background:var(--ambar2)!important;transition:background .4s}
 .clicable:hover{border-color:var(--acento);box-shadow:0 2px 8px rgba(0,69,127,.12)}
 
 .ranking .item{display:grid;grid-template-columns:130px 1fr minmax(52px,auto);gap:10px;align-items:center;font-size:13px;padding:6px 4px;cursor:pointer;border-radius:var(--r2)}
@@ -737,7 +736,7 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #v-lista>.bajada{margin:2px 0 10px}
 /* Solo las celdas de la lista (no las de la tabla de las dos lecturas, adentro de la ficha), y solo en lo ancho: en lo
    angosto valen las de la cáscara. */
-@media (min-width:901px){#v-lista thead th{font-size:12.5px;padding:11px 14px} #filas>tr.fila>td{padding:12px 14px}}
+@media (min-width:901px){#v-lista thead th{font-size:12.5px;padding:11px 14px} #filas>tr.fila>td{padding:15px 14px}}
 #filas td.exp>.nro{font-weight:700}
 #filas .pildora{display:inline-block;font-size:12px;font-weight:600;line-height:1.3;border-radius:99px;padding:3px 10px;border:1px solid transparent;white-space:nowrap}
 #filas .pp-falta{color:var(--ambar);background:var(--ambar2)} #filas .pp-ctrl{color:var(--info);background:var(--info2)}
@@ -752,14 +751,15 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #v-lista>.bajada .ordenar{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--texto2);margin:0}
 #v-lista>.bajada .ordenar select{font-size:13px;padding:6px 8px;max-width:min(300px,100%)}
 #v-lista table{table-layout:fixed}
-#v-lista th.c-exp{width:46%} #v-lista th.c-res{width:30%} #v-lista th.c-paso{width:24%}
+#v-lista th.c-exp{width:52%} #v-lista th.c-res{width:34%} #v-lista th.c-paso{width:14%;text-align:right}
 #filas>tr.fila>td{white-space:normal}
-/* El nombre, resaltado (el mismo azul oscuro de la ficha); el número de expediente, chico, debajo: es el botón que abre. */
-#filas td.exp>.nro{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--texto2);margin-top:1px}
-#filas .fila-nombre{font-size:15.5px;line-height:1.3;color:var(--nom);font-weight:800;letter-spacing:-.005em;overflow-wrap:anywhere}
-#filas .fila-nombre.sin-nom{color:var(--texto2);font-weight:600}
-#filas .fila-nombre .nm-extra{font-size:12px;font-weight:500;color:var(--texto2)}
-#filas .fila-nombre .mini{font-weight:600}
+/* El nombre, resaltado: grande, en el azul oscuro de la franja de la ficha; el número de expediente, chico, debajo: es el
+   botón que abre. */
+#filas td.exp>.nro{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--texto2);margin-top:3px}
+#filas .fila-nombre{font-size:18.5px;line-height:1.25;color:var(--nom);font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+#filas .fila-nombre.sin-nom{color:var(--texto2);font-weight:600;font-size:15.5px}
+#filas .fila-nombre .nm-extra{font-size:12.5px;font-weight:500;color:var(--texto2);letter-spacing:0}
+#filas .fila-nombre .mini{font-weight:600;letter-spacing:0}
 #filas td.exp>.mini{font-weight:400}
 #filas .fila-lugar{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:3px;font-size:12px;color:var(--texto2);font-weight:400}
 #filas .fila-lugar>span+span::before{content:"·";margin-right:6px;color:var(--texto3)}
@@ -775,15 +775,16 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #filas button.nro:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
 #v-lista th>button.th-orden{all:unset;cursor:pointer;border-radius:4px}
 #v-lista th>button.th-orden:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
-@media (min-width:901px){#filas>tr.fila>td{padding:10px 14px}}
+@media (min-width:901px){#filas>tr.fila>td{padding:15px 14px}}
 /* En el teléfono cada fila es una tarjeta: arriba quién y dónde; abajo, el resultado y el próximo paso, uno al lado del otro. */
 @media (max-width:600px){
   #v-lista thead{display:none}
   #v-lista table,#filas{display:block}
   #filas>tr.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;border-top:1px solid var(--linea)}
-  #filas>tr.fila>td{display:block;border:0;padding:10px 12px 0}
+  #filas>tr.fila>td{display:block;border:0;padding:14px 12px 0}
   #filas>tr.fila>td.exp{grid-column:1/-1}
-  #filas>tr.fila>td.res,#filas>tr.fila>td.paso{padding:8px 12px 12px}
+  #filas>tr.fila>td.res,#filas>tr.fila>td.paso{padding:8px 12px 14px}
+  #filas .fila-nombre{font-size:18px}
   #filas>tr.fila>td.paso{text-align:right}
   #filas>tr.det{display:block} #filas>tr.det>td{display:block}
   #v-lista>.bajada .ordenar{width:100%} #v-lista>.bajada .ordenar select{flex:1}
@@ -795,10 +796,27 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #pagNums .pag-n{min-width:34px;height:34px;padding:0 9px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 #pagNums .pag-n.on{background:var(--info2);border-color:var(--info);color:var(--info);font-weight:800}
 #pagNums .pag-salto{padding:0 2px}
-/* La ficha (debajo de su fila): un filete de la marca a la izquierda. Arriba el nombre, que es el título, en su franja;
-   debajo el expediente chico y «Ver en el mapa»; el resultado, con «solo la antigüedad de la posesión» (ⓘ) y el Registro;
-   la línea de tiempo; los datos, cada uno con su fuente al tocarlo; al pie, «Lo que sigue» y el control. */
+/* La ficha (sola en la pantalla; en el HTML, debajo de su fila): un filete de la marca a la izquierda. Arriba el nombre,
+   que es el título, en su franja; debajo el expediente chico y «Ver en el mapa»; las pestañas, si las hay; el resultado,
+   con «solo la antigüedad de la posesión» (ⓘ) y el Registro; la línea de tiempo; los datos, cada uno con su fuente al
+   tocarlo; al pie, «Lo que sigue» y el control. */
 #filas td.detalle{padding:0;box-shadow:inset 3px 0 0 var(--marca)}
+/* La ficha sola: con un expediente abierto en la lista, se esconden las otras filas, los filtros, el orden, la paginación
+   y las acciones de la lista; queda el título con «‹ Volver». Es el CSS el que mira si hay ficha (con :has): ninguna otra
+   cosa tiene que acordarse de esconder o mostrar. Con el PDF abierto, body.con-visor (más abajo) la pone al lado. */
+#v-expedientes:has(#v-lista:not(.oculto) #filas>tr.det) :is(.barra-f,.cab .interruptor,.cab .acciones,#expAclara),
+#v-lista:has(#filas>tr.det)>:is(.bajada,.leyenda),#v-lista:has(#filas>tr.det)>.panel>:is(.pag,#vacio),#v-lista table:has(>#filas>tr.det)>thead,#filas:has(>tr.det)>tr.fila{display:none}
+/* Las pestañas de la ficha (solo el administrador en la web): «Datos» y «Documentos (N)», debajo del nombre. */
+#filas .fi-tabs{display:flex;flex-wrap:wrap;gap:2px;margin:14px 0 0;border-bottom:1px solid var(--linea2)}
+#filas .fi-tabs [role="tab"]{background:none;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;margin:0 0 -1px;padding:9px 14px 8px;min-height:0;font:700 14.5px/1.2 var(--letra);color:var(--texto2);cursor:pointer}
+#filas .fi-tabs [role="tab"]:hover{background:var(--suave);color:var(--texto)}
+#filas .fi-tabs [role="tab"][aria-selected="true"]{color:var(--nom);border-bottom-color:var(--nom)}
+#filas .fi-tabs [role="tab"]:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+#filas .fi-panel[hidden]{display:none}
+#filas .fi-panel{padding-top:14px}
+#filas .fi-panel:focus-visible{outline:2px solid var(--foco);outline-offset:4px;border-radius:4px}
+#filas .fi-datos>.res-caja{margin-top:14px}
+#filas .fi-panel.fi-datos>.res-caja{margin-top:0}
 #filas .ficha{padding:0 22px 22px 25px;min-width:0}
 #filas .ficha-cab{display:flex;flex-direction:column;gap:10px;margin:0}
 /* El nombre: grande, en el azul oscuro del Gobierno y en su franja (no es el celeste de Elegible). */
@@ -933,6 +951,7 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
   #filas .ficha{overflow:clip;overflow-clip-margin:4px;transition:height .26s ease;animation:fichaEntra .2s ease-out}
   @starting-style{#filas .ficha{height:0}}
   @keyframes fichaEntra{from{opacity:0;transform:translateY(6px)}}
+  #filas .fi-panel{animation:fichaEntra .2s ease-out}
   #filas .plg{height:auto;transition:height .26s ease,visibility 0s}
   #filas .plg:not(.abierto){display:block;height:0;visibility:hidden;transition:height .26s ease,visibility 0s .26s}
   #filas .plg-flecha{transition:transform .22s ease}
@@ -1299,28 +1318,91 @@ details.disco-mas>summary:focus-visible{outline:2px solid var(--foco);outline-of
 #discoDocsEstado .da-sep{display:none}
 #discoDocsAyuda{margin:0;max-width:900px;line-height:1.5}
 /* En la ficha: los documentos leídos por texto, con el resumen de indicios propuesto arriba y la aclaración. */
-#filas details.ficha-docs .fd-aviso{margin:0 0 8px;padding:8px 12px;border-radius:var(--r2);background:var(--info2);color:var(--texto);font-size:12.5px;line-height:1.5}
-#filas details.ficha-docs ul.fd-ind{margin:0 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:4px;line-height:1.45}
-#filas details.ficha-docs .fd-estado{margin:0}
-#filas details.ficha-docs .fd-sub{margin:4px 0 6px;font-size:13px}
-#filas details.ficha-docs details.fd-otros{margin-top:10px}
-#filas details.ficha-docs details.fd-otros>summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--texto-medio);min-height:32px;display:list-item;padding:4px 0}
-#filas details.ficha-docs table{font-size:12.5px}
-#filas details.ficha-docs td{vertical-align:top}
-#filas details.ficha-docs td.fd-pag{white-space:nowrap;font-variant-numeric:tabular-nums}
-#filas details.ficha-docs .fd-c{color:var(--texto2)}
-#filas details.ficha-docs tr.fd-sin td{color:var(--texto2)}
-#filas details.ficha-docs .fd-visor{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-#filas details.ficha-docs .fd-visor .ojo-hoja{max-height:70vh}
+#filas .ficha-docs .fd-aviso{margin:0 0 8px;padding:8px 12px;border-radius:var(--r2);background:var(--info2);color:var(--texto);font-size:12.5px;line-height:1.5}
+#filas .ficha-docs ul.fd-ind{margin:0 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:4px;line-height:1.45}
+#filas .ficha-docs .fd-estado{margin:0}
+#filas .ficha-docs .fd-sub{margin:4px 0 6px;font-size:13px}
+/* El índice del expediente: los saltos arriba (cada uno con sus páginas), los tramos en blanco en una línea gris. */
+#filas .ficha-docs .ix-saltos{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--linea2);border-radius:var(--r2);background:var(--suave)}
+#filas .ficha-docs .ix-salto{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+#filas .ficha-docs .ix-salto button{padding:4px 10px;font-size:12.5px;min-height:0;font-variant-numeric:tabular-nums}
+#filas .ficha-docs .ix-nota{margin:0 0 10px}
+#filas .ficha-docs .fd-visor{margin:0 0 12px}
+#filas .ficha-docs .ix-tabla{margin-top:10px}
+#filas .ficha-docs .ix-sueltas{margin:8px 0 0}
+/* Los íconos (el sprite al principio del body): trazo del color del texto, sin relleno. Uno suelto que dice algo lleva
+   aria-label o title; los que acompañan una palabra van aria-hidden. Nunca un ícono es la única forma de saber un resultado. */
+svg.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+svg.ico.s{width:14px;height:14px;vertical-align:-2px}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* La lista: lo que tiene el expediente, chico y gris, debajo del número; el Registro con su ícono; el próximo paso, un
+   cuadrado con su ícono (el texto entero en el cartel y para el lector). */
+#filas .fila-tiene{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px;font-size:12px;color:var(--texto2)}
+#filas .fila-tiene:empty{display:none}
+#filas .fila-tiene>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#filas .fila-reg{display:flex;align-items:center;gap:5px}
+#filas .tag .tilde-c svg.ico{width:13px;height:13px;stroke-width:2.4;vertical-align:-2px}
+#filas .tag .ico-tag{margin-right:4px}
+#filas .pildora.paso-ic{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:10px}
+#filas .pildora.paso-ic svg.ico{width:20px;height:20px}
+#filas td.paso{text-align:right}
+/* La ficha: el ícono de cada dato a la izquierda del rótulo y su fuente, gris y chica, a la derecha (tocarla, o tocar el
+   dato, despliega «Fuente: …»). */
+#filas dl.ficha-datos dt{display:flex;align-items:flex-start;gap:7px}
+#filas dl.ficha-datos dt svg.ico{color:var(--texto3);margin-top:1px}
+#filas dl.ficha-datos dd:has(>.df-ic){position:relative;padding-right:30px}
+#filas dl.ficha-datos dd>.df-ic{position:absolute;right:0;top:6px}
+#filas .df-ic{display:inline-flex;gap:2px;align-items:center;background:none;border:0;padding:2px 3px;margin:0 0 0 4px;min-height:0;color:var(--texto3);cursor:pointer;border-radius:4px;vertical-align:middle}
+#filas .df-ic:hover,#filas .df-ic[aria-expanded="true"]{color:var(--texto2);background:var(--suave)}
+#filas .df-ic:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+/* La línea de tiempo: un ícono por evento, en su círculo (la posesión con el color del resultado, punteada si es estimada;
+   el corte, oscuro; la inscripción, azul). */
+#filas .fi-tl{padding:0}
+#filas .fi-tl::before,#filas .fi-tl .ev::before{display:none}
+#filas .fi-tl .ev{grid-template-columns:28px 3.4em minmax(0,1fr);align-items:center}
+#filas .fi-tl .ev>.plg{grid-column:2/-1}
+#filas .fi-tl .ev-ic{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gris2);color:var(--texto2);box-sizing:border-box}
+#filas .fi-tl .ev-ic svg.ico{width:15px;height:15px}
+#filas .fi-tl .ev-pos .ev-ic{background:color-mix(in srgb,var(--c) 18%,var(--blanco));color:var(--ct)}
+#filas .fi-tl .ev-pos.ev-est .ev-ic{background:transparent;border:1.5px dashed var(--c)}
+#filas .fi-tl .ev-corte .ev-ic{background:var(--texto);color:var(--blanco)}
+#filas .fi-tl .ev-insc .ev-ic{background:var(--info2);color:var(--info)}
+#filas .fi-tl .ev-sin .ev-ic{background:transparent;border:1.5px dashed var(--texto3)}
+/* Las pestañas, con su ícono; el «?» de la leyenda, a la derecha. */
+#filas .fi-tabs [role="tab"]{display:inline-flex;align-items:center;gap:6px}
+#filas .fi-ley-b{margin-left:auto;align-self:center;width:28px;height:28px;padding:0;min-height:0;border-radius:50%;font:700 14px/1 var(--letra);background:var(--blanco);color:var(--texto2);border:1px solid var(--linea2);cursor:pointer}
+#filas .fi-ley-b:hover,#filas .fi-ley-b[aria-expanded="true"]{background:var(--suave);color:var(--texto)}
+#filas .fi-ley-b:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+#filas .fi-ley{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;margin:12px 0 0;padding:14px;border:1px solid var(--linea2);border-radius:var(--r2);background:var(--suave);font-size:13px}
+#filas .fi-ley h4{margin:0 0 6px;font-size:12.5px;color:var(--texto2);font-weight:700}
+#filas .fi-ley span{display:flex;align-items:center;gap:7px;padding:2px 0}
+@media (max-width:900px){#filas .fi-ley{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){#filas .fi-ley{grid-template-columns:1fr}}
+/* El índice: cada salto con su ícono, cada tramo con el ícono de lo que es, y el ojo para «Ver la página». */
+#filas .ficha-docs .ix-salto b{display:inline-flex;align-items:center;gap:5px}
+#filas .ficha-docs .ix-que{display:flex;gap:7px;align-items:flex-start}
+#filas .ficha-docs .ix-que svg.ico{color:var(--texto2);margin-top:1px}
+#filas .ficha-docs td.fd-pag{min-width:6.5em}
+#filas .ficha-docs .ix-bl{display:inline-flex;align-items:center;gap:7px}
+#filas .ficha-docs .ix-ver{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;min-height:0;color:var(--acento)}
+#filas .ficha-docs .ix-ver:disabled{color:var(--texto3)}
+#filas .ficha-docs tr.ix-blanco td{color:var(--texto3);font-size:12px;padding-top:6px;padding-bottom:6px}
+#filas .ficha-docs table{font-size:12.5px}
+#filas .ficha-docs td{vertical-align:top}
+#filas .ficha-docs td.fd-pag{white-space:nowrap;font-variant-numeric:tabular-nums}
+#filas .ficha-docs .fd-c{color:var(--texto2)}
+#filas .ficha-docs tr.fd-sin td{color:var(--texto2)}
+#filas .ficha-docs .fd-visor{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+#filas .ficha-docs .fd-visor .ojo-hoja{max-height:70vh}
 /* En el teléfono, cada documento en un renglón propio: páginas y tipo arriba, fechas, «menciona» y el botón abajo. */
 @media (max-width:600px){
-  #filas details.ficha-docs .tabla-scroll{overflow:visible;border:0}
-  #filas details.ficha-docs table,#filas details.ficha-docs tbody,#filas details.ficha-docs tr,#filas details.ficha-docs td{display:block;width:auto}
-  #filas details.ficha-docs thead{display:none}
-  #filas details.ficha-docs tr{padding:10px 0;border-top:1px solid var(--linea)}
-  #filas details.ficha-docs td{padding:2px 0;border:0}
-  #filas details.ficha-docs td.fd-pag{font-weight:700;color:var(--texto)}
-  #filas details.ficha-docs td button{margin-top:6px;width:100%}
+  #filas .ficha-docs .tabla-scroll{overflow:visible;border:0}
+  #filas .ficha-docs table,#filas .ficha-docs tbody,#filas .ficha-docs tr,#filas .ficha-docs td{display:block;width:auto}
+  #filas .ficha-docs thead{display:none}
+  #filas .ficha-docs tr{padding:10px 0;border-top:1px solid var(--linea)}
+  #filas .ficha-docs td{padding:2px 0;border:0}
+  #filas .ficha-docs td.fd-pag{font-weight:700;color:var(--texto)}
+  #filas .ficha-docs td button{margin-top:6px;width:100%}
 }
 #btnDiscoBorrar,button.sec.peligro{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 45%,var(--linea2))}
 #btnDiscoBorrar:not(:disabled):hover,button.sec.peligro:not(:disabled):hover{background:var(--rojo2);border-color:var(--rojo)}
@@ -1394,6 +1476,39 @@ details.con-cuidado .acciones{margin-top:12px}
 </style>
 </head>
 <body>
+<!-- Los íconos (sprite): los de la maqueta aprobada, tal cual, con «ic-» adelante para que no choquen con otros id. Se usan con ico(). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="ic-planilla" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></symbol>
+<symbol id="ic-resol" viewBox="0 0 24 24"><path d="M12 21H6V3h8l4 4v5"/><path d="M14 3v4h4"/><circle cx="17" cy="16.5" r="3"/><path d="M15.6 19.2 15 22l2-1 2 1-.6-2.8"/></symbol>
+<symbol id="ic-catastro" viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></symbol>
+<symbol id="ic-padron" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></symbol>
+<symbol id="ic-inventario" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></symbol>
+<symbol id="ic-mano" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="ic-ia" viewBox="0 0 24 24"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="ic-ddjj" viewBox="0 0 24 24"><path d="M3 20c3 0 4-3 6-3s2 3 4 3 3-2 5-2"/><path d="M15 3l4 4-7 7H8v-4z"/></symbol>
+<symbol id="ic-cedula" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="ic-recibo" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="ic-boleto" viewBox="0 0 24 24"><path d="M12 21H6V3h8l4 4v3"/><path d="M14 3v4h4M9 9h4"/><path d="M13 21l1-3 5-5 2 2-5 5z"/></symbol>
+<symbol id="ic-blanco" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1" stroke-dasharray="3 3"/></symbol>
+<symbol id="ic-ojo" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ic-mapa" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+<symbol id="ic-inscripta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="ic-nofigura" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+<symbol id="ic-ambigua" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14"/><path d="M12 17h.01"/></symbol>
+<symbol id="ic-provisoria" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="ic-suspendido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+<symbol id="ic-subir" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></symbol>
+<symbol id="ic-controlar" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="ic-listo" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="ic-casa" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="ic-corte" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol>
+<symbol id="ic-tramite" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="ic-cuenta" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></symbol>
+<symbol id="ic-matricula" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></symbol>
+<symbol id="ic-parcela" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 12h8V4"/></symbol>
+<symbol id="ic-datos" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+<symbol id="ic-indice" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h1M12 8h3M9 12h1M12 12h3M9 16h1M12 16h3"/></symbol>
+</svg>
 <div class="ing-fondo oculto" id="ingreso"><div class="ing-caja">
   <img class="ing-sello" id="ingSello" alt="" width="56" height="56">
   <h2>Relevamiento Ley Pierri</h2><p class="sub">Escribanía General de Gobierno de Córdoba</p>
@@ -1682,9 +1797,10 @@ details.con-cuidado .acciones{margin-top:12px}
             <label class="casilla" for="fSinUbicar"><input type="checkbox" id="fSinUbicar"> Solo los que no están en el mapa</label>
           </div>
           <div class="caja-f caja-paso"><span class="rotulo" id="rotPaso">Próximo paso</span>
-            <div class="acciones" id="chipsPaso" role="group" aria-labelledby="rotPaso"><button class="chip" data-f="PASO_PDF">Conseguir el PDF</button><button class="chip" data-f="PASO_LEER">Leer</button><button class="chip" data-f="PASO_CONTROLAR">Controlar</button><button class="chip" data-f="PASO_PADRON">Confirmar en el Padrón</button><button class="chip" data-f="PASO_SIN_RES">Sin resolución</button><button class="chip" data-f="PASO_CERRADO" title="la planilla de trámites da el trámite por anulado o archivado: no se cuenta">Anulado o archivado</button><button class="chip" data-f="PASO_NADA">Sin pendientes</button></div></div>
+            <div class="acciones" id="chipsPaso" role="group" aria-labelledby="rotPaso"><button class="chip" data-f="PASO_PDF">Conseguir el PDF</button><button class="chip" data-f="PASO_LEER">Leer</button><button class="chip" data-f="PASO_CONTROLAR">Controlar</button><button class="chip" data-f="PASO_PADRON">Confirmar en el Padrón</button><button class="chip" data-f="PASO_SIN_RES">Sin resolución</button><button class="chip" data-f="PASO_CERRADO" title="trámite anulado, archivado o suspendido: no se cuenta">Anulado o archivado</button><button class="chip" data-f="PASO_NADA">Sin pendientes</button></div></div>
           <div class="caja-f caja-res" id="masFiltros">
             <div class="grupo"><label for="fRes">Resolución</label><select id="fRes" title="Con resolución: leída, o registrada en la planilla de trámites o en el inventario. Sin resolución: no la registran ni la planilla ni el inventario"><option value="">Con o sin</option><option value="CON_RESOLUCION">Con resolución</option><option value="SIN_RESOLUCION">Sin resolución</option></select></div>
+            <div class="grupo"><label for="fTram">Trámite</label><select id="fTram" title="Suspendido: por la planilla de trámites o por la resolución que lo suspende. Ninguno se cuenta"><option value="">Cualquiera</option><option value="SUSPENDIDO">Suspendido</option><option value="ANULADO_ARCHIVADO">Anulado o archivado</option></select></div>
             <div class="grupo"><label for="fInsc">Registro</label><select id="fInsc"><option value="">Cualquiera</option><option value="INSCRIPTA">Inscripta</option><option value="TRABADA">Provisoria u observada</option><option value="NO_FIGURA_EN_PADRON">No figura en el Padrón</option><option value="AMBIGUO">Ambigua</option><option value="SIN_RESOLUCION">Sin resolución según la planilla</option><option value="SIN">Sin cruzar</option></select></div>
             <div class="anios-f"><div class="grupo"><label for="fAnioD">Resolución: desde</label><select id="fAnioD"><option value="">—</option></select></div>
             <div class="grupo"><label for="fAnioH">hasta</label><select id="fAnioH"><option value="">—</option></select></div></div>
@@ -1723,7 +1839,7 @@ details.con-cuidado .acciones{margin-top:12px}
       <div class="dos mapa-dos">
         <div class="panel" id="panelMapa"><div class="cuerpo">
           <div id="mapa"></div>
-          <div class="leyenda rs-ley-mapa mg-prov" id="leyendaMapa"><span class="rs-c-e"><i class="rs-pto" aria-hidden="true"></i>Elegible</span><span class="rs-c-n"><i class="rs-pto" aria-hidden="true"></i>No elegible</span><span class="rs-c-s"><i class="rs-pto" aria-hidden="true"></i>Sin fecha</span><span title="trámite anulado o archivado, o resolución que no ordena la inscripción"><i class="rs-pto rs-m-x" aria-hidden="true"></i>No se cuenta</span><span class="leyenda-forma" title="La marca del punto dice la certeza: punteado = estimado con la planilla, hueco = PDF sin leer, lleno = leído, con aro = controlado"><i class="rs-pto rs-m-est" aria-hidden="true"></i>estimado <span class="ley-sinleer oculto"><i class="rs-pto rs-m-sinleer" aria-hidden="true"></i>sin leer </span><i class="rs-pto rs-m-lei" aria-hidden="true"></i>leído <i class="rs-pto rs-m-ctrl" aria-hidden="true"></i>controlado</span><span id="leyBurbMG" class="oculto"><i class="rs-burb-ley" aria-hidden="true"></i>burbuja: sin parcela, en el punto de su localidad</span><span id="leyendaDep"></span></div>
+          <div class="leyenda rs-ley-mapa mg-prov" id="leyendaMapa"><span class="rs-c-e"><i class="rs-pto" aria-hidden="true"></i>Elegible</span><span class="rs-c-n"><i class="rs-pto" aria-hidden="true"></i>No elegible</span><span class="rs-c-s"><i class="rs-pto" aria-hidden="true"></i>Sin fecha</span><span title="trámite anulado, archivado o suspendido, o resolución que no ordena la inscripción"><i class="rs-pto rs-m-x" aria-hidden="true"></i>No se cuenta</span><span class="leyenda-forma" title="La marca del punto dice la certeza: punteado = estimado con la planilla, hueco = PDF sin leer, lleno = leído, con aro = controlado"><i class="rs-pto rs-m-est" aria-hidden="true"></i>estimado <span class="ley-sinleer oculto"><i class="rs-pto rs-m-sinleer" aria-hidden="true"></i>sin leer </span><i class="rs-pto rs-m-lei" aria-hidden="true"></i>leído <i class="rs-pto rs-m-ctrl" aria-hidden="true"></i>controlado</span><span id="leyBurbMG" class="oculto"><i class="rs-burb-ley" aria-hidden="true"></i>burbuja: sin parcela, en el punto de su localidad</span><span id="leyendaDep"></span></div>
         </div></div>
         <div class="panel panel-lugar"><div class="cabp"><h2 id="hPorLugar">Por lugar</h2><div class="acciones" id="agrupar2"><button class="chip" data-g="departamento">Dpto.</button><button class="chip on" data-g="localidad">Localidad</button><button class="chip" data-g="seccion">Sección</button></div></div>
           <div class="cuerpo ranking" id="ranking2"></div>
@@ -2160,7 +2276,7 @@ details.con-cuidado .acciones{margin-top:12px}
     if (expArchivo && expediente && expediente !== expArchivo)
       motivos.unshift(`el documento es del expediente ${expediente}, pero el archivo se llama como el ${expArchivo}: puede estar mal archivado en el sistema de la Unidad`);
     if (e.tipo_documento === 'RESOLUCION_TRAMITE')
-      motivos.unshift('es una resolución de trámite (aprueba la presentación, emplaza a presentar el plano o suspende el trámite): todavía no ordena la inscripción');
+      motivos.unshift('es una resolución de trámite (aprueba la presentación o emplaza a presentar el plano): todavía no ordena la inscripción');
     if (e.tipo_documento === 'CEDULA_NOTIFICACION')
       motivos.unshift('es una cédula de notificación, no la resolución que ordena la inscripción; la ubicación que figura es el domicilio de la persona notificada');
     if (!legible) motivos.push(`legibilidad ${cal.legibilidad || 'sin dato'}`);
@@ -2303,7 +2419,7 @@ details.con-cuidado .acciones{margin-top:12px}
    * el expediente tiene una posesión reconocida con una fecha. Solo quedan fuera las que rechazan
    * o cancelan el trámite, donde no hay posesión que inscribir.
    */
-  const TIPOS_NO_EVALUABLES = ['RESOLUCION_DESESTIMA', 'RESOLUCION_CANCELA', 'CEDULA_NOTIFICACION', 'RESOLUCION_TRAMITE'];
+  const TIPOS_NO_EVALUABLES = ['RESOLUCION_DESESTIMA', 'RESOLUCION_CANCELA', 'CEDULA_NOTIFICACION', 'RESOLUCION_TRAMITE', 'RESOLUCION_SUSPENDE'];
   /** Nombre oficial del departamento a partir de lo escrito en la resolución ("Capital", "DPTO. CAPITAL", "Gral. San Martín"). */
   function depDesdeTexto(txt, tabla) {
     if (!txt) return null;
@@ -2360,11 +2476,21 @@ details.con-cuidado .acciones{margin-top:12px}
     if (!d.geo.dep_nombre) d.geo.dep_nombre = c[2];
     return true;
   }
+  /**
+   * Si el trámite no sigue: 'ANULADO' o 'ARCHIVADO' (la planilla), 'SUSPENDIDO' (la planilla, o la resolución que lo
+   * suspende) o null. No se cuenta como elegible ni como no elegible; si después hay una resolución que ordena la
+   * inscripción, manda esa (es otro registro: marcarRepetidos).
+   */
+  function estadoCerrado(d) {
+    if (!d) return null;
+    return d.tramite_cerrado || (d.tipo_documento === 'RESOLUCION_SUSPENDE' ? 'SUSPENDIDO' : null);
+  }
   function clasificar(d) {
     if (!d) return 'NO_APLICA';
     if (TIPOS_NO_EVALUABLES.includes(d.tipo_documento)) return 'NO_APLICA';
-    // Un trámite que la planilla de la UEST da por anulado o archivado (tramite_cerrado, pierri_sia.js) tampoco se
-    // evalúa: no es elegible ni no elegible. El Tablero lo nombra "Trámite anulado" o "Trámite archivado".
+    // Un trámite que la planilla de la UEST da por anulado, archivado o suspendido (tramite_cerrado, pierri_sia.js) tampoco
+    // se evalúa: no es elegible ni no elegible. El Tablero lo nombra "Trámite anulado", "Trámite archivado" o "Trámite
+    // suspendido" (este último, también por la resolución que lo suspende: RESOLUCION_SUSPENDE, arriba).
     if (d.tramite_cerrado) return 'NO_APLICA';
     const e = d.elegibilidad || {};
     // Sin tipo es que no se pudo leer: no se sabe qué ordena. No se la da por "no aplica": queda para revisar.
@@ -2521,7 +2647,7 @@ details.con-cuidado .acciones{margin-top:12px}
     calcularPoseeDesde, evaluarElegibilidad, decodificarCuenta,
     normalizarTexto, mismoNombre, validarCUIL, validarExpediente, validarDNI,
     senalVivienda, claveDomicilio, procesarRegistro, detectarClusters, resumenGeo,
-    decodificarNomenclatura, consultarCatastro, enriquecerConCatastro, importarEstadosInscripcion, ubicarPorLocalidad, normLocalidad, clasificar, aFilaPlanilla, aCSV, COLUMNAS_PLANILLA, CATASTRO_WFS,
+    decodificarNomenclatura, consultarCatastro, enriquecerConCatastro, importarEstadosInscripcion, ubicarPorLocalidad, normLocalidad, clasificar, estadoCerrado, aFilaPlanilla, aCSV, COLUMNAS_PLANILLA, CATASTRO_WFS,
     CAMPOS_CONTROL, compararLecturas, resumirComparaciones,
     ESQUEMA_VACIO, EJEMPLOS, EJEMPLO_SALIDA: EJEMPLOS[0], PROMPT_SISTEMA, PROMPT_USUARIO, parsearJSON,
   };
@@ -2709,13 +2835,13 @@ details.con-cuidado .acciones{margin-top:12px}
 };</script>
 <script>window.DEPARTAMENTOS = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"c": "18", "n": "JUÁREZ CELMAN"}, "geometry": {"type": "Polygon", "coordinates": [[[-63.8901, -33.1994], [-63.8853, -33.6432], [-64.0392, -33.6431], [-64.0359, -33.8328], [-63.2285, -33.8305], [-63.0816, -33.2727], [-63.2184, -33.2470], [-63.2043, -33.1942], [-63.2152, -33.1920], [-63.1909, -33.1006], [-63.3003, -33.0814], [-63.3166, -33.1432], [-63.3378, -33.1393], [-63.3394, -33.1453], [-63.4813, -33.1189], [-63.4586, -33.0332], [-63.3930, -33.0458], [-63.3453, -32.8613], [-63.4047, -32.8501], [-63.4208, -32.9098], [-63.5244, -32.8720], [-63.5131, -32.8293], [-63.7215, -32.7906], [-63.6999, -32.7097], [-63.9074, -32.7003], [-63.9773, -32.7376], [-64.0223, -32.9027], [-64.0375, -32.8997], [-64.0426, -32.9107], [-64.0368, -32.9187], [-64.0464, -32.9253], [-64.0293, -32.9305], [-64.0480, -33.0018], [-64.0638, -33.0005], [-64.0751, -33.0462], [-64.0420, -33.0437], [-63.9765, -33.0542], [-63.9920, -33.1113], [-64.0488, -33.1096], [-64.0479, -33.1926], [-64.0382, -33.1976], [-64.0332, -33.1871], [-64.0268, -33.1924], [-64.0228, -33.1796], [-64.0077, -33.1893], [-64.0008, -33.1847], [-63.9957, -33.1962], [-63.9709, -33.1971], [-63.9707, -33.1912], [-63.9658, -33.1979], [-63.9623, -33.1909], [-63.9554, -33.2016], [-63.9513, -33.1910], [-63.9443, -33.1914], [-63.9262, -33.2006], [-63.9269, -33.2069], [-63.9190, -33.1988], [-63.9064, -33.2052], [-63.9037, -33.1928], [-63.8999, -33.2003], [-63.8901, -33.1994]]]}}, {"type": "Feature", "properties": {"c": "22", "n": "PTE. ROQUE SAENZ PEÑA"}, "geometry": {"type": "Polygon", "coordinates": [[[-63.3914, -34.3867], [-62.8895, -34.3860], [-62.8556, -34.3512], [-62.5438, -33.9433], [-63.2247, -33.8152], [-63.2285, -33.8305], [-64.0348, -33.8328], [-64.0317, -34.1742], [-64.0531, -34.1805], [-64.0767, -34.1790], [-64.0882, -34.1986], [-64.1601, -34.2084], [-64.2085, -34.2391], [-64.1655, -34.2573], [-64.1621, -34.3704], [-63.8349, -34.3642], [-63.8298, -34.5454], [-63.6111, -34.5410], [-63.6108, -34.5494], [-63.5888, -34.5495], [-63.5015, -34.5448], [-63.5024, -34.5210], [-63.3922, -34.5292], [-63.3914, -34.3867]]]}}, {"type": "Feature", "properties": {"c": "34", "n": "TOTORAL"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.2047, -30.5896], [-64.1829, -30.6531], [-64.1525, -30.6876], [-64.1174, -30.7502], [-64.1134, -30.7611], [-64.1270, -30.7586], [-64.1267, -30.7662], [-64.1177, -30.7682], [-64.1135, -30.7797], [-64.1045, -30.7801], [-64.1015, -30.7998], [-64.1425, -30.7834], [-64.1731, -30.7954], [-64.2173, -30.7902], [-64.2340, -30.7970], [-64.2388, -30.8092], [-64.2620, -30.8127], [-64.2630, -30.8070], [-64.2752, -30.8039], [-64.2969, -30.8086], [-64.3279, -30.8026], [-64.3265, -30.7982], [-64.3367, -30.8015], [-64.3543, -30.7864], [-64.4281, -30.7729], [-64.4254, -30.7784], [-64.4385, -30.7948], [-64.4471, -30.8334], [-64.4470, -30.8557], [-64.4378, -30.8686], [-64.4371, -30.8981], [-64.4432, -30.9004], [-64.4387, -30.9137], [-64.3908, -30.9126], [-64.3851, -30.9172], [-64.3770, -30.9089], [-64.3508, -30.9246], [-64.3442, -30.9382], [-64.3312, -30.9336], [-64.3184, -30.9398], [-64.3067, -30.9335], [-64.3000, -30.9452], [-64.2923, -30.9410], [-64.2924, -30.9512], [-64.2872, -30.9481], [-64.2820, -30.9578], [-64.2569, -30.9585], [-64.2588, -30.9628], [-64.2417, -30.9687], [-64.2290, -30.9674], [-64.2260, -30.9599], [-64.2056, -30.9607], [-64.1792, -30.9762], [-64.1717, -30.9689], [-64.1605, -30.9725], [-64.1516, -30.9667], [-64.1367, -30.9744], [-64.1350, -30.9682], [-64.0868, -30.9689], [-64.0393, -30.9601], [-64.0096, -30.9421], [-63.9906, -30.9437], [-63.9911, -30.9181], [-63.8879, -30.9529], [-63.8957, -31.0187], [-63.8201, -31.0180], [-63.8201, -30.9715], [-63.7642, -30.9713], [-63.7644, -30.9277], [-63.7282, -30.9343], [-63.7139, -30.8700], [-63.7094, -30.8710], [-63.6980, -30.8299], [-63.6623, -30.6670], [-63.6130, -30.6756], [-63.6117, -30.6697], [-63.5985, -30.6721], [-63.5650, -30.5340], [-63.6043, -30.5261], [-63.6154, -30.5719], [-63.6474, -30.5672], [-63.7957, -30.5691], [-63.8018, -30.5616], [-63.8023, -30.5102], [-63.8455, -30.5108], [-63.8471, -30.4165], [-63.9635, -30.4149], [-63.9792, -30.4586], [-63.9941, -30.4553], [-63.9972, -30.4796], [-64.0055, -30.4832], [-64.0557, -30.4768], [-64.0833, -30.4656], [-64.1392, -30.4722], [-64.1867, -30.4694], [-64.1927, -30.4644], [-64.2982, -30.4637], [-64.2707, -30.4882], [-64.2290, -30.5461], [-64.2090, -30.5910], [-64.2047, -30.5896]]]}}, {"type": "Feature", "properties": {"c": "23", "n": "PUNILLA"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.4959, -31.4687], [-64.4915, -31.4416], [-64.4783, -31.4307], [-64.4800, -31.4202], [-64.4480, -31.4210], [-64.4421, -31.4333], [-64.4266, -31.4155], [-64.4357, -31.3277], [-64.4302, -31.2716], [-64.4167, -31.2493], [-64.4148, -31.1738], [-64.4325, -31.1387], [-64.4294, -31.1257], [-64.4492, -31.0605], [-64.4296, -30.9725], [-64.4389, -30.9506], [-64.4345, -30.9288], [-64.4432, -30.9004], [-64.4371, -30.8981], [-64.4369, -30.8791], [-64.4470, -30.8557], [-64.4471, -30.8334], [-64.4385, -30.7948], [-64.4253, -30.7775], [-64.4572, -30.7709], [-64.5140, -30.7714], [-64.5148, -30.7030], [-64.5442, -30.7038], [-64.5446, -30.6906], [-64.6243, -30.6901], [-64.6242, -30.7628], [-64.6197, -30.7712], [-64.6409, -30.8017], [-64.6709, -30.8287], [-64.6648, -30.8466], [-64.6543, -30.8465], [-64.6446, -30.8562], [-64.6421, -30.8873], [-64.6540, -30.8910], [-64.6481, -30.9222], [-64.6745, -30.9219], [-64.6745, -30.9436], [-64.6894, -30.9468], [-64.6909, -30.9426], [-64.6998, -30.9494], [-64.6962, -30.9599], [-64.6817, -30.9594], [-64.6761, -30.9718], [-64.6734, -30.9897], [-64.6867, -31.0187], [-64.6743, -31.0212], [-64.6611, -31.0092], [-64.6524, -31.0093], [-64.6419, -31.0172], [-64.6401, -31.0277], [-64.6465, -31.0358], [-64.6430, -31.0458], [-64.6756, -31.0670], [-64.6732, -31.0882], [-64.6789, -31.0949], [-64.6710, -31.1077], [-64.6811, -31.1313], [-64.6775, -31.1372], [-64.7040, -31.1787], [-64.6976, -31.1990], [-64.6977, -31.2075], [-64.7035, -31.2084], [-64.6962, -31.2239], [-64.7075, -31.2352], [-64.7111, -31.2618], [-64.7005, -31.2776], [-64.7211, -31.2890], [-64.7491, -31.3542], [-64.7477, -31.3634], [-64.7508, -31.3707], [-64.7534, -31.3662], [-64.7563, -31.3741], [-64.7594, -31.3706], [-64.7786, -31.3799], [-64.7823, -31.3980], [-64.7910, -31.4037], [-64.8065, -31.4038], [-64.8014, -31.4159], [-64.7610, -31.4172], [-64.7613, -31.4265], [-64.7929, -31.4246], [-64.7884, -31.4934], [-64.7809, -31.5071], [-64.7513, -31.5161], [-64.7724, -31.5601], [-64.7288, -31.6737], [-64.6935, -31.6705], [-64.6907, -31.6784], [-64.6776, -31.6759], [-64.6745, -31.6898], [-64.6644, -31.6923], [-64.6487, -31.6921], [-64.6491, -31.6821], [-64.6399, -31.6783], [-64.6351, -31.6824], [-64.6395, -31.6901], [-64.6329, -31.6946], [-64.6202, -31.6871], [-64.6098, -31.6963], [-64.6003, -31.6935], [-64.5980, -31.7095], [-64.5878, -31.6991], [-64.5831, -31.7069], [-64.5715, -31.7059], [-64.5592, -31.6981], [-64.5610, -31.6936], [-64.5528, -31.6935], [-64.5548, -31.6876], [-64.5421, -31.6897], [-64.5452, -31.6578], [-64.5378, -31.6480], [-64.5444, -31.6081], [-64.5400, -31.6032], [-64.5519, -31.5859], [-64.5492, -31.5532], [-64.5210, -31.5200], [-64.5152, -31.4926], [-64.4959, -31.4687]]]}}, {"type": "Feature", "properties": {"c": "32", "n": "SOBREMONTE"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.2746, -29.4987], [-64.4893, -29.5271], [-64.4921, -29.8207], [-64.4051, -29.8276], [-64.4101, -29.9300], [-64.2106, -29.9780], [-64.1736, -30.0630], [-64.0526, -30.0876], [-64.0556, -30.0833], [-64.0446, -30.0666], [-64.0182, -30.0701], [-64.0081, -30.0620], [-63.9936, -30.0634], [-63.9817, -30.0836], [-63.9625, -30.0831], [-63.9597, -30.0764], [-63.9466, -30.0850], [-63.9356, -30.0824], [-63.9445, -30.0272], [-63.9140, -29.9925], [-63.9073, -29.9741], [-63.8873, -29.9564], [-63.8912, -29.9379], [-63.8857, -29.9087], [-63.8594, -29.8831], [-63.8349, -29.8768], [-63.8363, -29.8649], [-63.8184, -29.8421], [-63.8060, -29.7939], [-63.7913, -29.7950], [-63.7653, -29.7060], [-63.7922, -29.7042], [-63.7914, -29.6625], [-63.7792, -29.6393], [-63.7484, -29.6521], [-63.7494, -29.6314], [-63.7599, -29.6198], [-63.7959, -29.6148], [-63.7944, -29.6040], [-63.7837, -29.5973], [-63.7836, -29.5838], [-63.8114, -29.5789], [-63.8410, -29.5793], [-63.8738, -29.6307], [-63.9623, -29.6235], [-63.9763, -29.5893], [-63.9814, -29.5508], [-64.2746, -29.4987]]]}}, {"type": "Feature", "properties": {"c": "24", "n": "RÍO CUARTO"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.2458, -32.3082], [-64.2456, -32.3901], [-64.3219, -32.3763], [-64.3249, -32.3988], [-64.4260, -32.3798], [-64.4391, -32.4012], [-64.4455, -32.4610], [-64.4590, -32.4815], [-64.4875, -32.4765], [-64.5267, -32.6176], [-64.5389, -32.6265], [-64.5759, -32.6314], [-64.5944, -32.6168], [-64.6631, -32.6320], [-64.6814, -32.6287], [-64.6843, -32.6204], [-64.7276, -32.6172], [-64.7264, -32.6131], [-64.7447, -32.6059], [-64.9000, -32.5770], [-64.9150, -32.6049], [-64.9396, -32.6214], [-64.9207, -32.6425], [-64.9261, -32.6657], [-64.9108, -32.6792], [-64.9108, -32.6876], [-64.9458, -32.7173], [-64.9423, -32.7683], [-64.9753, -32.8153], [-64.9830, -32.8540], [-64.9784, -32.8903], [-64.9919, -32.8899], [-64.9868, -32.9137], [-64.9900, -32.9341], [-65.0109, -32.9565], [-65.0243, -32.9894], [-65.0120, -33.0284], [-65.0263, -33.0394], [-65.0343, -33.0645], [-65.0312, -33.0725], [-65.0540, -33.0985], [-65.0528, -33.1158], [-65.0402, -33.1336], [-65.0588, -33.1333], [-65.0851, -33.1439], [-65.1120, -33.1762], [-65.1429, -33.1972], [-65.1110, -33.9559], [-65.1034, -33.9601], [-65.1043, -33.9714], [-65.0881, -33.9765], [-65.0755, -33.9893], [-65.0635, -33.9794], [-65.0578, -33.9907], [-65.0635, -33.9933], [-65.0614, -34.0062], [-65.0441, -34.0029], [-65.0235, -34.0082], [-64.9973, -34.0373], [-64.9802, -34.0312], [-64.9567, -34.0402], [-64.9331, -34.0403], [-64.9262, -34.0469], [-64.9126, -34.0423], [-64.8938, -34.0539], [-64.8694, -34.0518], [-64.8590, -34.0674], [-64.8512, -34.0559], [-64.8221, -34.0593], [-64.8183, -34.0659], [-64.8144, -34.0607], [-64.8058, -34.0839], [-64.7914, -34.0834], [-64.7871, -34.0940], [-64.7812, -34.0875], [-64.7723, -34.0912], [-64.7597, -34.0838], [-64.7594, -34.0932], [-64.7424, -34.0959], [-64.7337, -34.1088], [-64.7116, -34.1124], [-64.7058, -34.1279], [-64.6939, -34.1247], [-64.6978, -34.1171], [-64.6871, -34.1157], [-64.6817, -34.1238], [-64.6449, -34.1423], [-64.6443, -34.1499], [-64.6533, -34.1547], [-64.6338, -34.1655], [-64.6233, -34.1607], [-64.6218, -34.1703], [-64.6134, -34.1658], [-64.5933, -34.1729], [-64.5782, -34.1708], [-64.5659, -34.1834], [-64.5554, -34.1780], [-64.5476, -34.1914], [-64.5354, -34.1919], [-64.5208, -34.1820], [-64.5088, -34.1931], [-64.4919, -34.1907], [-64.4727, -34.1972], [-64.4667, -34.2105], [-64.4252, -34.2055], [-64.4193, -34.2189], [-64.4105, -34.2223], [-64.4057, -34.2204], [-64.4109, -34.2171], [-64.4080, -34.2122], [-64.3983, -34.2067], [-64.3878, -34.2167], [-64.3416, -34.2130], [-64.3176, -34.2263], [-64.2943, -34.2139], [-64.2779, -34.2310], [-64.2542, -34.2272], [-64.2514, -34.2375], [-64.2117, -34.2391], [-64.1601, -34.2084], [-64.0882, -34.1986], [-64.0767, -34.1790], [-64.0531, -34.1805], [-64.0317, -34.1742], [-64.0392, -33.6431], [-63.8853, -33.6432], [-63.8901, -33.1994], [-63.8999, -33.2003], [-63.9037, -33.1928], [-63.9064, -33.2052], [-63.9190, -33.1988], [-63.9269, -33.2069], [-63.9262, -33.2006], [-63.9443, -33.1914], [-63.9513, -33.1910], [-63.9554, -33.2016], [-63.9623, -33.1909], [-63.9658, -33.1979], [-63.9707, -33.1912], [-63.9709, -33.1971], [-63.9957, -33.1962], [-64.0008, -33.1847], [-64.0077, -33.1893], [-64.0228, -33.1796], [-64.0268, -33.1924], [-64.0332, -33.1871], [-64.0382, -33.1976], [-64.0479, -33.1926], [-64.0488, -33.1096], [-63.9920, -33.1113], [-63.9765, -33.0542], [-64.0420, -33.0437], [-64.0751, -33.0462], [-64.0638, -33.0005], [-64.0480, -33.0018], [-64.0293, -32.9305], [-64.0464, -32.9253], [-64.0368, -32.9187], [-64.0426, -32.9107], [-64.0375, -32.8997], [-64.0223, -32.9027], [-63.9734, -32.7232], [-64.0440, -32.7503], [-63.9781, -32.4945], [-63.9779, -32.4755], [-63.9441, -32.4587], [-63.9203, -32.3745], [-63.9886, -32.3608], [-63.9819, -32.3294], [-63.9862, -32.3276], [-64.0437, -32.3244], [-64.0894, -32.3081], [-64.1890, -32.3028], [-64.2458, -32.3082]]]}}, {"type": "Feature", "properties": {"c": "21", "n": "POCHO"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.8994, -31.2768], [-65.7706, -31.2614], [-65.7697, -31.7433], [-65.6118, -31.7455], [-65.6155, -31.7583], [-65.5022, -31.7593], [-65.4845, -31.6910], [-65.4701, -31.6910], [-65.4692, -31.6198], [-65.3992, -31.6201], [-65.3994, -31.6490], [-65.2734, -31.6498], [-65.2612, -31.6736], [-65.2368, -31.6754], [-65.2355, -31.6210], [-65.2520, -31.6207], [-65.2507, -31.5670], [-65.1770, -31.5662], [-65.1769, -31.5603], [-65.1665, -31.5595], [-65.1664, -31.4908], [-65.1820, -31.4903], [-65.1719, -31.4533], [-65.1334, -31.4506], [-65.1260, -31.4363], [-65.0665, -31.4135], [-64.9955, -31.4052], [-64.9859, -31.3989], [-64.9240, -31.4131], [-64.9094, -31.3993], [-64.9133, -31.3776], [-64.8997, -31.3460], [-64.9060, -31.3108], [-64.8994, -31.2768]]]}}, {"type": "Feature", "properties": {"c": "17", "n": "ISCHILÍN"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.2982, -30.4637], [-64.2971, -30.4340], [-64.2837, -30.3887], [-64.3748, -30.3785], [-64.3853, -30.3627], [-64.3862, -30.3402], [-64.3788, -30.2905], [-64.3677, -30.2908], [-64.3565, -30.1974], [-64.2832, -30.2018], [-64.2698, -30.1160], [-64.2987, -30.1140], [-64.2961, -30.0863], [-64.9893, -30.0150], [-64.9963, -30.1798], [-65.0040, -30.2261], [-65.0018, -30.4185], [-65.0652, -30.4186], [-65.0334, -30.4750], [-64.8752, -30.6342], [-64.7148, -30.6341], [-64.7147, -30.6899], [-64.5446, -30.6906], [-64.5442, -30.7038], [-64.5148, -30.7030], [-64.5140, -30.7714], [-64.4572, -30.7709], [-64.4253, -30.7775], [-64.4286, -30.7731], [-64.4157, -30.7715], [-64.3789, -30.7854], [-64.3503, -30.7879], [-64.3367, -30.8015], [-64.3265, -30.7982], [-64.3279, -30.8026], [-64.2969, -30.8086], [-64.2752, -30.8039], [-64.2630, -30.8070], [-64.2620, -30.8127], [-64.2388, -30.8092], [-64.2340, -30.7970], [-64.2173, -30.7902], [-64.1731, -30.7954], [-64.1425, -30.7834], [-64.1015, -30.7998], [-64.1045, -30.7801], [-64.1135, -30.7797], [-64.1177, -30.7682], [-64.1267, -30.7662], [-64.1270, -30.7586], [-64.1134, -30.7611], [-64.1174, -30.7502], [-64.1525, -30.6876], [-64.1851, -30.6492], [-64.2059, -30.5981], [-64.2016, -30.5968], [-64.2290, -30.5461], [-64.2707, -30.4882], [-64.2982, -30.4637]]]}}, {"type": "Feature", "properties": {"c": "16", "n": "GRAL. SAN MARTÍN"}, "geometry": {"type": "Polygon", "coordinates": [[[-63.5470, -32.8232], [-63.5131, -32.8293], [-63.5244, -32.8720], [-63.4208, -32.9098], [-63.4047, -32.8501], [-63.3453, -32.8613], [-63.3930, -33.0458], [-63.4586, -33.0332], [-63.4813, -33.1189], [-63.3394, -33.1453], [-63.3378, -33.1393], [-63.3166, -33.1432], [-63.3003, -33.0814], [-63.1801, -33.1024], [-63.1317, -32.9190], [-63.1097, -32.9231], [-63.0906, -32.8502], [-63.0558, -32.8570], [-63.0550, -32.8296], [-63.0548, -32.8197], [-63.1033, -32.8110], [-63.0588, -32.6328], [-63.0646, -32.6266], [-63.1180, -32.6160], [-63.1011, -32.5479], [-63.0810, -32.5258], [-63.0897, -32.5128], [-63.1178, -32.5135], [-63.1203, -32.5069], [-63.1265, -32.5125], [-63.1284, -32.5053], [-63.1465, -32.5060], [-63.1444, -32.5009], [-63.1575, -32.4923], [-63.1633, -32.4722], [-63.1264, -32.4223], [-63.0976, -32.4383], [-63.0923, -32.4179], [-63.0664, -32.4266], [-63.0578, -32.3932], [-63.0675, -32.3958], [-63.0665, -32.3839], [-63.0534, -32.3763], [-63.0204, -32.3820], [-63.0174, -32.3702], [-62.9273, -32.3914], [-62.8614, -32.1605], [-62.8781, -32.1571], [-62.8511, -32.0605], [-62.9290, -32.0463], [-62.9541, -32.0481], [-62.9511, -32.0364], [-63.0062, -32.0366], [-63.0063, -32.0214], [-63.1159, -32.0009], [-63.1859, -32.0959], [-63.2013, -32.0482], [-63.2989, -32.0683], [-63.3197, -32.0799], [-63.3399, -32.0782], [-63.3586, -32.0879], [-63.4072, -32.0843], [-63.4254, -32.0993], [-63.4477, -32.1037], [-63.3712, -32.1910], [-63.4593, -32.2474], [-63.5161, -32.2223], [-63.5258, -32.2582], [-63.5427, -32.2619], [-63.5724, -32.3788], [-63.4988, -32.3928], [-63.5813, -32.7031], [-63.5602, -32.7071], [-63.5767, -32.7693], [-63.5470, -32.8232]]]}}, {"type": "Feature", "properties": {"c": "30", "n": "SAN JUSTO"}, "geometry": {"type": "Polygon", "coordinates": [[[-62.1819, -32.0637], [-62.1670, -31.9871], [-62.1884, -31.9224], [-62.2228, -31.8844], [-62.2255, -31.8382], [-62.2176, -31.7407], [-62.2413, -31.7005], [-62.1230, -31.6058], [-61.8432, -30.7474], [-62.1297, -30.4815], [-62.1484, -30.3977], [-62.3214, -30.3678], [-62.3285, -30.5771], [-62.3352, -30.5797], [-62.3736, -30.5645], [-62.4285, -30.5544], [-62.4447, -30.5685], [-62.5143, -30.5641], [-62.5539, -30.5480], [-62.5574, -30.5437], [-62.5451, -30.5441], [-62.5565, -30.5258], [-62.5920, -30.5337], [-62.6291, -30.5325], [-62.6514, -30.5116], [-62.6831, -30.5287], [-62.7043, -30.5488], [-62.7025, -30.5590], [-62.6797, -30.5672], [-62.6779, -30.5834], [-62.6852, -30.5926], [-62.7724, -30.6021], [-62.8537, -30.6306], [-62.8846, -30.6352], [-62.8903, -30.6381], [-62.8729, -30.6591], [-62.8766, -30.6620], [-62.9123, -30.6587], [-62.9144, -30.6398], [-62.9300, -30.6555], [-62.9266, -30.6649], [-62.9516, -30.6748], [-62.9373, -30.6835], [-62.9636, -30.6873], [-62.9858, -30.6773], [-62.9846, -30.6831], [-63.0002, -30.6811], [-63.0112, -30.6869], [-63.0008, -30.6955], [-63.0300, -30.6953], [-63.0339, -30.7057], [-63.0428, -30.7081], [-63.0397, -30.7129], [-63.0312, -30.7039], [-63.0165, -30.7040], [-63.0140, -30.7136], [-63.0054, -30.7084], [-62.9945, -30.7167], [-62.9794, -30.7165], [-62.9712, -30.7072], [-62.9576, -30.7209], [-62.9536, -30.7161], [-62.9353, -30.7185], [-62.9220, -30.7305], [-62.9285, -30.7449], [-62.9224, -30.7498], [-62.9294, -30.7522], [-62.9100, -30.7684], [-62.9057, -30.7857], [-62.8859, -30.7989], [-62.8422, -30.8050], [-62.8437, -30.8207], [-62.8307, -30.8264], [-62.8292, -30.8415], [-62.8152, -30.8507], [-62.8340, -30.9325], [-62.9337, -30.9674], [-62.9406, -30.9955], [-62.9334, -30.9970], [-62.9551, -31.0797], [-63.0099, -31.0718], [-63.0125, -31.0822], [-63.0225, -31.0799], [-63.0275, -31.0989], [-63.0324, -31.0980], [-63.0403, -31.1315], [-63.1196, -31.1172], [-63.1312, -31.1633], [-63.1539, -31.1594], [-63.1716, -31.2270], [-63.1646, -31.2284], [-63.1775, -31.2834], [-63.2310, -31.2735], [-63.2297, -31.2678], [-63.2459, -31.2648], [-63.2631, -31.3339], [-63.2598, -31.4645], [-63.2298, -31.4723], [-63.2034, -31.4590], [-63.2041, -31.4648], [-63.1862, -31.4692], [-63.2065, -31.5525], [-63.1872, -31.5471], [-63.1886, -31.5530], [-63.1816, -31.5530], [-63.1841, -31.5633], [-63.1638, -31.5635], [-63.1672, -31.5774], [-63.1533, -31.5885], [-63.1601, -31.6162], [-63.1497, -31.6112], [-63.1526, -31.6229], [-63.1113, -31.6227], [-63.1116, -31.6652], [-63.0530, -31.6657], [-63.0524, -31.6924], [-63.0353, -31.6923], [-63.0355, -31.7234], [-63.0147, -31.7234], [-63.0097, -31.7999], [-62.9829, -31.7988], [-62.9824, -31.8335], [-62.9686, -31.8361], [-62.9639, -31.8674], [-62.9495, -31.8674], [-62.9494, -31.9197], [-62.9383, -31.9198], [-62.9258, -31.9310], [-62.8998, -31.9659], [-62.8817, -31.9661], [-62.8810, -32.0128], [-62.8694, -32.0130], [-62.8692, -32.0057], [-62.8378, -32.0083], [-62.6356, -32.0472], [-62.6193, -31.9832], [-62.5289, -31.9988], [-62.5208, -31.9672], [-62.3162, -32.0043], [-62.3246, -32.0389], [-62.1819, -32.0637]]]}}, {"type": "Feature", "properties": {"c": "26", "n": "RÍO SECO"}, "geometry": {"type": "Polygon", "coordinates": [[[-62.6291, -30.0455], [-62.6404, -30.0511], [-62.6496, -30.0471], [-62.6556, -30.0553], [-62.6651, -30.0482], [-62.6756, -30.0352], [-62.6551, -30.0076], [-62.6626, -29.9976], [-62.6967, -29.9923], [-62.6943, -29.9832], [-62.7155, -29.9573], [-62.7157, -29.9492], [-62.7362, -29.9384], [-62.7464, -29.9185], [-62.7661, -29.9162], [-62.7743, -29.9036], [-62.7881, -29.8973], [-62.8199, -29.9036], [-62.8252, -29.8756], [-62.8378, -29.8725], [-62.8391, -29.8647], [-62.8300, -29.8415], [-62.8074, -29.8338], [-63.4597, -29.7564], [-63.4598, -29.7251], [-63.4798, -29.7252], [-63.4653, -29.6643], [-63.5138, -29.6631], [-63.5296, -29.6569], [-63.5697, -29.6641], [-63.5838, -29.6578], [-63.6057, -29.6613], [-63.6376, -29.6552], [-63.6402, -29.6624], [-63.7114, -29.6610], [-63.7206, -29.6662], [-63.7792, -29.6393], [-63.7920, -29.6650], [-63.7922, -29.7042], [-63.7653, -29.7060], [-63.7913, -29.7950], [-63.8060, -29.7939], [-63.8184, -29.8421], [-63.8363, -29.8649], [-63.8349, -29.8768], [-63.8594, -29.8831], [-63.8857, -29.9087], [-63.8912, -29.9379], [-63.8873, -29.9564], [-63.9073, -29.9741], [-63.9140, -29.9925], [-63.9455, -30.0352], [-63.9362, -30.0643], [-63.9381, -30.0917], [-63.9295, -30.0987], [-63.9100, -30.0935], [-63.9040, -30.1016], [-63.8877, -30.0968], [-63.8858, -30.1075], [-63.8584, -30.1247], [-63.6992, -30.1479], [-63.4937, -30.1886], [-63.4925, -30.2721], [-63.3809, -30.2704], [-63.3809, -30.3214], [-63.3484, -30.3236], [-63.3254, -30.2304], [-62.5269, -30.3784], [-62.5504, -30.4701], [-62.3250, -30.5115], [-62.3214, -30.3678], [-62.1484, -30.3977], [-62.1741, -30.2819], [-62.5653, -30.2880], [-62.5803, -30.2680], [-62.5864, -30.2414], [-62.5816, -30.2356], [-62.5889, -30.2268], [-62.5829, -30.2194], [-62.5856, -30.2071], [-62.5742, -30.1939], [-62.5957, -30.1643], [-62.5667, -30.1216], [-62.5602, -30.1016], [-62.5648, -30.0876], [-62.5539, -30.0625], [-62.5681, -30.0561], [-62.5893, -30.0637], [-62.5965, -30.0493], [-62.6069, -30.0458], [-62.6182, -30.0529], [-62.6291, -30.0455]]]}}, {"type": "Feature", "properties": {"c": "27", "n": "RÍO SEGUNDO"}, "geometry": {"type": "Polygon", "coordinates": [[[-63.6463, -31.4873], [-63.6710, -31.4954], [-63.6807, -31.4929], [-63.6806, -31.5167], [-63.6908, -31.5222], [-63.7352, -31.5157], [-63.7578, -31.5247], [-63.8299, -31.5262], [-63.8982, -31.5429], [-63.9543, -31.5353], [-63.9341, -31.5582], [-64.0166, -31.6203], [-63.9852, -31.6511], [-64.0146, -31.6560], [-64.0297, -31.6810], [-64.0272, -31.7686], [-64.0104, -31.7498], [-63.9821, -31.7460], [-63.9477, -31.7528], [-63.9468, -31.8744], [-63.9180, -31.8746], [-63.9189, -31.9869], [-63.6997, -31.9883], [-63.6996, -32.0354], [-63.6778, -32.0350], [-63.6776, -31.9990], [-63.6588, -32.0207], [-63.5700, -31.9642], [-63.5549, -31.9813], [-63.4243, -31.9839], [-63.4217, -31.9741], [-63.3962, -31.9706], [-63.4000, -31.9820], [-63.3703, -31.9780], [-63.3674, -31.9664], [-63.3481, -31.9638], [-63.3425, -31.9417], [-63.3132, -31.9335], [-63.2670, -31.9358], [-63.2444, -31.9248], [-63.2108, -32.0099], [-63.1826, -32.0013], [-63.1256, -31.9473], [-63.1114, -31.9589], [-63.0834, -31.9522], [-63.0970, -32.0054], [-63.0063, -32.0214], [-63.0062, -32.0366], [-62.9511, -32.0364], [-62.9541, -32.0481], [-62.9290, -32.0463], [-62.8511, -32.0605], [-62.8385, -32.0113], [-62.8692, -32.0057], [-62.8694, -32.0130], [-62.8810, -32.0128], [-62.8817, -31.9661], [-62.8998, -31.9659], [-62.9258, -31.9310], [-62.9383, -31.9198], [-62.9494, -31.9197], [-62.9495, -31.8674], [-62.9639, -31.8674], [-62.9686, -31.8361], [-62.9824, -31.8335], [-62.9829, -31.7988], [-63.0097, -31.7999], [-63.0147, -31.7234], [-63.0355, -31.7234], [-63.0353, -31.6923], [-63.0524, -31.6924], [-63.0530, -31.6657], [-63.1116, -31.6652], [-63.1113, -31.6227], [-63.1526, -31.6229], [-63.1497, -31.6112], [-63.1601, -31.6162], [-63.1533, -31.5885], [-63.1672, -31.5774], [-63.1638, -31.5635], [-63.1841, -31.5633], [-63.1816, -31.5530], [-63.1886, -31.5530], [-63.1872, -31.5471], [-63.2065, -31.5525], [-63.1862, -31.4692], [-63.2041, -31.4648], [-63.2034, -31.4590], [-63.2298, -31.4723], [-63.2597, -31.4646], [-63.2631, -31.3339], [-63.3656, -31.3150], [-63.3584, -31.3676], [-63.3862, -31.3676], [-63.4145, -31.3781], [-63.4496, -31.3753], [-63.4545, -31.3842], [-63.4856, -31.3906], [-63.4895, -31.4023], [-63.5306, -31.4032], [-63.5305, -31.4137], [-63.5474, -31.4140], [-63.5473, -31.4230], [-63.5580, -31.4342], [-63.5579, -31.4579], [-63.5722, -31.4699], [-63.6189, -31.4940], [-63.6463, -31.4873]]]}}, {"type": "Feature", "properties": {"c": "20", "n": "MINAS"}, "geometry": {"type": "Polygon", "coordinates": [[[-65.1574, -30.8772], [-65.1828, -30.8704], [-65.2546, -30.8839], [-65.3350, -30.8824], [-65.3481, -30.8462], [-65.3430, -30.7702], [-65.3490, -30.7571], [-65.3470, -30.7378], [-65.3733, -30.7040], [-65.3734, -30.6931], [-65.5990, -30.6568], [-65.7710, -31.0434], [-65.7706, -31.2614], [-64.8994, -31.2768], [-64.8977, -31.2481], [-64.9053, -31.2213], [-64.9209, -31.2114], [-64.9238, -31.1935], [-64.9402, -31.1670], [-64.9887, -31.1375], [-65.0188, -31.1056], [-65.0407, -31.0972], [-65.1061, -31.0439], [-65.1194, -31.0211], [-65.1096, -31.0015], [-65.1219, -30.9936], [-65.1172, -30.9897], [-65.1325, -30.9781], [-65.1378, -30.9599], [-65.1523, -30.9468], [-65.1574, -30.8772]]]}}, {"type": "Feature", "properties": {"c": "36", "n": "UNIÓN"}, "geometry": {"type": "Polygon", "coordinates": [[[-62.4832, -32.6980], [-62.4910, -32.6955], [-62.4863, -32.6791], [-62.4562, -32.6846], [-62.3905, -32.4381], [-62.3544, -32.4446], [-62.3471, -32.4148], [-62.2660, -32.4290], [-62.2450, -32.3290], [-62.2990, -32.3195], [-62.2946, -32.3013], [-62.3759, -32.2874], [-62.3393, -32.1368], [-62.3065, -32.1420], [-62.2824, -32.0465], [-62.3246, -32.0389], [-62.3162, -32.0043], [-62.5208, -31.9672], [-62.5289, -31.9988], [-62.6193, -31.9832], [-62.6356, -32.0472], [-62.8378, -32.0083], [-62.8781, -32.1571], [-62.8614, -32.1605], [-62.9273, -32.3914], [-63.0174, -32.3702], [-63.0204, -32.3820], [-63.0534, -32.3763], [-63.0665, -32.3839], [-63.0675, -32.3958], [-63.0578, -32.3932], [-63.0664, -32.4266], [-63.0923, -32.4179], [-63.0976, -32.4383], [-63.1264, -32.4223], [-63.1633, -32.4722], [-63.1575, -32.4923], [-63.1444, -32.5009], [-63.1465, -32.5060], [-63.1284, -32.5053], [-63.1265, -32.5125], [-63.1203, -32.5069], [-63.1178, -32.5135], [-63.0897, -32.5128], [-63.0810, -32.5258], [-63.1011, -32.5479], [-63.1180, -32.6160], [-63.0646, -32.6266], [-63.0588, -32.6328], [-63.1033, -32.8110], [-63.0548, -32.8197], [-63.0558, -32.8570], [-63.0906, -32.8502], [-63.1097, -32.9231], [-63.1317, -32.9190], [-63.1801, -33.1024], [-63.1909, -33.1006], [-63.2152, -33.1920], [-63.2043, -33.1942], [-63.2184, -33.2470], [-63.0816, -33.2727], [-63.2247, -33.8152], [-63.1414, -33.8346], [-63.1397, -33.8279], [-63.0836, -33.8382], [-63.0849, -33.8455], [-62.8051, -33.8959], [-62.7766, -33.7793], [-62.7533, -33.7834], [-62.6456, -33.3585], [-62.6033, -33.3013], [-62.6884, -33.2856], [-62.5748, -33.2115], [-62.5208, -33.1275], [-62.6252, -33.1079], [-62.5306, -33.0434], [-62.5078, -32.9527], [-62.5428, -32.9467], [-62.5159, -32.8370], [-62.4511, -32.8482], [-62.4873, -32.7643], [-62.4926, -32.7891], [-62.5038, -32.7821], [-62.4832, -32.6980]]]}}, {"type": "Feature", "properties": {"c": "19", "n": "MARCOS JUAREZ"}, "geometry": {"type": "Polygon", "coordinates": [[[-62.4832, -32.6980], [-62.5038, -32.7821], [-62.4926, -32.7891], [-62.4873, -32.7643], [-62.4511, -32.8482], [-62.5159, -32.8370], [-62.5428, -32.9467], [-62.5078, -32.9527], [-62.5306, -33.0434], [-62.6252, -33.1079], [-62.5208, -33.1275], [-62.5748, -33.2115], [-62.6884, -33.2856], [-62.6033, -33.3013], [-62.6456, -33.3585], [-62.7533, -33.7834], [-62.7766, -33.7793], [-62.8051, -33.8959], [-62.5438, -33.9433], [-61.9334, -33.1343], [-61.8819, -33.0993], [-61.8613, -33.0684], [-61.7876, -33.0061], [-61.7909, -32.9584], [-61.7717, -32.9015], [-61.7923, -32.8770], [-61.7778, -32.8308], [-61.7961, -32.7735], [-61.8106, -32.7592], [-61.8280, -32.7548], [-61.8580, -32.6948], [-61.9078, -32.6960], [-61.9467, -32.6783], [-61.9463, -32.6511], [-61.8901, -32.6147], [-61.8916, -32.5905], [-61.9211, -32.5941], [-61.9263, -32.5833], [-61.9021, -32.5688], [-61.9051, -32.5524], [-61.9235, -32.5516], [-61.9309, -32.5446], [-61.9298, -32.5370], [-61.9133, -32.5265], [-61.9207, -32.5061], [-61.9144, -32.4949], [-61.9438, -32.4392], [-61.9839, -32.3937], [-62.0117, -32.3468], [-62.0373, -32.2635], [-62.1278, -32.2087], [-62.1785, -32.1590], [-62.1963, -32.1146], [-62.1819, -32.0637], [-62.2824, -32.0465], [-62.3065, -32.1420], [-62.3393, -32.1368], [-62.3759, -32.2874], [-62.2946, -32.3013], [-62.2990, -32.3195], [-62.2450, -32.3290], [-62.2660, -32.4290], [-62.3471, -32.4148], [-62.3544, -32.4446], [-62.3905, -32.4381], [-62.4562, -32.6846], [-62.4863, -32.6791], [-62.4910, -32.6955], [-62.4832, -32.6980]]]}}, {"type": "Feature", "properties": {"c": "14", "n": "CRUZ DEL EJE"}, "geometry": {"type": "Polygon", "coordinates": [[[-65.5990, -30.6568], [-65.3734, -30.6931], [-65.3733, -30.7040], [-65.3470, -30.7378], [-65.3490, -30.7571], [-65.3430, -30.7702], [-65.3481, -30.8462], [-65.3350, -30.8824], [-65.2546, -30.8839], [-65.1828, -30.8704], [-65.1581, -30.8742], [-65.1523, -30.9468], [-65.1378, -30.9599], [-65.1325, -30.9781], [-65.1172, -30.9897], [-65.1219, -30.9936], [-65.1096, -31.0015], [-65.1194, -31.0211], [-65.1061, -31.0439], [-65.0407, -31.0972], [-65.0188, -31.1056], [-64.9887, -31.1375], [-64.9402, -31.1670], [-64.9238, -31.1935], [-64.9209, -31.2114], [-64.9053, -31.2213], [-64.8977, -31.2481], [-64.8973, -31.2821], [-64.9060, -31.3108], [-64.8997, -31.3460], [-64.9133, -31.3776], [-64.9094, -31.3993], [-64.9233, -31.4123], [-64.8808, -31.4152], [-64.8316, -31.4090], [-64.8316, -31.4179], [-64.7609, -31.4262], [-64.7611, -31.4171], [-64.8014, -31.4159], [-64.8065, -31.4038], [-64.7910, -31.4037], [-64.7823, -31.3980], [-64.7786, -31.3799], [-64.7594, -31.3706], [-64.7563, -31.3741], [-64.7534, -31.3662], [-64.7508, -31.3707], [-64.7491, -31.3542], [-64.7211, -31.2890], [-64.7005, -31.2776], [-64.7111, -31.2618], [-64.7075, -31.2352], [-64.6962, -31.2239], [-64.7035, -31.2084], [-64.6977, -31.2075], [-64.6976, -31.1990], [-64.7040, -31.1787], [-64.6775, -31.1372], [-64.6811, -31.1313], [-64.6710, -31.1077], [-64.6789, -31.0949], [-64.6732, -31.0882], [-64.6756, -31.0670], [-64.6430, -31.0458], [-64.6465, -31.0358], [-64.6401, -31.0277], [-64.6419, -31.0172], [-64.6524, -31.0093], [-64.6611, -31.0092], [-64.6743, -31.0212], [-64.6867, -31.0187], [-64.6734, -30.9897], [-64.6761, -30.9718], [-64.6817, -30.9594], [-64.6962, -30.9599], [-64.6998, -30.9494], [-64.6909, -30.9426], [-64.6894, -30.9468], [-64.6745, -30.9436], [-64.6745, -30.9219], [-64.6481, -30.9222], [-64.6540, -30.8910], [-64.6421, -30.8873], [-64.6446, -30.8562], [-64.6543, -30.8465], [-64.6648, -30.8466], [-64.6709, -30.8287], [-64.6409, -30.8017], [-64.6197, -30.7712], [-64.6242, -30.7628], [-64.6243, -30.6901], [-64.7147, -30.6899], [-64.7148, -30.6341], [-64.8752, -30.6342], [-65.0334, -30.4750], [-65.0652, -30.4186], [-65.0018, -30.4185], [-65.0040, -30.2261], [-64.9963, -30.1798], [-64.9874, -29.9634], [-65.1193, -30.0757], [-65.3982, -30.1251], [-65.5192, -30.4763], [-65.5990, -30.6568]]]}}, {"type": "Feature", "properties": {"c": "29", "n": "SAN JAVIER"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.9288, -31.9092], [-64.9543, -31.8959], [-64.9956, -31.8599], [-65.0189, -31.8711], [-65.0187, -31.8785], [-65.0332, -31.8701], [-65.0449, -31.8720], [-65.0525, -31.8823], [-65.0587, -31.8791], [-65.0604, -31.8858], [-65.0754, -31.8875], [-65.0919, -31.9080], [-65.1057, -31.9077], [-65.1056, -31.9157], [-65.1142, -31.9119], [-65.1444, -31.9256], [-65.1739, -31.9258], [-65.1812, -31.9400], [-65.1921, -31.9401], [-65.2041, -31.9307], [-65.2104, -31.9423], [-65.2519, -31.9484], [-65.3522, -31.9206], [-65.3526, -31.9042], [-65.5505, -31.9072], [-65.5504, -31.8962], [-65.6058, -31.8954], [-65.6063, -31.9080], [-65.3162, -32.0400], [-65.3093, -32.0538], [-65.2942, -32.0571], [-65.2530, -32.0896], [-65.2445, -32.0894], [-65.2349, -32.1106], [-65.2389, -32.1115], [-65.2341, -32.1169], [-65.2425, -32.1202], [-65.2306, -32.1479], [-65.2337, -32.1548], [-65.2243, -32.1680], [-65.2319, -32.2092], [-65.2100, -32.2349], [-65.2127, -32.2588], [-65.2074, -32.2613], [-65.2192, -32.2797], [-65.2078, -32.3034], [-65.2111, -32.3265], [-64.9966, -32.3141], [-64.9773, -32.3214], [-64.9607, -32.3163], [-64.9538, -32.3073], [-64.9613, -32.2819], [-64.9535, -32.2634], [-64.9603, -32.2534], [-64.9515, -32.2375], [-64.9622, -32.2268], [-64.9494, -32.1553], [-64.9553, -32.1433], [-64.9335, -32.0477], [-64.9427, -32.0158], [-64.9350, -31.9683], [-64.9403, -31.9614], [-64.9322, -31.9473], [-64.9365, -31.9371], [-64.9288, -31.9092]]]}}, {"type": "Feature", "properties": {"c": "35", "n": "TULUMBA"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.4893, -29.5271], [-64.9498, -29.5895], [-64.8978, -29.8868], [-64.9874, -29.9634], [-64.9893, -30.0150], [-64.2961, -30.0863], [-64.2987, -30.1140], [-64.2698, -30.1160], [-64.2832, -30.2018], [-64.3565, -30.1974], [-64.3677, -30.2908], [-64.3788, -30.2905], [-64.3862, -30.3402], [-64.3853, -30.3627], [-64.3748, -30.3785], [-64.2837, -30.3887], [-64.2971, -30.4340], [-64.2982, -30.4637], [-64.1927, -30.4644], [-64.1867, -30.4694], [-64.1392, -30.4722], [-64.0833, -30.4656], [-64.0557, -30.4768], [-64.0055, -30.4832], [-63.9972, -30.4796], [-63.9941, -30.4553], [-63.9792, -30.4586], [-63.9635, -30.4149], [-63.8471, -30.4165], [-63.8455, -30.5108], [-63.8023, -30.5102], [-63.8018, -30.5616], [-63.7957, -30.5691], [-63.6474, -30.5672], [-63.6154, -30.5719], [-63.6043, -30.5261], [-63.3569, -30.5758], [-63.3650, -30.6094], [-63.2075, -30.6390], [-63.2136, -30.6620], [-63.0254, -30.6967], [-63.0012, -30.6957], [-63.0112, -30.6869], [-63.0002, -30.6811], [-62.9846, -30.6831], [-62.9858, -30.6773], [-62.9636, -30.6873], [-62.9373, -30.6835], [-62.9516, -30.6748], [-62.9266, -30.6649], [-62.9300, -30.6555], [-62.9144, -30.6398], [-62.9123, -30.6587], [-62.8766, -30.6620], [-62.8729, -30.6591], [-62.8903, -30.6381], [-62.8846, -30.6352], [-62.8537, -30.6306], [-62.7724, -30.6021], [-62.6852, -30.5926], [-62.6779, -30.5834], [-62.6797, -30.5672], [-62.7025, -30.5590], [-62.7043, -30.5488], [-62.6831, -30.5287], [-62.6514, -30.5116], [-62.6291, -30.5325], [-62.5920, -30.5337], [-62.5565, -30.5258], [-62.5451, -30.5441], [-62.5574, -30.5437], [-62.5539, -30.5480], [-62.5143, -30.5641], [-62.4447, -30.5685], [-62.4285, -30.5544], [-62.3736, -30.5645], [-62.3352, -30.5797], [-62.3285, -30.5771], [-62.3250, -30.5115], [-62.5504, -30.4701], [-62.5269, -30.3784], [-63.3254, -30.2304], [-63.3484, -30.3236], [-63.3809, -30.3214], [-63.3809, -30.2704], [-63.4925, -30.2721], [-63.4937, -30.1886], [-63.6992, -30.1479], [-63.8584, -30.1247], [-63.8858, -30.1075], [-63.8868, -30.0972], [-63.9040, -30.1016], [-63.9100, -30.0935], [-63.9251, -30.0937], [-63.9303, -30.0986], [-63.9381, -30.0917], [-63.9345, -30.0856], [-63.9516, -30.0838], [-63.9535, -30.0770], [-63.9817, -30.0836], [-63.9867, -30.0783], [-63.9825, -30.0745], [-63.9959, -30.0627], [-64.0085, -30.0621], [-64.0182, -30.0701], [-64.0446, -30.0666], [-64.0556, -30.0833], [-64.0526, -30.0876], [-64.1736, -30.0630], [-64.2106, -29.9780], [-64.4101, -29.9300], [-64.4051, -29.8276], [-64.4921, -29.8207], [-64.4893, -29.5271]]]}}, {"type": "Feature", "properties": {"c": "31", "n": "SANTA MARÍA"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.4292, -31.3629], [-64.4280, -31.4209], [-64.4455, -31.4336], [-64.4480, -31.4210], [-64.4800, -31.4202], [-64.4783, -31.4307], [-64.4915, -31.4416], [-64.4959, -31.4687], [-64.5152, -31.4926], [-64.5210, -31.5200], [-64.5492, -31.5532], [-64.5519, -31.5859], [-64.5400, -31.6032], [-64.5444, -31.6081], [-64.5378, -31.6480], [-64.5452, -31.6578], [-64.5421, -31.6897], [-64.5548, -31.6876], [-64.5528, -31.6935], [-64.5610, -31.6936], [-64.5592, -31.6981], [-64.5715, -31.7059], [-64.5831, -31.7069], [-64.5878, -31.6991], [-64.5980, -31.7095], [-64.6003, -31.6935], [-64.6098, -31.6963], [-64.6202, -31.6871], [-64.6329, -31.6946], [-64.6395, -31.6901], [-64.6351, -31.6824], [-64.6399, -31.6783], [-64.6491, -31.6821], [-64.6487, -31.6921], [-64.6644, -31.6923], [-64.6745, -31.6898], [-64.6776, -31.6759], [-64.7173, -31.6713], [-64.7126, -31.7012], [-64.7275, -31.7137], [-64.7268, -31.7353], [-64.7508, -31.7472], [-64.7599, -31.7598], [-64.7636, -31.7944], [-64.7835, -31.8266], [-64.8873, -31.8280], [-64.8847, -31.8467], [-64.9288, -31.9092], [-64.8949, -31.9069], [-64.8345, -31.8652], [-64.7604, -31.8665], [-64.7327, -31.8862], [-64.7326, -31.8784], [-64.7128, -31.8885], [-64.7030, -31.8816], [-64.6954, -31.8874], [-64.6914, -31.8803], [-64.6887, -31.8868], [-64.6752, -31.8828], [-64.6775, -31.8945], [-64.6655, -31.8892], [-64.6535, -31.8955], [-64.6503, -31.8898], [-64.6402, -31.8924], [-64.6392, -31.8846], [-64.6299, -31.8899], [-64.6342, -31.8969], [-64.6268, -31.8988], [-64.6170, -31.8909], [-64.6091, -31.8966], [-64.6063, -31.8852], [-64.5906, -31.8861], [-64.5821, -31.8784], [-64.5781, -31.8835], [-64.5609, -31.8782], [-64.5491, -31.8823], [-64.5439, -31.8744], [-64.5525, -31.8701], [-64.5500, -31.8635], [-64.5427, -31.8652], [-64.5315, -31.8494], [-64.5274, -31.8520], [-64.5321, -31.8453], [-64.5285, -31.8293], [-64.5205, -31.8179], [-64.5068, -31.8210], [-64.5041, -31.8166], [-64.5060, -31.8284], [-64.4989, -31.8311], [-64.4949, -31.8228], [-64.4914, -31.8310], [-64.4972, -31.8335], [-64.4899, -31.8398], [-64.4986, -31.8438], [-64.4847, -31.8513], [-64.4756, -31.8372], [-64.4595, -31.8525], [-64.4481, -31.8475], [-64.4454, -31.8383], [-64.4321, -31.8399], [-64.4366, -31.8469], [-64.4260, -31.8571], [-64.4159, -31.8479], [-64.4098, -31.8509], [-64.4137, -31.8434], [-64.4049, -31.8373], [-64.3967, -31.8454], [-64.3848, -31.8465], [-64.3780, -31.8452], [-64.3801, -31.8392], [-64.3111, -31.8419], [-64.3139, -31.8539], [-64.2880, -31.8536], [-64.2882, -31.9499], [-64.2747, -31.9449], [-64.2742, -31.9126], [-64.2234, -31.9124], [-64.2237, -31.9359], [-64.2414, -32.0044], [-64.0845, -32.0046], [-64.0841, -31.9505], [-63.9737, -31.9517], [-63.9744, -31.9980], [-63.9192, -32.0098], [-63.9180, -31.8746], [-63.9468, -31.8744], [-63.9477, -31.7528], [-63.9821, -31.7460], [-64.0104, -31.7498], [-64.0272, -31.7686], [-64.0297, -31.6810], [-64.0146, -31.6560], [-63.9852, -31.6511], [-64.0166, -31.6203], [-63.9341, -31.5582], [-63.9567, -31.5364], [-63.9486, -31.4544], [-63.9521, -31.4396], [-63.9696, -31.4430], [-63.9735, -31.4518], [-63.9845, -31.4443], [-64.0022, -31.4470], [-64.0067, -31.4379], [-64.0196, -31.4379], [-64.0252, -31.4284], [-64.0427, -31.4340], [-64.0573, -31.4192], [-64.0573, -31.5249], [-64.3097, -31.5249], [-64.3097, -31.3632], [-64.3155, -31.3584], [-64.3510, -31.3713], [-64.4224, -31.3555], [-64.4179, -31.3669], [-64.4292, -31.3629]]]}}, {"type": "Feature", "properties": {"c": "15", "n": "GENERAL ROCA"}, "geometry": {"type": "Polygon", "coordinates": [[[-65.1090, -35.0155], [-63.3857, -35.0020], [-63.3822, -34.8186], [-63.3922, -34.5292], [-63.5024, -34.5210], [-63.5015, -34.5448], [-63.5888, -34.5495], [-63.6108, -34.5494], [-63.6111, -34.5410], [-63.8298, -34.5454], [-63.8349, -34.3642], [-64.1621, -34.3704], [-64.1655, -34.2573], [-64.2085, -34.2391], [-64.2514, -34.2375], [-64.2542, -34.2272], [-64.2779, -34.2310], [-64.2943, -34.2139], [-64.3176, -34.2263], [-64.3416, -34.2130], [-64.3878, -34.2167], [-64.3983, -34.2067], [-64.4080, -34.2122], [-64.4109, -34.2171], [-64.4057, -34.2204], [-64.4105, -34.2223], [-64.4193, -34.2189], [-64.4252, -34.2055], [-64.4667, -34.2105], [-64.4727, -34.1972], [-64.4919, -34.1907], [-64.5088, -34.1931], [-64.5208, -34.1820], [-64.5354, -34.1919], [-64.5476, -34.1914], [-64.5554, -34.1780], [-64.5659, -34.1834], [-64.5782, -34.1708], [-64.5933, -34.1729], [-64.6134, -34.1658], [-64.6218, -34.1703], [-64.6233, -34.1607], [-64.6338, -34.1655], [-64.6533, -34.1547], [-64.6443, -34.1499], [-64.6449, -34.1423], [-64.6817, -34.1238], [-64.6871, -34.1157], [-64.6978, -34.1171], [-64.6939, -34.1247], [-64.7058, -34.1279], [-64.7116, -34.1124], [-64.7337, -34.1088], [-64.7424, -34.0959], [-64.7594, -34.0932], [-64.7597, -34.0838], [-64.7723, -34.0912], [-64.7812, -34.0875], [-64.7871, -34.0940], [-64.7914, -34.0834], [-64.8058, -34.0839], [-64.8144, -34.0607], [-64.8183, -34.0659], [-64.8221, -34.0593], [-64.8512, -34.0559], [-64.8590, -34.0674], [-64.8694, -34.0518], [-64.8938, -34.0539], [-64.9126, -34.0423], [-64.9262, -34.0469], [-64.9331, -34.0403], [-64.9567, -34.0402], [-64.9802, -34.0312], [-64.9973, -34.0373], [-65.0235, -34.0082], [-65.0441, -34.0029], [-65.0614, -34.0062], [-65.0635, -33.9933], [-65.0578, -33.9907], [-65.0625, -33.9802], [-65.0762, -33.9889], [-65.0881, -33.9765], [-65.1043, -33.9714], [-65.1034, -33.9601], [-65.1110, -33.9559], [-65.1090, -35.0155]]]}}, {"type": "Feature", "properties": {"c": "12", "n": "CALAMUCHITA"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.6311, -31.8908], [-64.6392, -31.8846], [-64.6409, -31.8926], [-64.6503, -31.8898], [-64.6535, -31.8955], [-64.6655, -31.8892], [-64.6772, -31.8946], [-64.6768, -31.8820], [-64.6887, -31.8868], [-64.6921, -31.8805], [-64.6963, -31.8875], [-64.7112, -31.8828], [-64.7137, -31.8884], [-64.7303, -31.8786], [-64.7303, -31.8852], [-64.7370, -31.8851], [-64.7604, -31.8665], [-64.8345, -31.8652], [-64.8949, -31.9069], [-64.9288, -31.9092], [-64.9365, -31.9371], [-64.9322, -31.9473], [-64.9403, -31.9614], [-64.9350, -31.9683], [-64.9427, -32.0158], [-64.9335, -32.0477], [-64.9553, -32.1433], [-64.9494, -32.1553], [-64.9622, -32.2268], [-64.9515, -32.2375], [-64.9603, -32.2534], [-64.9535, -32.2634], [-64.9613, -32.2819], [-64.9588, -32.2939], [-64.9340, -32.3352], [-64.9292, -32.3810], [-64.9366, -32.3975], [-64.9322, -32.4121], [-64.9488, -32.4445], [-64.9373, -32.4716], [-64.9469, -32.5167], [-64.9284, -32.5635], [-64.9154, -32.5650], [-64.9000, -32.5770], [-64.7447, -32.6059], [-64.7264, -32.6131], [-64.7276, -32.6172], [-64.6843, -32.6204], [-64.6814, -32.6287], [-64.6631, -32.6320], [-64.5944, -32.6168], [-64.5784, -32.6307], [-64.5502, -32.6308], [-64.5267, -32.6176], [-64.4875, -32.4765], [-64.4590, -32.4815], [-64.4485, -32.4669], [-64.4391, -32.4012], [-64.4260, -32.3798], [-64.3249, -32.3988], [-64.3219, -32.3763], [-64.2456, -32.3901], [-64.2456, -32.3269], [-64.2708, -32.3225], [-64.2691, -32.3159], [-64.2812, -32.3136], [-64.2834, -32.3201], [-64.2934, -32.3182], [-64.2938, -32.2049], [-64.3074, -32.1818], [-64.2846, -32.1643], [-64.2743, -32.1461], [-64.2774, -32.1406], [-64.2237, -31.9359], [-64.2234, -31.9124], [-64.2742, -31.9126], [-64.2747, -31.9449], [-64.2882, -31.9499], [-64.2880, -31.8536], [-64.3139, -31.8539], [-64.3111, -31.8419], [-64.3801, -31.8392], [-64.3780, -31.8452], [-64.3848, -31.8465], [-64.3967, -31.8454], [-64.4049, -31.8373], [-64.4137, -31.8434], [-64.4098, -31.8509], [-64.4159, -31.8479], [-64.4260, -31.8571], [-64.4366, -31.8469], [-64.4321, -31.8399], [-64.4454, -31.8383], [-64.4481, -31.8475], [-64.4595, -31.8525], [-64.4756, -31.8372], [-64.4847, -31.8513], [-64.4986, -31.8438], [-64.4899, -31.8398], [-64.4972, -31.8335], [-64.4914, -31.8310], [-64.4949, -31.8228], [-64.4989, -31.8311], [-64.5060, -31.8284], [-64.5041, -31.8166], [-64.5068, -31.8210], [-64.5205, -31.8179], [-64.5285, -31.8293], [-64.5321, -31.8453], [-64.5274, -31.8520], [-64.5315, -31.8494], [-64.5427, -31.8652], [-64.5500, -31.8635], [-64.5525, -31.8701], [-64.5439, -31.8744], [-64.5491, -31.8823], [-64.5609, -31.8782], [-64.5781, -31.8835], [-64.5821, -31.8784], [-64.5906, -31.8861], [-64.6063, -31.8852], [-64.6084, -31.8964], [-64.6175, -31.8909], [-64.6268, -31.8988], [-64.6351, -31.8963], [-64.6311, -31.8908]]]}}, {"type": "Feature", "properties": {"c": "33", "n": "TERCERO ARRIBA"}, "geometry": {"type": "Polygon", "coordinates": [[[-63.6997, -31.9883], [-63.9189, -31.9869], [-63.9192, -32.0098], [-63.9744, -31.9980], [-63.9737, -31.9517], [-64.0841, -31.9505], [-64.0845, -32.0046], [-64.2414, -32.0044], [-64.2774, -32.1406], [-64.2743, -32.1461], [-64.2846, -32.1643], [-64.3074, -32.1810], [-64.2938, -32.2049], [-64.2934, -32.3182], [-64.2834, -32.3201], [-64.2812, -32.3136], [-64.2691, -32.3159], [-64.2708, -32.3225], [-64.2456, -32.3269], [-64.2458, -32.3082], [-64.1890, -32.3028], [-64.0894, -32.3081], [-64.0437, -32.3244], [-63.9862, -32.3276], [-63.9819, -32.3294], [-63.9886, -32.3608], [-63.9203, -32.3745], [-63.9441, -32.4587], [-63.9779, -32.4755], [-63.9781, -32.4945], [-64.0440, -32.7503], [-63.9734, -32.7232], [-63.9773, -32.7376], [-63.9074, -32.7003], [-63.6999, -32.7097], [-63.7215, -32.7906], [-63.5502, -32.8226], [-63.5767, -32.7693], [-63.5602, -32.7071], [-63.5813, -32.7031], [-63.4988, -32.3928], [-63.5724, -32.3788], [-63.5427, -32.2619], [-63.5258, -32.2582], [-63.5161, -32.2223], [-63.4593, -32.2474], [-63.3712, -32.1910], [-63.4477, -32.1037], [-63.4254, -32.0993], [-63.4072, -32.0843], [-63.3586, -32.0879], [-63.3399, -32.0782], [-63.3197, -32.0799], [-63.2989, -32.0683], [-63.2013, -32.0482], [-63.1859, -32.0959], [-63.1159, -32.0009], [-63.0970, -32.0054], [-63.0834, -31.9522], [-63.1114, -31.9589], [-63.1256, -31.9473], [-63.1826, -32.0013], [-63.2108, -32.0099], [-63.2444, -31.9248], [-63.2670, -31.9358], [-63.3132, -31.9335], [-63.3425, -31.9417], [-63.3481, -31.9638], [-63.3674, -31.9664], [-63.3703, -31.9780], [-63.4000, -31.9820], [-63.3962, -31.9706], [-63.4217, -31.9741], [-63.4243, -31.9839], [-63.5549, -31.9813], [-63.5700, -31.9642], [-63.6588, -32.0207], [-63.6776, -31.9990], [-63.6778, -32.0350], [-63.6996, -32.0354], [-63.6997, -31.9883]]]}}, {"type": "Feature", "properties": {"c": "25", "n": "RÍO PRIMERO"}, "geometry": {"type": "Polygon", "coordinates": [[[-63.0300, -30.6953], [-63.2136, -30.6620], [-63.2075, -30.6390], [-63.3650, -30.6094], [-63.3569, -30.5758], [-63.5650, -30.5340], [-63.5985, -30.6721], [-63.6117, -30.6697], [-63.6130, -30.6756], [-63.6623, -30.6670], [-63.6980, -30.8299], [-63.7094, -30.8710], [-63.7139, -30.8700], [-63.7282, -30.9343], [-63.7644, -30.9277], [-63.7642, -30.9713], [-63.8201, -30.9715], [-63.8232, -31.0733], [-63.8394, -31.0697], [-63.8309, -31.0934], [-63.8445, -31.1119], [-63.8644, -31.1119], [-63.8660, -31.2260], [-63.8951, -31.2311], [-63.8950, -31.2457], [-63.9224, -31.2459], [-63.9221, -31.2740], [-63.9508, -31.2739], [-63.9507, -31.3206], [-63.9647, -31.3206], [-63.9646, -31.3443], [-63.9752, -31.3456], [-63.9752, -31.3521], [-63.9641, -31.3495], [-63.9694, -31.3584], [-63.9667, -31.3756], [-63.9532, -31.3657], [-63.9547, -31.4452], [-63.9487, -31.4442], [-63.9486, -31.4544], [-63.9543, -31.5353], [-63.8982, -31.5429], [-63.8299, -31.5262], [-63.7578, -31.5247], [-63.7352, -31.5157], [-63.6908, -31.5222], [-63.6806, -31.5167], [-63.6807, -31.4929], [-63.6710, -31.4954], [-63.6463, -31.4863], [-63.6189, -31.4940], [-63.5722, -31.4699], [-63.5579, -31.4579], [-63.5580, -31.4342], [-63.5473, -31.4230], [-63.5474, -31.4140], [-63.5305, -31.4137], [-63.5306, -31.4032], [-63.4895, -31.4023], [-63.4856, -31.3906], [-63.4545, -31.3842], [-63.4496, -31.3753], [-63.4145, -31.3781], [-63.3862, -31.3676], [-63.3584, -31.3676], [-63.3656, -31.3150], [-63.2602, -31.3343], [-63.2459, -31.2648], [-63.2297, -31.2678], [-63.2310, -31.2735], [-63.1775, -31.2834], [-63.1646, -31.2284], [-63.1716, -31.2270], [-63.1539, -31.1594], [-63.1312, -31.1633], [-63.1196, -31.1172], [-63.0403, -31.1315], [-63.0324, -31.0980], [-63.0275, -31.0989], [-63.0225, -31.0799], [-63.0125, -31.0822], [-63.0099, -31.0718], [-62.9551, -31.0797], [-62.9334, -30.9970], [-62.9406, -30.9955], [-62.9337, -30.9674], [-62.8340, -30.9325], [-62.8152, -30.8507], [-62.8292, -30.8415], [-62.8307, -30.8264], [-62.8437, -30.8207], [-62.8422, -30.8050], [-62.8859, -30.7989], [-62.9057, -30.7857], [-62.9100, -30.7684], [-62.9294, -30.7522], [-62.9224, -30.7498], [-62.9285, -30.7449], [-62.9220, -30.7305], [-62.9324, -30.7199], [-62.9536, -30.7161], [-62.9576, -30.7209], [-62.9712, -30.7072], [-62.9794, -30.7165], [-62.9950, -30.7167], [-63.0054, -30.7084], [-63.0136, -30.7137], [-63.0141, -30.7050], [-63.0261, -30.7033], [-63.0409, -30.7126], [-63.0428, -30.7081], [-63.0339, -30.7057], [-63.0300, -30.6953]]]}}, {"type": "Feature", "properties": {"c": "13", "n": "COLÓN"}, "geometry": {"type": "Polygon", "coordinates": [[[-64.0561, -31.4198], [-64.0427, -31.4340], [-64.0252, -31.4284], [-64.0196, -31.4379], [-64.0067, -31.4379], [-64.0022, -31.4470], [-63.9845, -31.4443], [-63.9735, -31.4518], [-63.9696, -31.4430], [-63.9521, -31.4396], [-63.9532, -31.3657], [-63.9667, -31.3756], [-63.9694, -31.3584], [-63.9641, -31.3495], [-63.9752, -31.3521], [-63.9752, -31.3456], [-63.9646, -31.3443], [-63.9647, -31.3206], [-63.9507, -31.3206], [-63.9508, -31.2739], [-63.9221, -31.2740], [-63.9224, -31.2459], [-63.8950, -31.2457], [-63.8951, -31.2311], [-63.8660, -31.2260], [-63.8644, -31.1119], [-63.8445, -31.1119], [-63.8309, -31.0934], [-63.8394, -31.0697], [-63.8232, -31.0733], [-63.8231, -31.0181], [-63.8957, -31.0187], [-63.8879, -30.9529], [-63.9911, -30.9181], [-63.9906, -30.9437], [-64.0096, -30.9421], [-64.0393, -30.9601], [-64.0868, -30.9689], [-64.1350, -30.9682], [-64.1367, -30.9744], [-64.1516, -30.9667], [-64.1605, -30.9725], [-64.1717, -30.9689], [-64.1792, -30.9762], [-64.2056, -30.9607], [-64.2260, -30.9599], [-64.2290, -30.9674], [-64.2417, -30.9687], [-64.2588, -30.9628], [-64.2569, -30.9585], [-64.2820, -30.9578], [-64.2872, -30.9481], [-64.2924, -30.9512], [-64.2923, -30.9410], [-64.3000, -30.9452], [-64.3067, -30.9335], [-64.3184, -30.9398], [-64.3312, -30.9336], [-64.3442, -30.9382], [-64.3508, -30.9246], [-64.3770, -30.9089], [-64.3851, -30.9172], [-64.3908, -30.9126], [-64.4387, -30.9137], [-64.4343, -30.9336], [-64.4389, -30.9506], [-64.4296, -30.9725], [-64.4492, -31.0605], [-64.4294, -31.1257], [-64.4325, -31.1387], [-64.4147, -31.1755], [-64.4167, -31.2493], [-64.4302, -31.2716], [-64.4344, -31.3063], [-64.4321, -31.3732], [-64.4264, -31.3614], [-64.4179, -31.3669], [-64.4237, -31.3590], [-64.4198, -31.3552], [-64.3510, -31.3713], [-64.3155, -31.3584], [-64.3097, -31.3632], [-64.3097, -31.3085], [-64.0573, -31.3085], [-64.0561, -31.4198]]]}}, {"type": "Feature", "properties": {"c": "11", "n": "CAPITAL"}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-64.3097, -31.3085], [-64.0573, -31.3085], [-64.0573, -31.5249], [-64.3097, -31.5249], [-64.3097, -31.3085]]], [[[-64.3043, -31.3082], [-64.3045, -31.3077], [-64.3043, -31.3077], [-64.3043, -31.3082]]]]}}, {"type": "Feature", "properties": {"c": "28", "n": "SAN ALBERTO"}, "geometry": {"type": "Polygon", "coordinates": [[[-65.1769, -31.5603], [-65.1770, -31.5662], [-65.2507, -31.5670], [-65.2520, -31.6207], [-65.2355, -31.6210], [-65.2368, -31.6754], [-65.2612, -31.6736], [-65.2734, -31.6498], [-65.3994, -31.6490], [-65.3992, -31.6201], [-65.4692, -31.6198], [-65.4701, -31.6910], [-65.4845, -31.6910], [-65.5022, -31.7593], [-65.6155, -31.7583], [-65.6118, -31.7455], [-65.7697, -31.7433], [-65.7699, -31.8884], [-65.6274, -31.8982], [-65.6063, -31.9080], [-65.6058, -31.8954], [-65.5504, -31.8962], [-65.5505, -31.9072], [-65.3526, -31.9042], [-65.3522, -31.9206], [-65.2519, -31.9484], [-65.2104, -31.9423], [-65.2041, -31.9307], [-65.1921, -31.9401], [-65.1812, -31.9400], [-65.1739, -31.9258], [-65.1444, -31.9256], [-65.1142, -31.9119], [-65.1056, -31.9157], [-65.1057, -31.9077], [-65.0919, -31.9080], [-65.0754, -31.8875], [-65.0604, -31.8858], [-65.0587, -31.8791], [-65.0525, -31.8823], [-65.0449, -31.8720], [-65.0332, -31.8701], [-65.0187, -31.8785], [-65.0189, -31.8711], [-64.9956, -31.8599], [-64.9543, -31.8959], [-64.9288, -31.9092], [-64.8847, -31.8467], [-64.8873, -31.8280], [-64.7835, -31.8266], [-64.7636, -31.7944], [-64.7599, -31.7598], [-64.7508, -31.7472], [-64.7268, -31.7353], [-64.7275, -31.7137], [-64.7126, -31.7012], [-64.7167, -31.6736], [-64.7288, -31.6737], [-64.7724, -31.5601], [-64.7513, -31.5161], [-64.7837, -31.5046], [-64.7929, -31.4246], [-64.8011, -31.4245], [-64.8024, -31.4183], [-64.8316, -31.4179], [-64.8316, -31.4090], [-64.8463, -31.4138], [-64.9240, -31.4131], [-64.9863, -31.3990], [-64.9955, -31.4052], [-65.0665, -31.4135], [-65.1260, -31.4363], [-65.1334, -31.4506], [-65.1719, -31.4533], [-65.1820, -31.4903], [-65.1664, -31.4908], [-65.1665, -31.5595], [-65.1769, -31.5603]]]}}]};</script>
 <script>window.PIERRI_WEB_REPO = {"owner":"cornabalta3-web","repo":"relevamiento-pierri","rama":"main"};</script>
-<script src="pierri_texto.js?v=lbkppphnbjfm"></script>
-<script src="pierri_tomos.js?v=pljinofcnhfh"></script>
+<script src="pierri_texto.js?v=kamdfpbkmhpb"></script>
+<script src="pierri_tomos.js?v=fjjboodofhff"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
-<script src="pierri_sia.js?v=hngimbdfalil"></script>
-<script src="pierri_disco.js?v=madhpdalcpeh"></script>
+<script src="pierri_sia.js?v=dpbibilghpce"></script>
+<script src="pierri_disco.js?v=jnjknhdjlpjn"></script>
 <script src="pierri_documentos.js?v=pijiklebbfkl"></script>
-<script src="pierri_web.js?v=icafelelfdce"></script>
+<script src="pierri_web.js?v=koiiedmaejll"></script>
 <script>
 (function(){
 'use strict';
@@ -2819,6 +2945,9 @@ document.querySelectorAll('[data-ir-vista]').forEach(a => a.addEventListener('cl
  * Abierto con doble clic el historial puede no andar: todo sigue igual con la pila propia, que usa el botón.
  */
 const NAV = { ses: '', pila: [], prof: 0, aplicando: false, enPaso: false, ignorar: null, sinHistoria: false, revisando: 0 };
+// Dónde estaba la página lo pone cada paso al deshacerse (la lista, al cerrar la ficha): que el navegador no la mueva
+// después por su cuenta (guardó el lugar de cuando la ficha ya estaba arriba).
+try{ history.scrollRestoration = 'manual'; }catch(e){}
 const nuevaSesionNav = () => { NAV.ses = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); NAV.pila = []; NAV.prof = 0; NAV.ignorar = null; };
 nuevaSesionNav();
 /** Con la pantalla de ingreso a la vista no hay pasos: el «atrás» no toca nada. */
@@ -2837,7 +2966,7 @@ function navReemplazar(v){
  * suma un «atrás»); los pasos siguen siendo los de NAV.
  */
 const DIR = { lista: false };   // la dirección se reescribe recién después de la primera pantalla (la inicial la lee ir())
-const DIR_SEL = [['dep', 'fDep'], ['loc', 'fLoc'], ['sec', 'fSec'], ['reg', 'fInsc'], ['desde', 'fAnioD'], ['hasta', 'fAnioH']];
+const DIR_SEL = [['dep', 'fDep'], ['loc', 'fLoc'], ['sec', 'fSec'], ['reg', 'fInsc'], ['desde', 'fAnioD'], ['hasta', 'fAnioH'], ['tram', 'fTram']];
 const DIR_ORDEN = ['expediente', 'rogante', 'posee_desde', 'clasif', 'localidad', 'manzana', 'fuente', 'cargado', 'paso'];
 /** La dirección de una pantalla: «#resumen», o «#expedientes?…» con los filtros puestos. */
 function hashDe(v){
@@ -2867,9 +2996,10 @@ function filtrosDeDireccion(t){
   // Cada lugar se busca entre las opciones que dejó el anterior (departamento › localidad › sección), también sin tildes
   // ni mayúsculas («RIO CUARTO» encuentra «RÍO CUARTO»). Lo que no está se pone igual (un enlace de antes de una carga).
   for(const [k, id] of DIR_SEL){ const x = q.get(k), s = $(id); if(!x || !s) continue;
-    if(registros.length && id !== 'fInsc') poblarFiltros();
+    const fijo = id === 'fInsc' || id === 'fTram';
+    if(registros.length && !fijo) poblarFiltros();
     const op = [...s.options].find(o => o.value === x) || [...s.options].find(o => o.value && P.normalizarTexto(o.value) === P.normalizarTexto(x));
-    if(op) s.value = op.value; else if(id !== 'fInsc'){ s.add(new Option(x, x)); s.value = x; } }   // el Registro tiene sus opciones fijas
+    if(op) s.value = op.value; else if(!fijo){ s.add(new Option(x, x)); s.value = x; } }   // el Registro y el Trámite tienen sus opciones fijas
   $('fSinUbicar').checked = q.get('sinmapa') === '1';
   const [ok, od] = String(q.get('orden') || '').split(','); if(DIR_ORDEN.includes(ok)) orden = { k: ok, asc: od !== 'desc' };
   marcarChips(); pagina = 0;
@@ -2908,6 +3038,7 @@ function ponerFoto(f){
   guardados = f.guardados;
   ir(f.vista);
   if(f.ficha != null && f.vista === 'expedientes' && fichaIdx() !== f.ficha){ const tr = document.querySelector(`#filas tr.fila[data-i="${f.ficha}"]`); if(tr) abrirFicha(tr); }
+  else if(f.ficha == null && fichaAbierta()) cerrarFicha(f.y);
   const y = f.y; if(y) setTimeout(() => { if(vistaActual() === f.vista) window.scrollTo(0, y); }, 90);
 }
 const NOMBRE_VISTA = { resumen: 'al Resumen', expedientes: 'a la lista de Expedientes', mapa: 'al mapa', planilla: 'a la Planilla de trámites', cargar: 'a Cargar y cruzar', config: 'a Configuración' };
@@ -2953,7 +3084,9 @@ function navLimpiar(){ if(NAV.aplicando || NAV.ignorar != null) return; const j 
 function navRevisar(){ clearTimeout(NAV.revisando); NAV.revisando = setTimeout(navLimpiar, 0); }
 /** «‹ Volver»: lo mismo que «atrás». Sin historial, con la pila propia. */
 function navAtras(){
-  const j = navUltimoVivo(); if(!j) return;
+  const j = navUltimoVivo();
+  // Una ficha abierta sin su paso (la abrió algo que no es un toque, dentro de otro paso): el botón igual vuelve a la lista.
+  if(!j){ if(fichaSinPaso()){ cerrarFicha(); pintarVolver(); } return; }
   if(NAV.sinHistoria){ moverA(j - 1); navLimpiar(); pintarVolver(); return; }
   const tk = NAV.esperando = {};
   history.go(-(NAV.prof - (j - 1)));
@@ -2996,9 +3129,12 @@ document.querySelectorAll('.vista > .cab h1').forEach(h => { if(h.parentElement.
 function pintarVolver(){
   const j = navActivo() ? navUltimoVivo() : 0, v = vistaActual(), sec = v && $('v-' + (v === 'mapa' ? 'expedientes' : v)), fila = sec && sec.querySelector('.cab .titulo-inter');
   if(fila && btnVolver.parentElement !== fila) fila.prepend(btnVolver);
-  btnVolver.classList.toggle('oculto', !j);
-  if(j){ const p = NAV.pila[j - 1], t = typeof p.etiqueta === 'function' ? p.etiqueta() : p.etiqueta; btnVolver.title = t; btnVolver.setAttribute('aria-label', t); }
+  const sinPaso = !j && fichaSinPaso();
+  btnVolver.classList.toggle('oculto', !j && !sinPaso);
+  if(j || sinPaso){ const p = NAV.pila[j - 1], t = sinPaso ? 'Volver a la lista' : typeof p.etiqueta === 'function' ? p.etiqueta() : p.etiqueta; btnVolver.title = t; btnVolver.setAttribute('aria-label', t); }
 }
+/** ¿La ficha está abierta, a la vista, sin un paso que la cierre? (Nunca debería quedar sin salida: la lista está escondida.) */
+function fichaSinPaso(){ return navActivo() && vistaActual() === 'expedientes' && !!fichaAbierta(); }
 
 async function api(ruta, opciones){ if(WEB) return window.PIERRI_WEB.api(ruta, opciones); const r = await fetch(ruta, opciones); const j = await r.json().catch(() => ({})); if(!r.ok || j.error) throw new Error(j.error || ('respuesta ' + r.status)); return j; }
 /**
@@ -3053,11 +3189,12 @@ async function cargarDesdeServidor(volverATraer, fresca){
 function estadoFicha(){
   const det = fichaAbierta(); if(!det) return null;
   const caja = det.querySelector('.revision'), ae = document.activeElement, campos = caja ? [...caja.querySelectorAll('input,select')] : [];
-  return { hash: det.dataset.hash, modo: caja ? caja.dataset.modo : '', valores: campos.map(e => e.value), foco: ae && caja && caja.contains(ae) ? campos.indexOf(ae) : -1,
+  const pt = det.querySelector('[data-pest][aria-selected="true"]');
+  return { hash: det.dataset.hash, y: det.dataset.y, pest: pt ? pt.dataset.pest : '', modo: caja ? caja.dataset.modo : '', valores: campos.map(e => e.value), foco: ae && caja && caja.contains(ae) ? campos.indexOf(ae) : -1,
     pos: ae && typeof ae.selectionStart === 'number' ? ae.selectionStart : null };
 }
 function reponerFicha(s){
-  const det = abrirFichaDe(s.hash);
+  const det = abrirFichaDe(s.hash, { quieto: true, y: s.y, pest: s.pest });
   if(!det){ if(visorReg && visorReg === s.hash) cerrarVisor(); return; }
   const caja = det.querySelector('.revision'); if(!caja) return;
   const campos = [...caja.querySelectorAll('input,select')];
@@ -3533,7 +3670,9 @@ function pintarDisco(f){
     // «12.430 expedientes mirados de 35.007 · 534.000 páginas · faltan unas 2 h»
     html = `<span class="da-n"><b>${miles(f.hechos)}</b> de ${miles(f.total)}</span>` + (f.modo === 'muestra' ? '<span class="da-que"> de la muestra rápida</span>' : '')
       + (f.paginas ? `<span class="da-pag"><span class="da-sep"> · </span>${miles(f.paginas)} ${f.paginas === 1 ? 'página' : 'páginas'}</span>` : '')
-      + (falta ? `<span class="da-falta"><span class="da-sep"> · </span>${esc(falta)}</span>` : '');
+      + (falta ? `<span class="da-falta"><span class="da-sep"> · </span>${esc(falta)}</span>` : '')
+      // Lo mirado con reglas anteriores que las nuevas cambian (solo esos se vuelven a mirar, con «Seguir»).
+      + (!corre && f.reglasViejas ? `<span class="da-falta"><span class="da-sep"> · </span>${miles(f.reglasViejas)} para volver a mirar con las reglas nuevas</span>` : '');
   }
   $('discoEstado').innerHTML = html;
   $('discoRot').textContent = f.total == null ? (f.carpeta ? 'Expedientes mirados' : 'Primero, elegí la carpeta del disco (paso 1)') : f.modo === 'muestra' ? 'Expedientes mirados de la muestra rápida' : 'Expedientes mirados de todo el disco';
@@ -3743,9 +3882,11 @@ function pintarOjo(){
   const grupos = d.grupos.filter(g => g.casos > 0);
   const total = d.casos.length, hechos = d.casos.filter(c => c.respuesta).length;
   const ant = d.anteriores ? (d.anteriores.si || 0) + (d.anteriores.no || 0) + (d.anteriores.nose || 0) : 0;
+  const antH = d.anterioresH ? (d.anterioresH.si || 0) + (d.anterioresH.no || 0) + (d.anterioresH.nose || 0) : 0;
   $('ojoAyuda').textContent = (total ? `${miles(total)} casos, siempre los mismos (${miles(hechos)} contestados).`
     : 'Todavía no hay casos: ningún expediente mirado tiene texto.')
-    + (ant ? ` La declaración jurada ya no se busca en las páginas de la resolución: ${miles(ant)} ${ant === 1 ? 'respuesta' : 'respuestas'} de D sobre una página que ya no es la marcada quedan guardadas y se cuentan aparte en el resumen.` : '');
+    + (ant ? ` La declaración jurada ya no se busca en las páginas de la resolución: ${miles(ant)} ${ant === 1 ? 'respuesta' : 'respuestas'} de D sobre una página que ya no es la marcada quedan guardadas y se cuentan aparte en el resumen.` : '')
+    + (antH ? ` H ya no pregunta por las resoluciones que no evalúan la posesión (como la que suspende el trámite): ${miles(antH)} ${antH === 1 ? 'respuesta queda guardada y se cuenta' : 'respuestas quedan guardadas y se cuentan'} aparte en el resumen.` : '');
   $('ojoGrupos').innerHTML = grupos.map(gr => `<section class="ojo-grupo" data-ojo-g="${esc(gr.g)}"><div class="ojo-gcab"><span class="ojo-letra" aria-hidden="true">${esc(gr.g)}</span><div><h3>${esc(gr.titulo)}</h3><span class="mini" data-ojo-gsub>${esc(cabOjo(gr))}</span></div></div>`
     + `<ul class="ojo-casos">${d.casos.filter(c => c.g === gr.g).map(c => `<li class="ojo-caso${OJO.abierto === c.id ? ' abierto' : ''}" data-ojo-id="${esc(c.id)}">${filaOjo(c)}</li>`).join('')}</ul></section>`).join('');
   if(OJO.abierto){ const c = casoOjo(OJO.abierto); if(c) armarVisorOjo(c); else cerrarCasoOjo(); }
@@ -4288,12 +4429,22 @@ const sec = d => { const c = d.geo && d.geo.catastro; return c && c.seccion ? `$
 const SIN_SECCION = 'Sin sección en Catastro';
 const claveGrupo = d => agrupacion === 'departamento' ? dep(d) : agrupacion === 'seccion' ? (sec(d) || SIN_SECCION) : loc(d);
 /**
- * Un trámite que la planilla de la UEST da por anulado o archivado (pierri_sia.js lo marca en d.tramite_cerrado): se ve en
- * Expedientes como "Trámite anulado" o "Trámite archivado", pero no se cuenta (ni elegible, ni no elegible, ni evaluable).
+ * Un trámite que la planilla de la UEST da por anulado, archivado o suspendido (pierri_sia.js lo marca en d.tramite_cerrado),
+ * o que una resolución leída suspende (RESOLUCION_SUSPENDE): se ve en Expedientes como "Trámite anulado", "Trámite
+ * archivado" o "Trámite suspendido", pero no se cuenta (ni elegible, ni no elegible, ni evaluable). P.estadoCerrado.
  */
-const CERRADO_NOMBRE = { ANULADO: 'Trámite anulado', ARCHIVADO: 'Trámite archivado' };
-const cerrado = d => !!(d && d.tramite_cerrado);
-const nombreCerrado = d => CERRADO_NOMBRE[d.tramite_cerrado] || 'Trámite anulado o archivado';
+const CERRADO_NOMBRE = { ANULADO: 'Trámite anulado', ARCHIVADO: 'Trámite archivado', SUSPENDIDO: 'Trámite suspendido' };
+const cerrado = d => !!P.estadoCerrado(d);
+const suspendido = d => P.estadoCerrado(d) === 'SUSPENDIDO';
+const nombreCerrado = d => CERRADO_NOMBRE[P.estadoCerrado(d)] || 'Trámite anulado o archivado';
+/** De dónde sale: la planilla lo registra así, o la resolución leída suspende el trámite. */
+const porQueCerrado = d => d.tipo_documento === 'PLANILLA_UEST' ? `la planilla de trámites lo registra como ${nombreCerrado(d).toLowerCase()}` : 'la resolución suspende el trámite';
+/** «anulado», «archivado» o «suspendido», para las frases («trámite suspendido»). */
+const palabraCerrado = d => nombreCerrado(d).replace(/^Trámite /, '');
+/** ¿Hay algún suspendido? Se actualiza en pintarFiltrado; con alguno, las frases de lo que no se cuenta lo nombran. */
+let HAY_SUSP = false;
+/** «anulado o archivado» / «anulados o archivados», o con suspendidos «anulado, archivado o suspendido» / «…suspendidos». */
+const palCerr = n => n === 1 ? (HAY_SUSP ? 'anulado, archivado o suspendido' : 'anulado o archivado') : (HAY_SUSP ? 'anulados, archivados o suspendidos' : 'anulados o archivados');
 /** Lo que ordena la inscripción o la estima la planilla de la UEST: entra en los desplegables de Lugar (con lo que cuenta el Resumen). */
 const evaluable = d => !cerrado(d) && (d.tipo_documento === 'RESOLUCION_INSCRIPCION' || d.tipo_documento === 'PLANILLA_UEST');
 const deLaPlanilla = r => r.fuente === 'planilla';
@@ -4361,8 +4512,9 @@ const CAMPO_IA = { posee_desde: 'desde cuándo posee', cuenta: 'la cuenta', expe
  *   'PADRON'     controlada, con el cruce con el Padrón ambiguo: hay que confirmarlo a mano.
  *   'SIN_RES'    estimado que según la planilla todavía no tiene resolución, y el inventario tampoco registra ninguna: no
  *                hay PDF que pedir. No es una tarea.
- *   'CERRADO'    estimado cuyo trámite la planilla da por anulado o archivado: no se cuenta y no es una tarea (va antes
- *                que todo lo de la planilla: tampoco se pide su PDF ni se lee el que esté cargado).
+ *   'CERRADO'    estimado cuyo trámite la planilla da por anulado, archivado o suspendido: no se cuenta y no es una tarea
+ *                (va antes que todo lo de la planilla: tampoco se pide su PDF ni se lee el que esté cargado). También la
+ *                resolución leída que suspende el trámite.
  *   'NADA'       sin pendientes. También lo que no ordena la inscripción (cédulas, de trámite, desestimatorias).
  * Una lectura que no reemplaza a la estimación de su expediente (r.derivado.sigue_estimada: de trámite o sin leer) no
  * tiene paso propio: devuelve null, y el paso lo lleva la estimación, que enlaza a ese documento.
@@ -4371,6 +4523,7 @@ const CAMPO_IA = { posee_desde: 'desde cuándo posee', cuenta: 'la cuenta', expe
 function proximoPaso(r){
   if(deLaPlanilla(r)) return cerrado(r.derivado) ? 'CERRADO' : r.leida_aparte && !r.leida_aparte.tipo ? 'LEER' : sinResolucion(r) ? 'SIN_RES' : 'PDF';
   if(r.derivado.sigue_estimada) return null;
+  if(cerrado(r.derivado)) return 'CERRADO';
   const d = r.derivado, c = cl(d), controlada = certeza(r) === 'controlado';
   if(!controlada && r.fuente === 'texto_incompleto') return 'LEER';
   if(c === 'NO_APLICA') return 'NADA';
@@ -4481,7 +4634,7 @@ const eligLista = (e = F.elig) => !e || e === 'TODOS' ? [] : String(e).split(','
 const unirElig = l => { const a = ORDEN_ELIG.filter(x => l.includes(x)); return a.length ? a.join(',') : 'TODOS'; };
 /** El nombre de lo elegido en Resultado, para el título de la lista y el panel: «elegibles o en el borde». t: [singular, plural] de cada uno. */
 const nombreElig = (t, e = F.elig) => { const l = eligLista(e).map(x => t[x]).filter(Boolean); return l.length ? [l.map(x => x[0]).join(' o '), l.map(x => x[1]).join(' o ')] : null; };
-const IDS_FILTRO = ['fDep','fLoc','fSec','fInsc','fAnioD','fAnioH'];
+const IDS_FILTRO = ['fDep','fLoc','fSec','fInsc','fAnioD','fAnioH','fTram'];
 const CHIPS = '#filtros .chip[data-f]';
 function marcarChips(){
   document.querySelectorAll(CHIPS).forEach(x => { const f = x.dataset.f, g = GRUPO_DE[f];
@@ -4507,6 +4660,7 @@ function etiquetasPuestas(){
   if($('fLoc').value) et.push(['fLoc', 'Localidad: ' + sel('fLoc')]);
   if($('fSec').value) et.push(['fSec', 'Sección catastral: ' + sel('fSec')]);
   if($('fInsc').value) et.push(['fInsc', 'Registro: ' + sel('fInsc').toLowerCase()]);
+  if($('fTram').value) et.push(['fTram', 'Trámite: ' + sel('fTram').toLowerCase()]);
   if($('fAnioD').value || $('fAnioH').value) et.push(['anios', 'Resoluciones de ' + ($('fAnioD').value || '…') + ' a ' + ($('fAnioH').value || '…')]);
   if($('fSinUbicar').checked) et.push(['fSinUbicar', 'No están en el mapa']);
   if(localidadSel) et.push(['loc', localidadSel]);
@@ -4523,7 +4677,7 @@ function pintarEtiquetas(){
   // «Filtros» dice cuántos hay puestos adentro (lo que se elige en el recuadro plegado).
   const n = et.filter(([g]) => !['elig', 'origen', 'lect', 'ctrl', 'loc', 'grupo'].includes(g)).length;
   $('nFiltros').textContent = n ? String(n) : ''; $('nFiltros').classList.toggle('oculto', !n);
-  $('btnFiltros').title = n ? `${n === 1 ? 'Hay 1 filtro puesto' : `Hay ${n} filtros puestos`} acá adentro` : 'Lugar, próximo paso, resolución, Registro y año';
+  $('btnFiltros').title = n ? `${n === 1 ? 'Hay 1 filtro puesto' : `Hay ${n} filtros puestos`} acá adentro` : 'Lugar, próximo paso, resolución, trámite, Registro y año';
 }
 $('etiquetasF').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if(!b) return; const q = b.dataset.quitar;
   // Sacar el departamento saca también la localidad y la sección (como al elegir un lugar en "Por lugar").
@@ -4534,7 +4688,7 @@ $('etiquetasF').addEventListener('click', e => { const b = e.target.closest('[da
   else if(q === 'fLoc'){ $('fLoc').value = ''; $('fSec').value = ''; }
   else if(q === 'anios'){ $('fAnioD').value = ''; $('fAnioH').value = ''; }
   else if(q === 'fSinUbicar') $('fSinUbicar').checked = false;
-  else if(q === 'fSec' || q === 'fInsc') $(q).value = '';
+  else if(q === 'fSec' || q === 'fInsc' || q === 'fTram') $(q).value = '';
   else F[q] = null;
   marcarChips(); filtrar(); });
 function ponerFiltro(f){
@@ -4613,7 +4767,7 @@ function poblarFiltros(){
 let esperaBusqueda = null;
 $('buscar').addEventListener('input', () => { guardados = null; clearTimeout(esperaBusqueda); esperaBusqueda = setTimeout(() => { pagina = 0; pintarFiltrado(); }, 200); });
 /** Lo que hay elegido en los desplegables y el buscador, leído una sola vez por dibujo (no en cada una de las filas). */
-function leerFiltros(){ return { dep: $('fDep').value, loc: $('fLoc').value, sec: $('fSec').value, insc: $('fInsc').value, sinUbic: $('fSinUbicar').checked,
+function leerFiltros(){ return { dep: $('fDep').value, loc: $('fLoc').value, sec: $('fSec').value, insc: $('fInsc').value, tram: $('fTram').value, sinUbic: $('fSinUbicar').checked,
   aD: Number($('fAnioD').value), aH: Number($('fAnioH').value), q: palabrasBusca($('buscar').value) }; }
 /**
  * Lo escrito en el buscador, en palabras: cada una tiene que estar, en cualquier orden y sin importar mayúsculas ni tildes
@@ -4665,6 +4819,8 @@ function pasa(r, ignorarLoc, ignorarPaso, fv, ignorarRes){
   if(fv.dep && dep(d) !== fv.dep) return false;
   if(fv.loc && loc(d) !== fv.loc) return false;
   if(fv.sec && sec(d) !== fv.sec) return false;
+  // Trámite: los suspendidos (para retomarlos), o los anulados o archivados.
+  if(fv.tram && (fv.tram === 'SUSPENDIDO' ? !suspendido(d) : !cerrado(d) || suspendido(d))) return false;
   if(fv.insc && estadoInsc(d) !== fv.insc) return false;   // un trámite anulado o archivado ('CERRADO') no entra en ninguna
   const ar = Number(d.resolucion_anio);
   if(fv.aD && !(ar >= fv.aD)) return false;
@@ -4683,7 +4839,7 @@ function limpiarFiltros(){ guardados = null; vaciarFiltros(); pagina = 0; pintar
 /** Lo que dice cada botón de Próximo paso: corto, y sin tono de orden para quien solo consulta. */
 const CHIP_PASO = { PDF: ['Conseguir el PDF', 'Falta el PDF'], LEER: ['Leer', 'Falta leer'], CONTROLAR: ['Controlar', 'Falta controlar contra el documento'],
   PADRON: ['Confirmar en el Padrón', 'Falta confirmar en el Padrón'], SIN_RES: ['Sin resolución', 'Sin resolución'], CERRADO: ['Anulado o archivado', 'Anulado o archivado'], NADA: ['Sin pendientes', 'Sin pendientes'] };
-const pasoCorto = p => p ? CHIP_PASO[p][puedeCargar() ? 0 : 1] : 'Va con la estimación';
+const pasoCorto = p => p ? (p === 'CERRADO' ? palCerr(1).replace(/^./, x => x.toUpperCase()) : CHIP_PASO[p][puedeCargar() ? 0 : 1]) : 'Va con la estimación';
 let cuentaPasos = {};
 /**
  * Lo que depende de los filtros: la barra, la lista y el mapa (si se ve). Es lo único que se vuelve a dibujar al tocar un
@@ -4701,14 +4857,16 @@ function pintarFiltrado(){
     if(okPaso) for(const k of RES) if(pasaResultado(k, c, d)) cuentaRes[k]++;
     if(okRes && okPaso) vista.push(r); }
   document.querySelectorAll('#filtros .chips-res .chip .n').forEach(n => { n.textContent = miles(cuentaRes[n.parentElement.dataset.f] || 0); });
-  const hayPlan = registros.some(deLaPlanilla), hayCerrados = hayPlan && registros.some(r => cerrado(r.derivado));
+  const hayPlan = registros.some(deLaPlanilla), hayCerrados = registros.some(r => cerrado(r.derivado));
+  HAY_SUSP = hayCerrados && registros.some(r => suspendido(r.derivado));
   document.querySelectorAll('#chipsPaso .chip').forEach(b => { const p = b.dataset.f.slice(5);
     b.innerHTML = `${esc(pasoCorto(p))}<span class="n">${miles(cuentaPasos[p])}</span>`;
     // Los que dan 0 no aparecen (salvo el que está puesto). Sin la planilla (en el kit y en el modo suelto) tampoco
-    // "Conseguir el PDF", "Sin resolución" ni "Anulado o archivado".
+    // "Conseguir el PDF" ni "Sin resolución"; "Anulado o archivado", solo si hay alguno (sin planilla, los suspendidos).
     b.classList.toggle('oculto', F.paso !== 'PASO_' + p && (!cuentaPasos[p] || (PASOS_PLANILLA.includes(p) && !(p === 'CERRADO' ? hayCerrados : hayPlan)))); });
   // "Resolución" (con o sin) es de la planilla: sin ella (el kit, el modo suelto) todo es una resolución, y no aparece.
   $('fRes').closest('.grupo').classList.toggle('oculto', !hayPlan && !F.res);
+  $('fTram').closest('.grupo').classList.toggle('oculto', !hayCerrados && !$('fTram').value);
   pintarEtiquetas(); pintarAclaraExp();
   pintarTabla(); if(mapaVisible()) pintarMapa();
   dirActualizar();
@@ -4774,7 +4932,7 @@ function fechaPosesion(d){
 }
 /** El tipo de documento en palabras (por dentro el sistema guarda códigos como RESOLUCION_INSCRIPCION). */
 const TIPO_NOMBRE = { RESOLUCION_INSCRIPCION: 'ordena la inscripción', RESOLUCION_RECTIFICA: 'rectifica o amplía', RESOLUCION_DESESTIMA: 'desestima', RESOLUCION_CANCELA: 'cancela',
-  RESOLUCION_TRAMITE: 'de trámite', CEDULA_NOTIFICACION: 'cédula de notificación', NO_ES_RESOLUCION: 'no es una resolución', PLANILLA_UEST: 'estimada con la planilla de trámites' };
+  RESOLUCION_TRAMITE: 'de trámite', RESOLUCION_SUSPENDE: 'suspende el trámite', CEDULA_NOTIFICACION: 'cédula de notificación', NO_ES_RESOLUCION: 'no es una resolución', PLANILLA_UEST: 'estimada con la planilla de trámites' };
 /** Los perfiles como se llaman en pantalla (por dentro: veedor, editor, admin). */
 const PERFIL = { veedor: 'Consulta', editor: 'Revisión', admin: 'Administración' };
 /** La auditoría en castellano: cada acción con su nombre, los perfiles como en pantalla y las fechas dd/mm/aaaa. */
@@ -4861,8 +5019,8 @@ const hayPlanilla = () => !!(resumenSrv.planilla && resumenSrv.planilla.cargada)
 const PADRON_CORTO = { INSCRIPTA: 'inscripta', PROVISORIA: 'provisoria', OBSERVADA: 'observada', NO_FIGURA_EN_PADRON: 'no figura', AMBIGUO: 'ambigua', SIN_NOMBRE_PARA_CRUZAR: 'sin nombre para cruzar' };
 function padronTexto(d, corto){
   const i = d.inscripcion;
-  // Un trámite anulado o archivado no se cuenta: su cruce no pide nada (ni confirmar un "no figura").
-  if(cerrado(d) && (i || hayPadron())) return corto ? `no se cuenta (${nombreCerrado(d).toLowerCase()})` : `no se cuenta: según la planilla, el trámite está ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`;
+  // Un trámite anulado, archivado o suspendido no se cuenta: su cruce no pide nada (ni confirmar un "no figura").
+  if(cerrado(d) && (i || hayPadron())) return corto ? `no se cuenta (${nombreCerrado(d).toLowerCase()})` : `no se cuenta: según la ${d.tipo_documento === 'PLANILLA_UEST' ? 'planilla' : 'resolución'}, el trámite está ${palabraCerrado(d)}`;
   if(!i) return hayPadron() ? 'sin cruzar' : 'no cargado';
   const e = i.estado, base = PADRON_CORTO[e] || String(e || '').replace(/_/g, ' ').toLowerCase();
   if(e === 'NO_FIGURA_EN_PADRON') return base + (sinResolucionPlanilla(d) ? (corto ? ' (sin resolución)' : ' (la planilla no registra resolución)') : corto ? '' : ' (el cruce es por nombre: falta confirmarlo)');
@@ -4898,6 +5056,17 @@ const fuenteTag = (t, det) => ({ t, det: det || '' });
 const fuentesLista = l => [].concat(l || []).filter(Boolean);
 const fuentesHTML = l => fuentesLista(l).map(f => `<span class="de-fuente">${esc(f.t)}</span>${f.det ? `<span class="df-det">: ${esc(f.det)}</span>` : ''}`).join('<span class="df-y"> · </span>');
 const fuentesTexto = l => fuentesLista(l).map(f => f.t + (f.det ? ': ' + f.det : '')).join(' · ');
+/**
+ * Un ícono del sprite (los de la maqueta aprobada). Sin rótulo es decorativo (aria-hidden: acompaña una palabra); con
+ * rótulo, un ícono suelto que dice algo: va en un span con role="img", aria-label y title (el cartel al pasar el mouse).
+ */
+const ico = (n, cls, rotulo) => { const s = `<svg class="ico${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#ic-${n}"></use></svg>`;
+  return rotulo ? `<span class="ico-r" role="img" aria-label="${esc(rotulo)}" title="${esc(rotulo)}">${s}</span>` : s; };
+/** El ícono de cada fuente: planilla, resolución, Catastro (el pin), Padrón, inventario, a mano (lápiz) e IA (chispa). */
+function icoFuente(t){
+  const x = String(t || '');
+  return /^planilla/i.test(x) ? 'planilla' : /^resoluci/i.test(x) ? 'resol' : /^catastro/i.test(x) ? 'catastro' : /^padr/i.test(x) ? 'padron' : /^inventario/i.test(x) ? 'inventario' : /^a mano/i.test(x) ? 'mano' : /^IA\b/.test(x) ? 'ia' : 'resol';
+}
 /** «resolución, pág. 3» o «resolución, págs. 3 a 5» (las del tomo); «(IA)» si la leyó la IA. El archivo, en el detalle. */
 function fuenteResolucion(r, mas){
   const t = r.tomo, a = t ? (Number(t.desde) || 0) + 1 : 0, b = t ? (Number(t.hasta) || 0) + 1 : 0;
@@ -4923,15 +5092,22 @@ const plgCaja = (id, cls, html, abierto) => `<div class="plg ${cls}${abierto ? '
 function plegar(b){
   const c = document.getElementById(b.getAttribute('aria-controls')); if(!c) return;
   const abrir = b.getAttribute('aria-expanded') !== 'true';
-  b.setAttribute('aria-expanded', String(abrir)); c.classList.toggle('abierto', abrir);
+  // El dato y el ícono de su fuente abren la misma caja: los dos dicen si está abierta.
+  document.querySelectorAll(`[data-plg][aria-controls="${c.id}"]`).forEach(x => x.setAttribute('aria-expanded', String(abrir))); c.classList.toggle('abierto', abrir);
 }
-/** Un dato con su fuente, en dos partes: el valor subrayado punteado (un botón, también con el teclado) y la caja «Fuente: …». */
+/**
+ * Un dato con su fuente: el valor subrayado punteado (un botón, también con el teclado), el ícono gris de la fuente (otro
+ * botón, con «Fuente: …» en el cartel y para el lector) y la caja «Fuente: …», que abren los dos.
+ */
 function datoP(valor, src){
-  const l = fuentesLista(src); if(!l.length) return { b: valor, c: '' };
-  const id = plgId();
-  return { b: plgBoton(id, 'df', valor, 'Fuente: ' + fuentesTexto(l)), c: plgCaja(id, 'df-pl', 'Fuente: ' + fuentesHTML(l)) };
+  const l = fuentesLista(src); if(!l.length) return { b: valor, c: '', i: '' };
+  const id = plgId(), t = 'Fuente: ' + fuentesTexto(l), ics = [...new Set(l.map(f => icoFuente(f.t)))].map(n => ico(n, 's')).join('');
+  return { b: plgBoton(id, 'df', valor, t), c: plgCaja(id, 'df-pl', 'Fuente: ' + fuentesHTML(l)),
+    i: `<button type="button" class="df-ic" data-plg aria-expanded="false" aria-controls="${id}" aria-label="${esc(t)}" title="${esc(t)}">${ics}</button>` };
 }
 const datoF = (valor, src) => { const p = datoP(valor, src); return p.b + p.c; };
+/** El ícono de cada renglón de los datos (los de «Más datos» van sin). */
+const ICO_DATO = { Resolución: 'resol', Inmueble: 'catastro', Cuenta: 'cuenta', Matrícula: 'matricula', Parcela: 'parcela' };
 /**
  * Los datos del expediente, a la vista: la resolución, el inmueble, la cuenta, la matrícula y la parcela de Catastro (lo
  * que no hay dice «sin dato»), y lo que hay que revisar. Cada valor lleva su fuente al tocarlo. Si dos fuentes se
@@ -4940,7 +5116,8 @@ const datoF = (valor, src) => { const p = datoP(valor, src); return p.b + p.c; }
  */
 function datosFicha(r){
   const d = r.derivado, g = d.geo || {}, c = g.catastro || {}, est = deLaPlanilla(r), p = r.planilla || {}, ex = r.extraido || {}, rev = d.revision || {};
-  const fila = (t, v, src, cls, extra) => `<dt>${t}</dt><dd${cls ? ` class="${cls}"` : ''}>${datoF(v, src)}${extra || ''}</dd>`, trozos = a => a.filter(Boolean).join(' · ');
+  const fila = (t, v, src, cls, extra) => { const q = datoP(v, src), n = ICO_DATO[t];
+    return `<dt>${n ? ico(n) : ''}${t}</dt><dd${cls ? ` class="${cls}"` : ''}>${q.b}${extra || ''}${q.i}${q.c}</dd>`; }, trozos = a => a.filter(Boolean).join(' · ');
   const sinDato = t => fila(t, 'sin dato', null, 'no-hay');
   const noCoincide = con => ` <span class="tag-nc">no coincide con ${con}</span>`, contraInv = planillaContraInventario(r);
   const PL = fuenteTag('planilla SIA'), RES = fuenteResolucion(r), INV = fuenteTag('inventario'), CAT = fuenteTag('Catastro');
@@ -4948,7 +5125,7 @@ function datosFicha(r){
   const filas = [], mas = [];
   // La resolución: la leída, o la que registra la planilla (o el inventario), sin leer.
   if(est && r.leida_aparte) filas.push(fila('Resolución', `el PDF cargado ${r.leida_aparte.tipo === 'RESOLUCION_TRAMITE' ? 'es de trámite' : r.leida_aparte.tipo === 'CEDULA_NOTIFICACION' ? 'es una cédula' : 'no se pudo leer'}: vale la estimación · <a href="#" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>`, null, 'no-hay'));
-  else if(est && cerrado(d)) filas.push(fila('Resolución', `no se pide: trámite ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`, PL, 'no-hay'));
+  else if(est && cerrado(d)) filas.push(fila('Resolución', `no se pide: trámite ${palabraCerrado(d)}`, PL, 'no-hay'));
   else if(est){
     const nro = [d.resolucion_numero && 'N° ' + d.resolucion_numero, d.resolucion_fecha && 'del ' + isoATexto(d.resolucion_fecha)].filter(Boolean).join(' ');
     if(nro) filas.push(fila('Resolución', esc(nro + ' · sin leer'), PL, '', v && rojo(v.resolucion_coincide) ? noCoincide('el inventario') : ''));
@@ -5126,14 +5303,16 @@ function contarResumen(){
   // Cada resultado partido por certeza y, aparte, el PDF que todavía no se pudo leer (el texto no alcanzó): certeza() lo da
   // por leído, pero no lo está (el pie lo cuenta «para leer» y la ficha dice «Leído: falta»).
   const vacio3 = () => ({ controlado: 0, leido: 0, estimado: 0, sinLeer: 0 });
-  const o = { T: { ELEGIBLE: vacio3(), NO_ELEGIBLE: vacio3(), SIN_DATO: vacio3() }, noAplica: 0, cerrados: 0, leidas: 0, total: 0, nPlan: 0,
+  const o = { T: { ELEGIBLE: vacio3(), NO_ELEGIBLE: vacio3(), SIN_DATO: vacio3() }, noAplica: 0, cerrados: 0, suspendidos: 0, leidas: 0, total: 0, nPlan: 0,
     borde: { eleg: 0, no: 0, est: 0, lei: 0, sinLeer: 0, ctrl: 0 }, pasos: {}, deps: new Map(), fuera: new Map(), sinDep: 0, RL: [], DP: [] };
   PASOS.forEach(p => o.pasos[p] = 0);
   for(const r of registros){
     const d = r.derivado, est = deLaPlanilla(r);
     // Resolución leída: no un PDF que todavía no se pudo leer, ni una cédula (que no es una resolución).
     const res = !est && r.fuente !== 'texto_incompleto' && (!d.tipo_documento || String(d.tipo_documento).startsWith('RESOLUCION'));
-    if(est){ o.DP.push(d); o.nPlan++; if(cerrado(d)) o.cerrados++; } else { o.RL.push(d); if(res) o.leidas++; }
+    // Los que no se cuentan, aparte: anulados o archivados (la planilla) y suspendidos (la planilla o la resolución).
+    if(cerrado(d)){ if(suspendido(d)) o.suspendidos++; else o.cerrados++; }
+    if(est){ o.DP.push(d); o.nPlan++; } else { o.RL.push(d); if(res) o.leidas++; }
     if(!d.sigue_estimada) o.total++;
     const p = proximoPaso(r); if(p) o.pasos[p]++;
     const g = grupoResultado(d);
@@ -5141,7 +5320,7 @@ function contarResumen(){
     // documentos que van con la estimación de su expediente (ese expediente sí se cuenta, por la estimación).
     if(!g || g === 'NO_APLICA'){ const kf = dep(d), f = o.fuera.get(kf) || o.fuera.set(kf, { n: 0, doc: 0 }).get(kf); f.n++; if(d.sigue_estimada) f.doc++; }
     if(!g) continue;
-    if(g === 'NO_APLICA'){ if(res && !d.sigue_estimada) o.noAplica++; continue; }   // la que va con la estimación de su expediente no: ese expediente se cuenta
+    if(g === 'NO_APLICA'){ if(res && !d.sigue_estimada && !cerrado(d)) o.noAplica++; continue; }   // la que va con la estimación de su expediente no: ese expediente se cuenta
     // La marca es una sola en la barra, en el borde y en los puntos del mapa: el PDF sin leer va aparte de lo leído.
     const ce = marcaDe(r); o.T[g][ce]++;
     const eleg = g === 'ELEGIBLE';
@@ -5165,9 +5344,11 @@ function pintarMetricas(){
   $('resumenVacio').classList.toggle('oculto', !vacio); $('resumenCuerpo').classList.toggle('oculto', vacio); $('resAcciones').classList.toggle('oculto', vacio);
   pintarEscenario(o.RL, o.DP, N, vacio);
   // La bajada, en una línea: cuántos expedientes (todos, como la Planilla y el mapa; de esos, cuántos anulados o archivados
-  // no se cuentan), cuántas resoluciones leídas y el criterio. Sin planilla no hay anulados ni archivados.
+  // y cuántos suspendidos no se cuentan), cuántas resoluciones leídas y el criterio. Sin planilla no hay anulados ni
+  // archivados (suspendidos sí: por la resolución que suspende el trámite).
+  const noCuentan = [o.cerrados && plural(o.cerrados, 'anulado o archivado', 'anulados o archivados'), o.suspendidos && plural(o.suspendidos, 'suspendido', 'suspendidos')].filter(Boolean);
   $('avisoCorte').textContent = vacio ? '' : [!SERVIDOR && origenNombre ? 'archivo ' + origenNombre : null,
-    plural(o.total, 'expediente', 'expedientes') + (o.cerrados ? ` (${plural(o.cerrados, 'anulado o archivado no se cuenta', 'anulados o archivados no se cuentan')})` : ''),
+    plural(o.total, 'expediente', 'expedientes') + (noCuentan.length ? ` (${noCuentan.join(' y ')} no se ${o.cerrados + o.suspendidos === 1 ? 'cuenta' : 'cuentan'})` : ''),
     plural(o.leidas, 'resolución leída', 'resoluciones leídas'),
     cfg.regla === 'CORTE_FIJO' ? `corte: posesión anterior al ${isoATexto(cfg.fechaCorte)}` : 'criterio: diez años de posesión al día de hoy'].filter(Boolean).join(' · ');
   // Sin nada cargado, el Resumen dice por dónde empezar en vez de mostrar ceros (un solo botón principal).
@@ -5902,8 +6083,9 @@ window.PierriMapaResumen = {
  */
 function fraseFuera(f){
   const nf = f.n - f.doc;
-  return `${miles(f.n)} que no se ${f.n === 1 ? 'cuenta' : 'cuentan'}: ` + (!f.doc ? (f.n === 1 ? 'anulado, archivado o que no ordena la inscripción' : 'anulados, archivados o que no ordenan la inscripción')
-    : [nf && plural(nf, 'anulado, archivado o que no ordena la inscripción', 'anulados, archivados o que no ordenan la inscripción'), plural(f.doc, 'documento que va', 'documentos que van') + ' con la estimación de su expediente'].filter(Boolean).join(' y '));
+  const q = HAY_SUSP ? ['anulado, archivado, suspendido o que no ordena la inscripción', 'anulados, archivados, suspendidos o que no ordenan la inscripción'] : ['anulado, archivado o que no ordena la inscripción', 'anulados, archivados o que no ordenan la inscripción'];
+  return `${miles(f.n)} que no se ${f.n === 1 ? 'cuenta' : 'cuentan'}: ` + (!f.doc ? (f.n === 1 ? q[0] : q[1])
+    : [nf && plural(nf, q[0], q[1]), plural(f.doc, 'documento que va', 'documentos que van') + ' con la estimación de su expediente'].filter(Boolean).join(' y '));
 }
 /**
  * POR DEPARTAMENTO: los 8 con más elegibles (5 en el teléfono), cada uno con su barra 100 % (lleno: leído; rayado:
@@ -6035,12 +6217,12 @@ function pintarUltimos(){
  * Con d: un trámite que la planilla da por anulado o archivado dice eso, punteado (sale de la planilla), y "no se cuenta".
  */
 function tagDe(c, est, ctrl, d, sinLeer){
-  if(d && cerrado(d)) return `<span class="tag r-fuera tag-est" title="la planilla de trámites lo registra como ${esc(nombreCerrado(d).toLowerCase())}: no se cuenta como elegible ni como no elegible">${esc(nombreCerrado(d))}</span> <span class="mini">no se cuenta</span>`;
+  if(d && cerrado(d)) return `<span class="tag r-fuera${d.tipo_documento === 'PLANILLA_UEST' ? ' tag-est' : ''}" title="${esc(porQueCerrado(d))}: no se cuenta como elegible ni como no elegible">${suspendido(d) ? ico('suspendido', 's ico-tag') : ''}${esc(nombreCerrado(d))}</span> <span class="mini">no se cuenta</span>`;
   // Celeste elegible · rojo no elegible · gris sin fecha · dorado en el borde · gris claro hueco lo que no se cuenta.
   const [col, texto] = c === 'ELEGIBLE' ? ['r-eleg', 'Elegible'] : c === 'ELEGIBLE_BORDE' ? ['r-borde', 'Elegible, en el borde'] : c === 'NO_ELEGIBLE_BORDE' ? ['r-borde', 'No elegible, en el borde']
     : c === 'NO_ELEGIBLE' ? ['r-no', 'No elegible'] : c === 'NO_APLICA' ? ['r-fuera', 'No aplica'] : ['r-sin', 'Sin fecha'];
   const titulo = est ? 'estimado con la planilla de trámites: no se leyó la resolución' : ctrl ? 'con la resolución leída y controlada contra el documento' : sinLeer ? 'PDF cargado, sin leer del todo' : 'con la resolución leída, todavía sin controlar';
-  return `<span class="tag ${col}${est ? ' tag-est' : ctrl ? ' tag-ctrl' : sinLeer ? ' tag-sinleer' : ''}" title="${titulo}">${ctrl ? '<span class="tilde-c" aria-hidden="true">✓</span>' : ''}${conEstimado(texto, est)}</span>`;
+  return `<span class="tag ${col}${est ? ' tag-est' : ctrl ? ' tag-ctrl' : sinLeer ? ' tag-sinleer' : ''}" title="${titulo}">${ctrl ? `<span class="tilde-c">${ico('listo')}</span>` : ''}${conEstimado(texto, est)}</span>`;
 }
 /**
  * El estado en el Padrón del Registro, en su línea aparte y rotulado («Registro: no figura»), con letra gris y sin color:
@@ -6055,10 +6237,12 @@ function registroDe(d){
   if(sinResolucionPlanilla(d)) return '';
   return REGISTRO_LINEA[i.estado] || '';
 }
+/** El ícono de cada estado del Registro (nunca en rojo): inscripta, provisoria, observada o ambigua, no figura. */
+const ICO_REG = { INSCRIPTA: 'inscripta', PROVISORIA: 'provisoria', OBSERVADA: 'ambigua', NO_FIGURA_EN_PADRON: 'nofigura', AMBIGUO: 'ambigua' };
 function tagInsc(d){
   const t = registroDe(d); if(!t) return '';
-  const ti = REGISTRO_TITULO[d.inscripcion.estado];
-  return `<div class="mini fila-reg"${ti ? ` title="${esc(ti)}"` : ''}>Registro: ${esc(t)}</div>`;
+  const ti = REGISTRO_TITULO[d.inscripcion.estado], n = ICO_REG[d.inscripcion.estado];
+  return `<div class="mini fila-reg"${ti ? ` title="${esc(ti)}"` : ''}>${n ? ico(n) : ''}Registro: ${esc(t)}</div>`;
 }
 // Lo que falta (sin localidad, sin fecha, sin número) vale null: queda al final en los dos sentidos.
 const ORDEN_CLASE = { ELEGIBLE: 0, ELEGIBLE_BORDE: 1, NO_ELEGIBLE_BORDE: 2, NO_ELEGIBLE: 3, NO_APLICA: 4 };
@@ -6133,12 +6317,39 @@ function pintarTabla(){
     const pd = d.posee_desde, aprox = est || d.posee_desde_precision === 'anio';
     const desde = !pd || cerrado(d) ? '' : 'Posee desde ' + (aprox ? pd.slice(0, 4) + ', año aprox.' : d.posee_desde_precision === 'mes' ? pd.slice(5, 7) + '/' + pd.slice(0, 4) : pd.slice(8, 10) + '/' + pd.slice(5, 7) + '/' + pd.slice(0, 4));
     return `<tr class="fila ${d.revision && d.revision.revisado ? 'rev' : ''}" data-i="${registros.indexOf(r)}">
-      <td class="exp"><div class="fila-nombre${d.rogante_principal ? '' : ' sin-nom'}">${d.rogante_principal ? nombreHTML(d.rogante_principal) : 'Sin nombre'}${d.cantidad_rogantes > 1 ? ` <span class="mini">+${d.cantidad_rogantes - 1}</span>` : ''}</div><button type="button" class="nro" aria-label="Abrir la ficha del expediente ${esc(d.expediente || 'sin número')}">${esc(d.expediente || '—')}</button>${marcas ? `<div class="mini">${esc(marcas)}</div>` : ''}<div class="mini fila-lugar">${lugar ? `<span>${lugar}</span>` : ''}${donde ? `<span class="donde">${esc(donde)}</span>` : ''}<span>${verMapa}</span></div></td>
+      <td class="exp"><div class="fila-nombre${d.rogante_principal ? '' : ' sin-nom'}">${d.rogante_principal ? nombreHTML(d.rogante_principal) : 'Sin nombre'}${d.cantidad_rogantes > 1 ? ` <span class="mini">+${d.cantidad_rogantes - 1}</span>` : ''}</div><button type="button" class="nro" aria-label="Abrir la ficha del expediente ${esc(d.expediente || 'sin número')}">${esc(d.expediente || '—')}</button><div class="fila-tiene" data-tiene="${esc(d.expediente || '')}">${tieneHTML(r, null)}</div>${marcas ? `<div class="mini">${esc(marcas)}</div>` : ''}<div class="mini fila-lugar">${lugar ? `<span>${lugar}</span>` : ''}${donde ? `<span class="donde">${esc(donde)}</span>` : ''}<span>${verMapa}</span></div></td>
       <td class="res">${tagDe(c, est, certeza(r) === 'controlado', d, marcaDe(r) === 'sinLeer')}${conDudas(r) ? ' <span class="tag p-r">Con dudas</span>' : ''}${desde ? `<div class="mini fila-desde">${aprox ? `${esc(desde.replace(/, año aprox\.$/, ''))}, <span class="anio-aprox" title="${esc(AÑO_APROX[est ? 'est' : 'lei'])}">año aprox.</span>` : esc(desde)}</div>` : ''}${tagInsc(d)}${!est && chocaConPlanilla(r) ? `<span class="nota-roja">la planilla estimaba ${esc(nombreClase(pe.clasificacion))}${pe.posee_desde ? ' (' + esc(pe.posee_desde.slice(0, 4)) + ')' : ''}</span>` : ''}</td>
       <td class="paso">${pildoraPaso(proximoPaso(r))}</td>
     </tr>`;
   }).join('');
   navRevisar();   // la ficha que estaba abierta ya no está: su «atrás» se saca
+  pintarTiene();
+}
+/**
+ * Lo que tiene el expediente, en la lista: chico, debajo del número. Para todos, la resolución si está leída (no hace falta
+ * el disco); para el administrador en la web, además lo del disco: la resolución, la declaración jurada, los recibos,
+ * boletas o facturas, los boletos o cesiones y las cédulas, con su cantidad (el diagnóstico y la pasada de documentos).
+ */
+function tieneHTML(r, t){
+  const leida = !deLaPlanilla(r) && r.fuente !== 'texto_incompleto' && /^RESOLUCION/.test(r.derivado.tipo_documento || ''), out = [];
+  const uno = (n, vis, lector) => `<span title="${esc(lector)}">${ico(n, 's')}<span class="vh">${esc(lector)}: </span>${vis}</span>`;
+  if(leida || (t && t.res)) out.push(uno('resol', 'resolución', 'Resolución'));
+  if(t){
+    if(t.ddjj) out.push(uno('ddjj', 'DJ', 'Declaración jurada'));
+    if(t.recibos) out.push(uno('recibo', miles(t.recibos), 'Recibos, boletas o facturas'));
+    if(t.boletos) out.push(uno('boleto', miles(t.boletos), 'Boletos o cesiones'));
+    if(t.cedulas) out.push(uno('cedula', miles(t.cedulas), 'Cédulas'));
+  }
+  return out.join('');
+}
+let tieneTarea = 0;
+async function pintarTiene(){
+  if(!puedeDocsFicha() || !discoWeb().tienen) return;
+  const yo = ++tieneTarea, celdas = [...document.querySelectorAll('#filas tr.fila .fila-tiene[data-tiene]')].filter(e => e.dataset.tiene);
+  if(!celdas.length) return;
+  let t; try{ t = await discoWeb().tienen(celdas.map(e => e.dataset.tiene)); }catch(e){ return; }
+  if(yo !== tieneTarea || !t) return;
+  for(const e of celdas){ const tr = e.closest('tr.fila'), r = tr && registros[Number(tr.dataset.i)]; if(r && e.isConnected) e.innerHTML = tieneHTML(r, t[e.dataset.tiene] || null); }
 }
 /**
  * El próximo paso en la lista, como una pastilla: ámbar lo que falta hacer (conseguir el PDF, leer, confirmar en el
@@ -6146,7 +6357,10 @@ function pintarTabla(){
  * relleno lo que no tiene pendientes. Son estados de la interfaz, no resultados: no usan los colores del resultado.
  */
 const PASO_PILDORA = { PDF: 'pp-falta', LEER: 'pp-falta', PADRON: 'pp-falta', CONTROLAR: 'pp-ctrl', SIN_RES: 'pp-nada', CERRADO: 'pp-nada', NADA: 'pp-listo' };
-const pildoraPaso = p => `<span class="pildora ${PASO_PILDORA[p] || 'pp-nada'}">${esc(pasoCorto(p))}</span>`;
+/** El próximo paso en la lista: un cuadrado con su ícono; el texto entero va en el cartel y para el lector (y en la leyenda de la ficha). */
+const PASO_ICO = { PDF: 'subir', LEER: 'resol', CONTROLAR: 'controlar', PADRON: 'padron', SIN_RES: 'tramite', CERRADO: 'suspendido', NADA: 'listo' };
+const pildoraPaso = p => { const t = pasoCorto(p);
+  return `<span class="pildora paso-ic ${PASO_PILDORA[p] || 'pp-nada'}" role="img" aria-label="Próximo paso: ${esc(t)}" title="${esc(t)}">${ico(PASO_ICO[p] || 'tramite')}<span class="vh">${esc(t)}</span></span>`; };
 /** Paginación con números: con miles de resoluciones, Anterior/Siguiente no alcanza. */
 function pintarPaginacion(total){
   const paginas = Math.ceil(total / POR_PAG) || 1;
@@ -6173,16 +6387,20 @@ $('filas').addEventListener('click', e => {
   if(vp){ abrirVisor(vp.dataset); return; }
   const caja = e.target.closest('.revision');
   if(caja){ const m = e.target.closest('.rv-modo'); if(m) elegirModo(caja, m.dataset.modo); else if(e.target.classList.contains('rv-guardar')) guardarRevision(caja); return; }
+  const pe = e.target.closest('[data-pest]'); if(pe){ elegirPestana(pe); return; }
   const tr = e.target.closest('tr.fila'); if(!tr) return;
-  const sig = tr.nextElementSibling; if(sig && sig.classList.contains('det')){ sig.remove(); pintarBarraControl(); navRevisar(); return; }
-  const habia = !!fichaAbierta();
-  if(abrirFicha(tr) && e.isTrusted) navFicha(tr.dataset.i, habia);
+  const sig = tr.nextElementSibling; if(sig && sig.classList.contains('det')){ cerrarFicha(); navRevisar(); return; }
+  const vieja = fichaAbierta(), y = vieja ? Number(vieja.dataset.y) || 0 : window.scrollY;
+  if(abrirFicha(tr, { y }) && e.isTrusted) navFicha(tr.dataset.i, !!vieja, y);
 });
-/** Abrir una ficha con un toque es un paso: «atrás» la cierra. Abrir otra con una ya abierta la reemplaza (no suma otro «atrás»). */
-function navFicha(i, habia){
-  navPaso({ tipo: 'ficha', i, vivo: () => !!fichaAbierta(), reemplaza: () => habia, etiqueta: 'Cerrar la ficha',
-    deshacer(){ const d = fichaAbierta(); if(d){ d.remove(); pintarBarraControl(); } },
-    rehacer(){ const tr = document.querySelector(`#filas tr.fila[data-i="${this.i}"]`); if(tr) abrirFicha(tr); } });
+/**
+ * Abrir una ficha con un toque es un paso: «atrás» (o «‹ Volver») vuelve a la lista, con los mismos filtros, la misma
+ * página y donde estaba (y). Abrir otra con una ya abierta la reemplaza (no suma otro «atrás»).
+ */
+function navFicha(i, habia, y){
+  navPaso({ tipo: 'ficha', i, y, vivo: () => !!fichaAbierta(), reemplaza: () => habia, etiqueta: 'Volver a la lista',
+    deshacer(){ cerrarFicha(this.y); },
+    rehacer(){ const tr = document.querySelector(`#filas tr.fila[data-i="${this.i}"]`); if(tr) abrirFicha(tr, { y: this.y }); } });
 }
 // Al escribir la fecha o cambiar el tipo, el aviso dice antes de guardar si cambia el resultado (solo ese renglón: no se
 // redibuja nada más, así el foco y el cursor quedan donde estaban).
@@ -6202,21 +6420,47 @@ function lugarEnControl(r){
   const lista = ordenar(vista), i = lista.indexOf(r);
   return { n: i + 1, de: lista.length, sig: i >= 0 ? lista[i + 1] || null : null };
 }
-/** Abre la ficha debajo de su fila (cierra la que hubiera). Si el PDF abierto es de otro expediente, lo cierra. */
-function abrirFicha(tr){
+/**
+ * Abre la ficha sola (cierra la que hubiera): va debajo de su fila, y mientras está abierta la lista, los filtros y lo
+ * demás de Expedientes se esconden (el CSS, con :has). La página queda arriba de todo y el foco en el nombre. Si el PDF
+ * abierto es de otro expediente, lo cierra. op.y: dónde estaba la lista, para volver ahí (si no, donde está ahora, o lo
+ * de la ficha que reemplaza); op.quieto: no mueve la página ni el foco (volver a dibujar con datos nuevos); op.pest: la
+ * pestaña ('indice'; sin ella, la última elegida).
+ */
+function abrirFicha(tr, op){
+  op = op || {};
   const r = registros[Number(tr.dataset.i)]; if(!r) return null;
   if(visorReg && r.hash !== visorReg) cerrarVisor();
+  const vieja = fichaAbierta(), y = op.y != null ? op.y : vieja ? Number(vieja.dataset.y) || 0 : window.scrollY;
   document.querySelectorAll('#filas tr.det').forEach(x => x.remove());
-  tr.insertAdjacentHTML('afterend', `<tr class="det" data-hash="${esc(r.hash)}"><td colspan="3" class="detalle">${fichaHTML(r)}</td></tr>`);
+  tr.insertAdjacentHTML('afterend', `<tr class="det" data-hash="${esc(r.hash)}" data-y="${Math.round(y) || 0}"><td colspan="3" class="detalle">${fichaHTML(r, op.pest)}</td></tr>`);
   const det = tr.nextElementSibling, caja = det.querySelector('.revision'); if(caja) avisoControl(caja);
   pintarDocsFicha(det);
   pintarBarraControl();
+  if(!op.quieto && vistaActual() === 'expedientes'){
+    window.scrollTo(0, 0);
+    const t = det.querySelector('.fi-nm'); if(t) try{ t.focus({ preventScroll: true }); }catch(e){}
+  }
   return det;
 }
 /** Abre la ficha de un expediente que está en la página de la lista que se ve; si no está, no hace nada. */
-function abrirFichaDe(hash){
+function abrirFichaDe(hash, op){
   const i = registros.findIndex(x => x.hash === hash), tr = i >= 0 && document.querySelector(`#filas tr.fila[data-i="${i}"]`);
-  return tr ? abrirFicha(tr) : null;
+  return tr ? abrirFicha(tr, op) : null;
+}
+/**
+ * Cierra la ficha y vuelve la lista, con los mismos filtros, la misma página y el mismo orden, donde estaba (y, o lo que
+ * anotó la ficha al abrirse); el foco, en el número del expediente que se miraba. Con el PDF abierto, lo cierra también.
+ */
+function cerrarFicha(y){
+  const d = fichaAbierta(); if(!d) return;
+  const yy = y != null ? Number(y) || 0 : Number(d.dataset.y) || 0, i = d.previousElementSibling && d.previousElementSibling.dataset.i;
+  if(!$('visor').classList.contains('oculto')) cerrarVisor();
+  d.remove(); pintarBarraControl();
+  if(vistaActual() !== 'expedientes') return;
+  // «‹ Volver» primero (en el teléfono ocupa su renglón): si se escondiera después, la lista quedaría corrida.
+  pintarVolver(); window.scrollTo(0, yy);
+  const b = i != null && document.querySelector(`#filas tr.fila[data-i="${i}"] button.nro`); if(b) try{ b.focus({ preventScroll: true }); }catch(e){}
 }
 /**
  * «Juan Domingo PANICHELLI»: el nombre como lo lee una persona, con el apellido en mayúscula. Solo cuando viene escrito
@@ -6233,24 +6477,49 @@ function nombreLindo(n){
 }
 const nombreHTML = n => { const x = nombreLindo(n); return esc(x.nom) + (x.extra ? ` <span class="nm-extra">${esc(x.extra)}</span>` : ''); };
 /**
- * La ficha de un expediente, leído o estimado con la planilla: arriba el nombre, resaltado; el resultado con su marca de
- * certeza, «solo la antigüedad de la posesión» (ⓘ despliega el detalle y la aclaración entera) y el Registro; la línea de
- * tiempo; los datos, cada uno con su fuente al tocarlo; «Lo que sigue», chico, y el control contra el documento (solo
- * quien puede controlar, y solo lo leído: con el PDF abierto queda fijo abajo); al final, los documentos (administración).
+ * La ficha de un expediente, leído o estimado con la planilla: arriba el nombre, resaltado; debajo, «Datos»: el resultado
+ * con su marca de certeza, «solo la antigüedad de la posesión» (ⓘ despliega el detalle y la aclaración entera) y el
+ * Registro; la línea de tiempo; los datos, cada uno con su fuente al tocarlo; «Lo que sigue», chico, y el control contra
+ * el documento (solo quien puede controlar, y solo lo leído: con el PDF abierto queda fijo abajo). El administrador, en la
+ * web, tiene además la pestaña «Índice del expediente (N págs.)»: qué hay en cada página, para encontrarlo rápido. pest:
+ * 'indice' la abre en esa (sin pest, en la última que se eligió).
  */
-function fichaHTML(r){
+function fichaHTML(r, pest){
   const controla = !deLaPlanilla(r) && puedeRevisar();
-  return `<div class="ficha">${cabFicha(r)}${lineaTiempo(r)}${datosFicha(r)}${loQueSigue(r, controla)}${controla ? controlHTML(r) : ''}${docsFichaHTML(r)}</div>`;
+  const datos = `${cajaResultado(r)}${lineaTiempo(r)}${datosFicha(r)}${loQueSigue(r, controla)}${controla ? controlHTML(r) : ''}`;
+  if(!puedeDocsFicha() || !r.derivado.expediente) return `<div class="ficha">${cabFicha(r)}<div class="fi-datos">${datos}</div></div>`;
+  const id = plgId(), docs = (pest || (typeof PESTANA === 'object' && PESTANA ? PESTANA.ultima : 'datos')) === 'indice';
+  const tab = (k, n, t, si) => `<button type="button" role="tab" id="${id}-t${n}" aria-controls="${id}-p${n}" aria-selected="${si}" tabindex="${si ? 0 : -1}" data-pest="${k}"${k === 'indice' ? ' title="Índice del expediente: qué hay en cada página"' : ''}>${t}</button>`;
+  return `<div class="ficha">${cabFicha(r)}
+    <div class="fi-tabs" role="tablist" aria-label="La ficha">${tab('datos', 1, ico('datos') + 'Datos', !docs)}${tab('indice', 2, ico('indice') + 'Índice', docs)}</div>
+    <div class="fi-panel fi-datos" role="tabpanel" id="${id}-p1" aria-labelledby="${id}-t1"${docs ? ' hidden' : ''}>${datos}</div>
+    <div class="fi-panel ficha-docs" role="tabpanel" id="${id}-p2" aria-labelledby="${id}-t2" tabindex="0" data-docs-exp="${esc(r.derivado.expediente)}"${docs ? '' : ' hidden'}><div class="fd-cuerpo"><p class="mini fd-estado">Buscando…</p></div></div>
+  </div>`;
 }
+/**
+ * Las pestañas de la ficha: tocar una, o moverse con las flechas (Inicio y Fin también), la muestra y deja el foco en ella.
+ * La última elegida queda en la memoria de la página (no en el navegador): el próximo expediente que se abra, desde la
+ * lista, una búsqueda o el mapa, abre en esa.
+ */
+var PESTANA = { ultima: 'datos' };   // var: fichaHTML puede correr antes de llegar acá (abierto suelto)
+function elegirPestana(t, foco){
+  PESTANA.ultima = t.dataset.pest || 'datos';
+  const lista = t.closest('[role="tablist"]'), ficha = t.closest('.ficha'); if(!lista || !ficha) return;
+  for(const b of lista.querySelectorAll('[role="tab"]')){ const si = b === t, p = document.getElementById(b.getAttribute('aria-controls'));
+    b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; if(p) p.hidden = !si; }
+  if(foco) try{ t.focus(); }catch(e){}
+}
+document.addEventListener('keydown', e => {
+  const t = e.target.closest && e.target.closest('#filas [role="tab"]'); if(!t) return;
+  const ts = [...t.closest('[role="tablist"]').querySelectorAll('[role="tab"]')], i = ts.indexOf(t);
+  const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ts.length - 1 }[e.key]; if(k == null) return;
+  e.preventDefault(); elegirPestana(ts[(k + ts.length) % ts.length], true);
+});
 // ───────────── Los documentos del expediente, leídos por texto (solo el administrador, en la web) ─────────────
 // Lo leído del disco de SIPO por la pasada gratis (pierri_documentos.js): tipo, fechas, página y si menciona a la persona o
 // al inmueble. Con el resumen de indicios propuesto y la aclaración: es para revisar y no cambia el resultado. Consulta no
 // lo ve. «Ver la página» lee la página del disco, si está en esta computadora.
 function puedeDocsFicha(){ return !!(WEB && YO && (YO.permisos || {}).administrar && discoWeb() && window.PierriDocumentos); }
-function docsFichaHTML(r){
-  if(!puedeDocsFicha() || !r.derivado.expediente) return '';
-  return `<details class="sabe ficha-docs" open data-docs-exp="${esc(r.derivado.expediente)}"><summary>Documentos del expediente (leídos por texto)</summary><div class="fd-cuerpo"><p class="mini fd-estado">Buscando…</p></div></details>`;
-}
 /** «05/03/1998», «03/1998» o «1998», según la precisión de la fecha leída. */
 function fechaDoc(f, p){ const [a, m, d] = String(f).split('-'); return p === 'A' ? a : p === 'M' ? `${m}/${a}` : `${d}/${m}/${a}`; }
 const SN_DOC = { s: 'sí', n: 'no (nombra otro)', '?': 'no se sabe' };
@@ -6263,58 +6532,131 @@ function mencionaDoc(x){
 }
 /** El corte (o la fecha límite) del criterio configurado, como AAAA-MM-DD. */
 function limiteCriterio(){ return P.evaluarElegibilidad(null, config()).fechaLimite; }
+/**
+ * El índice del expediente, página por página, para encontrar rápido cada cosa (solo el administrador, en la web). Junta lo
+ * que ya se sabe, sin volver a mirar el disco ni pagar nada: del diagnóstico, la resolución (con su tipo), las cédulas, la
+ * declaración jurada y las páginas en blanco o sin texto; de la pasada de los documentos, el tipo, las fechas con su rol,
+ * si menciona a quien inició el trámite o el inmueble, y las páginas. Arriba, los saltos a lo más buscado; después la
+ * aclaración y los indicios propuestos; debajo, el índice entero en el orden de las páginas, un renglón por tramo, con
+ * «Ver la página». Nada del texto de los PDF.
+ */
+function indiceDe(x){
+  const D = window.PierriDocumentos, total = x.total, partes = x.partes, quien = new Array(total).fill(null);
+  const poner = (a, b, it) => { for(let i = Math.max(0, a); i <= Math.min(total - 1, b); i++) if(!quien[i]) quien[i] = it; };
+  // Los documentos de todo el expediente, con la página contada en el expediente entero.
+  const docs = [];
+  for(const p of partes) for(const y of p.docs || []) docs.push(Object.assign({}, y, { d: p.desde + y.d, h: p.desde + y.h }));
+  // Lo que no aporta nada al índice (una página sin texto útil, «no se sabe» sin fechas) va como el relleno de su clase.
+  const relleno = y => y.t === 'SIN_TEXTO' ? 'sintexto' : y.t === 'NO_IDENTIFICADO' && !(y.f || []).length ? 'nose' : null;
+  const itDoc = new Map(docs.map((y, i) => [y, relleno(y) ? { k: relleno(y) } : { k: 'doc' + i, que: 'doc', y }]));
+  // Primero la resolución y las cédulas del diagnóstico; la declaración jurada, con su documento si la pasada lo leyó.
+  partes.forEach((p, j) => {
+    if(p.res){ const t = TIPO_NOMBRE['RESOLUCION_' + p.res.tipo] || (p.res.ordena ? TIPO_NOMBRE.RESOLUCION_INSCRIPCION : '');
+      poner(p.desde + p.res.desde, p.desde + p.res.hasta, { k: 'res' + j, que: 'res', nombre: 'Resolución' + (t ? ' · ' + t : '') }); }
+    (p.cedulas || []).forEach((c, i) => poner(p.desde + c[0], p.desde + c[1], { k: `ced${j}.${i}`, que: 'ced', nombre: 'Cédula de notificación' }));
+  });
+  partes.forEach((p, j) => {
+    if(p.ddjj == null) return;
+    const g = p.desde + p.ddjj, dj = docs.find(y => y.t === 'DDJJ_POSESION' && y.d <= g && g <= y.h);
+    if(dj) poner(dj.d, dj.h, Object.assign(itDoc.get(dj), { ddjj: true })); else poner(g, g, { k: 'ddjj' + j, que: 'ddjj', nombre: 'Declaración jurada' });
+  });
+  for(const y of docs) poner(y.d, y.h, itDoc.get(y));
+  // Lo demás, por lo que dijo el diagnóstico de cada página: en blanco, sin texto útil o con texto que no se sabe qué es.
+  for(const p of partes) for(let i = 0; i < p.paginas; i++){ const c = (p.pags || '')[i]; poner(p.desde + i, p.desde + i, { k: c === 'b' ? 'blanco' : c === 's' ? 'sintexto' : 'nose' }); }
+  // Los tramos: páginas seguidas con lo mismo (el mismo documento, o el mismo relleno). Dos o más páginas en blanco
+  // seguidas van en una línea gris; una suelta (el dorso de una foja, casi siempre) no lleva renglón: entre dos tramos de
+  // lo mismo sin saber qué es, los une; si no, se cuenta aparte (sueltas).
+  const base = [];
+  for(let i = 0; i < total; i++){
+    const it = quien[i] || { k: 'nose' }, u = base[base.length - 1];
+    if(u && u.it.k === it.k && u.h === i - 1) u.h = i; else base.push({ d: i, h: i, it });
+  }
+  const tramos = []; let sueltas = 0;
+  base.forEach((t, j) => {
+    const u = tramos[tramos.length - 1], sig = base[j + 1];
+    if(t.it.k === 'blanco' && t.d === t.h){
+      if(u && sig && !u.it.que && u.it.k === sig.it.k && u.h === t.d - 1) u.h = t.h; else sueltas++;
+      return;
+    }
+    if(u && !u.it.que && u.it.k !== 'blanco' && u.it.k === t.it.k && u.h === t.d - 1) u.h = t.h; else tramos.push(t);
+  });
+  return { docs, tramos, sueltas };
+}
+/** El ícono de un tramo del índice: la resolución, la cédula, la declaración jurada o el del tipo de documento. */
+const ICO_DOC = { DDJJ_POSESION: 'ddjj', BOLETO_COMPRAVENTA: 'boleto', CESION_POSESORIA: 'boleto', DOC_SUCESORIO: 'boleto', TITULO_ANTECEDENTE: 'boleto', RECIBO: 'recibo', BOLETA_TRIBUTO: 'recibo',
+  SERVICIO: 'recibo', RESOLUCION: 'resol', RESOLUCION_TRAMITE: 'resol', INFORME_CATASTRO: 'catastro', PLANO_CROQUIS: 'catastro', REQUERIMIENTO: 'cedula', EDICTO_NOTIFICACION: 'cedula' };
+const icoTramo = it => it.que === 'res' ? 'resol' : it.que === 'ced' ? 'cedula' : it.que === 'ddjj' || it.ddjj ? 'ddjj' : it.que === 'doc' ? ICO_DOC[it.y.t] || 'tramite' : it.k === 'blanco' ? 'blanco' : 'tramite';
 function htmlDocsFicha(r, x){
   const D = window.PierriDocumentos, est = deLaPlanilla(r), d = r.derivado;
   if(!x) return '<p class="mini fd-estado">Todavía no se miró el disco de SIPO.</p>';
   if(!x.mirado) return '<p class="mini fd-estado">No está entre lo mirado del disco.</p>';
-  const conDocs = x.partes.filter(p => p.docs);
-  if(!conDocs.length) return `<p class="mini fd-estado">Sus documentos ${x.partes.some(p => p.estado && p.estado !== 'viejo') ? 'no se pudieron leer' : 'todavía no se leyeron'}.</p>`;
-  // Los documentos de todo el expediente, con la página contada en el expediente entero.
-  const docs = [];
-  for(const p of conDocs) for(const y of p.docs) docs.push(Object.assign({}, y, { d: p.desde + y.d, h: p.desde + y.h, ruta: p.ruta, n0: y.d, total: p.paginas }));
-  const limite = limiteCriterio(), fijo = config().regla === 'CORTE_FIJO';
-  const ind = D.indiciosDe(docs, { limite, posee: d.posee_desde || null, poseeDe: est ? 'la estimación de la planilla' : 'la resolución' });
-  const corte = `${fijo ? 'el corte' : 'la fecha límite'} (${isoATexto(limite)})`;
+  const { docs, tramos, sueltas } = indiceDe(x), leidos = x.partes.some(p => p.docs);
   const pag = (a, b) => a === b ? `página ${miles(a + 1)}` : `páginas ${miles(a + 1)} a ${miles(b + 1)}`;
-  const li = [];
-  if(ind.masAntiguo){
-    const m = ind.masAntiguo;
-    li.push(`El documento con la fecha más antigua: <b>${esc(D.nombreTipo(m.tipo))}, de ${esc(fechaDoc(m.fecha, m.precision))}</b> (${esc(D.ROLES[m.rol] || '')}), ${pag(m.desde, m.hasta)}: ${m.antesDelCorte ? 'anterior' : 'posterior'} a ${corte}`
-      + (m.vinculo ? '; menciona a quien inició el trámite o el inmueble.' : '; no se sabe si es de quien inició el trámite ni si es el mismo inmueble.'));
-    li.push(`Con fecha antes de ${corte}: ${miles(ind.antesDelCorte)} ${ind.antesDelCorte === 1 ? 'documento' : 'documentos'}${ind.antesDelCorte ? ` (${miles(ind.antesConVinculo)} mencionan a la persona o el inmueble)` : ''}, de ${miles(ind.conFecha)} con fecha.`);
-  } else li.push('Ningún documento aportado trae una fecha legible.');
-  if(ind.hueco) li.push(`El mayor hueco entre documentos con fecha: de ${ind.hueco.desde} a ${ind.hueco.hasta} (${plural(ind.hueco.anios, 'año', 'años')}).`);
-  if(ind.ddjj) li.push(`La declaración jurada (${pag(ind.ddjj.pagina, ind.ddjj.pagina)}) dice que posee desde ${esc(fechaDoc(ind.ddjj.fecha, ind.ddjj.precision))}.`);
-  for(const c of ind.contrastes){
-    const que = c.con === 'ddjj' ? 'lo que dice la declaración jurada' : c.con;
-    li.push(c.anios ? `El documento más antiguo es ${plural(Math.abs(c.anios), 'año', 'años')} ${c.anios > 0 ? 'anterior' : 'posterior'} a ${esc(que)} (${esc(String(c.fecha).slice(0, 4))}).` : `El documento más antiguo es del mismo año que ${esc(que)}.`);
-  }
-  if(ind.sinTexto) li.push(`${plural(ind.sinTexto, 'página', 'páginas')} sin texto útil.`);
-  const fila = y => {
-    const fs = (y.f || []).map(f => `${fechaDoc(f[0], f[1])} <span class="fd-c">(${esc(D.ROLES[f[2]] || '')})</span>`).join('; ');
-    const ver = x.conDisco ? `<button class="sec" data-doc-ver data-ruta="${esc(y.ruta)}" data-n="${y.n0}" data-desde="${y.n0}" data-hasta="${y.n0 + (y.h - y.d)}" data-total="${y.total}" data-dif="${y.d - y.n0}">Ver la página</button>` : '';
-    return `<tr${y.t === 'SIN_TEXTO' ? ' class="fd-sin"' : ''}><td class="fd-pag">${pag(y.d, y.h).replace(/^p/, 'P')}</td><td>${esc(D.nombreTipo(y.t))}${y.c === 'b' && y.t !== 'NO_IDENTIFICADO' ? ' <span class="fd-c">(dudoso)</span>' : ''}</td><td>${fs || '<span class="fd-c">—</span>'}</td><td>${esc(mencionaDoc(y))}</td><td>${ver}</td></tr>`;
+  const corta = (a, b) => a === b ? `pág. ${miles(a + 1)}` : `págs. ${miles(a + 1)}–${miles(b + 1)}`;
+  // «Ver la página» de un tramo: abre su primera página (la del registro del disco donde cae). Sin el disco, el botón dice
+  // que hace falta.
+  // ojo: el botón es el ojo solo (el texto, para el lector y en el cartel).
+  const ver = (a, b, t, ojo) => {
+    const p = x.partes.find(q => a >= q.desde && a < q.desde + q.paginas); if(!p) return '';
+    const cls = 'sec' + (ojo ? ' ix-ver' : ''), cont = ojo ? `${ico('ojo')}<span class="vh">${t}</span>` : t;
+    if(!x.conDisco) return `<button class="${cls}" disabled title="Hace falta el disco en esta computadora">${cont}</button>`;
+    const n0 = a - p.desde, h0 = Math.min(b, p.desde + p.paginas - 1) - p.desde;
+    return `<button class="${cls}" data-doc-ver data-ruta="${esc(p.ruta)}" data-n="${n0}" data-desde="${n0}" data-hasta="${h0}" data-total="${p.paginas}" data-dif="${p.desde}" data-pag="${a + 1}"${ojo ? ` title="Ver la página ${miles(a + 1)}"` : ''}>${cont}</button>`;
   };
-  // Arriba, lo que aportó quien inició el trámite (boletos, cesiones, recibos, boletas, facturas…); plegado, las demás
-  // piezas del trámite, lo que no se sabe qué es y las páginas sin texto útil.
-  const aportes = docs.filter(y => D.esAporte(y.t)), otros = docs.filter(y => !D.esAporte(y.t));
-  const tabla = l => `<div class="tabla-scroll"><table><thead><tr><th>Páginas</th><th>Tipo</th><th>Fechas (qué fecha es)</th><th>Menciona</th><th></th></tr></thead><tbody>${l.map(fila).join('')}</tbody></table></div>`;
-  const nota = x.conDisco ? '' : `<p class="mini" style="margin:8px 0 0">Sin el disco en esta computadora no se ven las páginas.</p>`;
-  return `<p class="fd-aviso"><b>Propuesta para revisar</b>, sin IA. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}.</p>`
-    + `<ul class="fd-ind">${li.map(t => `<li>${t}</li>`).join('')}</ul>`
-    + `<p class="fd-sub"><b>Lo que aportó quien inició el trámite: ${plural(aportes.length, 'documento', 'documentos')}</b></p>`
-    + (aportes.length ? tabla(aportes) : '<p class="mini fd-estado">Ninguno.</p>')
-    + (otros.length ? `<details class="fd-otros"><summary>Lo demás del expediente (${miles(otros.length)})</summary>${tabla(otros)}</details>` : '')
-    + `${nota}<div class="fd-visor oculto"></div>`;
+  // Los saltos: la resolución, la declaración jurada, las cédulas y los documentos aportados que traen fecha; solo los que hay.
+  const grupos = new Map(), sumar = (nombre, t) => { if(!grupos.has(nombre)) grupos.set(nombre, []); grupos.get(nombre).push(t); };
+  for(const t of tramos.filter(t => t.it.que === 'res')) sumar('Resolución', t);
+  for(const t of tramos.filter(t => t.it.que === 'ddjj' || t.it.ddjj)) sumar('Declaración jurada', t);
+  for(const t of tramos.filter(t => t.it.que === 'ced')) sumar('Cédulas', t);
+  for(const t of tramos.filter(t => t.it.que === 'doc' && !t.it.ddjj && D.esAporte(t.it.y.t) && (t.it.y.f || []).length)) sumar(D.nombreTipo(t.it.y.t), t);
+  const saltos = [...grupos].map(([n, ts]) => `<span class="ix-salto"><b>${ico(icoTramo(ts[0].it))}${esc(n)}</b>${ts.map(t => ver(t.d, t.h, ts.length > 1 ? corta(t.d, t.d) : corta(t.d, t.h))).join('')}</span>`).join('');
+  // Los indicios propuestos, con lo leído por texto.
+  const li = [];
+  if(leidos){
+    const limite = limiteCriterio(), fijo = config().regla === 'CORTE_FIJO', corte = `${fijo ? 'el corte' : 'la fecha límite'} (${isoATexto(limite)})`;
+    const ind = D.indiciosDe(docs, { limite, posee: d.posee_desde || null, poseeDe: est ? 'la estimación de la planilla' : 'la resolución' });
+    if(ind.masAntiguo){
+      const m = ind.masAntiguo;
+      li.push(`El documento con la fecha más antigua: <b>${esc(D.nombreTipo(m.tipo))}, de ${esc(fechaDoc(m.fecha, m.precision))}</b> (${esc(D.ROLES[m.rol] || '')}), ${pag(m.desde, m.hasta)}: ${m.antesDelCorte ? 'anterior' : 'posterior'} a ${corte}`
+        + (m.vinculo ? '; menciona a quien inició el trámite o el inmueble.' : '; no se sabe si es de quien inició el trámite ni si es el mismo inmueble.'));
+      li.push(`Con fecha antes de ${corte}: ${miles(ind.antesDelCorte)} ${ind.antesDelCorte === 1 ? 'documento' : 'documentos'}${ind.antesDelCorte ? ` (${miles(ind.antesConVinculo)} mencionan a la persona o el inmueble)` : ''}, de ${miles(ind.conFecha)} con fecha.`);
+    } else li.push('Ningún documento aportado trae una fecha legible.');
+    if(ind.hueco) li.push(`El mayor hueco entre documentos con fecha: de ${ind.hueco.desde} a ${ind.hueco.hasta} (${plural(ind.hueco.anios, 'año', 'años')}).`);
+    if(ind.ddjj) li.push(`La declaración jurada (${pag(ind.ddjj.pagina, ind.ddjj.pagina)}) dice que posee desde ${esc(fechaDoc(ind.ddjj.fecha, ind.ddjj.precision))}.`);
+    for(const c of ind.contrastes){
+      const que = c.con === 'ddjj' ? 'lo que dice la declaración jurada' : c.con;
+      li.push(c.anios ? `El documento más antiguo es ${plural(Math.abs(c.anios), 'año', 'años')} ${c.anios > 0 ? 'anterior' : 'posterior'} a ${esc(que)} (${esc(String(c.fecha).slice(0, 4))}).` : `El documento más antiguo es del mismo año que ${esc(que)}.`);
+    }
+  }
+  // El índice: un renglón por tramo; lo que está en blanco, en una línea gris.
+  const NOMBRE = { sintexto: 'Sin texto útil', nose: 'No se sabe' };
+  const fila = t => {
+    const it = t.it, pg = corta(t.d, t.h);
+    if(it.k === 'blanco') return `<tr class="ix-blanco" data-d="${t.d}" data-h="${t.h}"><td colspan="5"><span class="ix-bl">${ico('blanco')}${pg} en blanco</span></td></tr>`;
+    const y = it.y, fs = y ? (y.f || []).map(f => `${fechaDoc(f[0], f[1])} <span class="fd-c">(${esc(D.ROLES[f[2]] || '')})</span>`).join('; ') : '';
+    const nombre = y ? esc(D.nombreTipo(y.t)) + (y.c === 'b' && y.t !== 'NO_IDENTIFICADO' ? ' <span class="fd-c">(dudoso)</span>' : '') : esc(it.nombre || NOMBRE[it.k] || '');
+    return `<tr${it.que ? '' : ' class="fd-sin"'} data-d="${t.d}" data-h="${t.h}"><td class="fd-pag">${pg}</td><td><span class="ix-que">${ico(icoTramo(it))}<span>${nombre}</span></span></td><td>${fs || '<span class="fd-c">—</span>'}</td><td>${y ? esc(mencionaDoc(y)) : '<span class="fd-c">—</span>'}</td><td>${ver(t.d, t.h, 'Ver la página', true)}</td></tr>`;
+  };
+  const nota = x.conDisco ? '' : '<p class="mini ix-nota">Para ver las páginas hace falta el disco en esta computadora.</p>';
+  return (saltos ? `<div class="ix-saltos" aria-label="Ir a">${saltos}</div>` : '') + nota + '<div class="fd-visor oculto"></div>'
+    + `<p class="fd-aviso"><b>Propuesta para revisar</b>, sin IA. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}.</p>`
+    + (li.length ? `<ul class="fd-ind">${li.map(t => `<li>${t}</li>`).join('')}</ul>` : '')
+    + (leidos ? '' : `<p class="mini fd-estado">Sus documentos ${x.partes.some(p => p.estado && p.estado !== 'viejo') ? 'no se pudieron leer' : 'todavía no se leyeron'} por texto: el índice tiene lo del diagnóstico.</p>`)
+    + `<div class="tabla-scroll ix-tabla"><table><thead><tr><th>Páginas</th><th>Qué es</th><th>Fechas (qué fecha es)</th><th>Menciona</th><th></th></tr></thead><tbody>${tramos.map(fila).join('')}</tbody></table></div>`
+    + (sueltas ? `<p class="mini ix-nota ix-sueltas">Además, ${plural(sueltas, 'página en blanco suelta', 'páginas en blanco sueltas')} (dorsos), sin renglón.</p>` : '');
 }
 /** Después de abrir la ficha: pide lo leído del disco (puede abrir la base de esta computadora) y lo dibuja. */
 async function pintarDocsFicha(det){
-  const sec = det && det.querySelector('details.ficha-docs'); if(!sec) return;
+  const sec = det && det.querySelector('.ficha-docs'); if(!sec) return;
   const r = regDeHash(det.dataset.hash); if(!r) return;
   let x;
   try{ x = await discoWeb().documentos(r.derivado.expediente); }
   catch(err){ if(sec.isConnected) sec.querySelector('.fd-cuerpo').innerHTML = `<p class="mini fd-estado">No se pudo abrir lo leído del disco: ${esc(err.message)}</p>`; return; }
-  if(sec.isConnected) sec.querySelector('.fd-cuerpo').innerHTML = htmlDocsFicha(r, x);
+  if(!sec.isConnected) return;
+  sec.querySelector('.fd-cuerpo').innerHTML = htmlDocsFicha(r, x);
+  // La pestaña dice cuántas páginas tiene el expediente; sin mirar, solo «Índice del expediente» (adentro, una línea dice por qué).
+  const n = x && x.mirado ? x.total : 0, t = det.querySelector('[data-pest="indice"]');
+  if(t){ t.innerHTML = ico('indice') + (n ? `Índice · ${miles(n)} ${n === 1 ? 'pág.' : 'págs.'}` : 'Índice'); t.dataset.n = n; }
 }
 // «Ver la página» de un documento: la página del disco, dibujada con pdf.js debajo de la tabla; «Anterior» y «Siguiente».
 const VISOR_DOC = { tarea: 0, doc: null, clave: null };
@@ -6344,30 +6686,44 @@ async function verPaginaDoc(visor, b, n){
   }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('details.ficha-docs [data-doc-ver]');
-  const nav = e.target.closest && e.target.closest('details.ficha-docs [data-docv]');
+  const b = e.target.closest && e.target.closest('.ficha-docs [data-doc-ver]');
+  const nav = e.target.closest && e.target.closest('.ficha-docs [data-docv]');
   if(!b && !nav) return;
   e.preventDefault();
-  const sec = (b || nav).closest('details.ficha-docs'), visor = sec.querySelector('.fd-visor');
-  if(b){ visor.classList.remove('oculto'); VISOR_DOC.boton = b; verPaginaDoc(visor, b, Number(b.dataset.n)); return; }
+  const sec = (b || nav).closest('.ficha-docs'), visor = sec.querySelector('.fd-visor');
+  // El visor va arriba, debajo de los saltos: desde un renglón del índice, la página sube hasta él.
+  if(b){ visor.classList.remove('oculto'); VISOR_DOC.boton = b; verPaginaDoc(visor, b, Number(b.dataset.n));
+    if(!b.closest('.ix-saltos')) try{ visor.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }catch(x){}
+    return; }
   const k = Number(nav.dataset.docv);
   if(!k){ VISOR_DOC.tarea++; visor.classList.add('oculto'); visor.innerHTML = ''; if(VISOR_DOC.doc){ try{ VISOR_DOC.doc.destroy(); }catch(x){} } VISOR_DOC.doc = null; VISOR_DOC.clave = null; return; }
   if(VISOR_DOC.boton) verPaginaDoc(visor, VISOR_DOC.boton, Number(visor.dataset.n) + k);
 });
 /**
+ * Qué quiere decir cada ícono, como en la maqueta: de dónde sale el dato, qué hay en el expediente, el Registro y qué
+ * falta. Se despliega con el «?» chico de la ficha.
+ */
+function leyendaIconos(){
+  const g = (t, l) => `<div><h4>${t}</h4>${l.map(([n, x]) => `<span>${ico(n)}${esc(x)}</span>`).join('')}</div>`;
+  return `<div class="fi-ley">${g('De dónde sale el dato', [['planilla', 'Planilla SIA'], ['resol', 'Resolución'], ['catastro', 'Catastro'], ['padron', 'Padrón del Registro'], ['inventario', 'Inventario'], ['mano', 'A mano'], ['ia', 'IA']])}`
+    + g('Qué hay en el expediente', [['tramite', 'Carátula, pase o constancia'], ['ddjj', 'Declaración jurada'], ['boleto', 'Boleto o cesión'], ['recibo', 'Recibo, boleta, factura'], ['cedula', 'Cédula'], ['blanco', 'Página en blanco'], ['ojo', 'Ver la página']])
+    + g('Registro', [['inscripta', 'Inscripta'], ['provisoria', 'Provisoria'], ['nofigura', 'No figura'], ['ambigua', 'Ambigua u observada'], ['suspendido', 'Suspendido']])
+    + g('Qué falta', [['subir', 'Conseguir el PDF'], ['resol', 'Leer la resolución'], ['controlar', 'Controlar'], ['padron', 'Confirmar en el Padrón'], ['tramite', 'Todavía sin resolución'], ['listo', 'Sin pendientes']]) + '</div>';
+}
+/**
  * Arriba de la ficha: el nombre es el título, grande y en su franja (todos los rogantes, si son varios); debajo, chico, el
- * expediente y «Ver en el mapa»; el resultado con el Registro al lado.
+ * expediente y «Ver en el mapa». (El resultado, con el Registro al lado, abre «Datos».)
  */
 function cabFicha(r){
   const d = r.derivado, est = deLaPlanilla(r), rs = ((r.extraido || {}).rogantes || []).map(x => x.apellido_nombre).filter(Boolean);
   const nombres = rs.length ? rs : [d.rogante_principal].filter(Boolean), mas = Math.max(0, (Number(d.cantidad_rogantes) || 0) - nombres.length);
   const ctrl = enModoControl() && !est && puedeRevisar() ? lugarEnControl(r) : null, m = fichaMapa(r);
   const nom = nombres.length ? enLista(nombres.map(n => `<span class="nm-uno">${nombreHTML(n)}</span>`)) : 'Sin nombre leído';
+  const idL = plgId(), ley = { b: plgBoton(idL, 'fi-ley-b', '?', 'Qué quiere decir cada ícono').replace('<button ', '<button aria-label="Qué quiere decir cada ícono" '), c: plgCaja(idL, 'fi-ley-pl', leyendaIconos()) };
   return `<div class="ficha-cab">
     ${ctrl && ctrl.n ? `<p class="mini pos-control"><b>${miles(ctrl.n)} de ${miles(ctrl.de)}</b> · Controlar contra el PDF${ctrl.sig ? ' · siguiente: ' + esc(ctrl.sig.derivado.expediente || 'sin número') : ' · es la última'}</p>` : ''}
-    <div class="fi-nombre"><h3 class="fi-nm${nombres.length ? '' : ' sin-nom'}">${nom}${mas ? ` <span class="nm-extra">y ${plural(mas, 'rogante más', 'rogantes más')}</span>` : ''}</h3></div>
-    <p class="fi-sub"><span class="fq-exp">Expediente ${esc(d.expediente || 'sin número')}</span>${m.arriba}</p>
-    ${cajaResultado(r)}
+    <div class="fi-nombre"><h3 class="fi-nm${nombres.length ? '' : ' sin-nom'}" tabindex="-1">${nom}${mas ? ` <span class="nm-extra">y ${plural(mas, 'rogante más', 'rogantes más')}</span>` : ''}</h3></div>
+    <p class="fi-sub"><span class="fq-exp">Expediente ${esc(d.expediente || 'sin número')}</span>${m.arriba}${ley.b}</p>${ley.c}
   </div>`;
 }
 /**
@@ -6379,7 +6735,7 @@ function cabFicha(r){
  */
 function cajaResultado(r){
   const d = r.derivado, [fam, k, texto, cert] = resultadoMarca(r), x = fam === 'x', id = plgId(), reg = registroFicha(r);
-  const aclara = x ? (cerrado(d) ? `La planilla de trámites lo registra como ${nombreCerrado(d).toLowerCase()}: no se cuenta como elegible ni como no elegible.` : 'La resolución no ordena la inscripción: no se cuenta como elegible ni como no elegible.') : queEsElegible();
+  const aclara = x ? (cerrado(d) ? `${porQueCerrado(d).replace(/^./, c => c.toUpperCase())}: no se cuenta como elegible ni como no elegible.` : 'La resolución no ordena la inscripción: no se cuenta como elegible ni como no elegible.') : queEsElegible();
   return `<div class="res-caja rc-${fam} rc-${k}">
     <div class="linea-res"><i class="rc-marca" aria-hidden="true">${k === 'controlado' ? '✓' : ''}</i><b class="rc-res">${esc(texto)}</b><span class="rc-cert">${cert}</span>${plgBoton(id, 'fi-i', `<i class="fi-i-c" aria-hidden="true">i</i><span class="fi-i-t">${x ? 'no se cuenta' : 'solo la antigüedad de la posesión'}</span>`, 'El detalle del resultado y el criterio')}${reg.boton}</div>
     ${plgCaja(id, 'fi-det', `<p class="fecha-manda">${fechaQueManda(r)}</p><p class="rc-aclara">${esc(aclara)}</p>`)}${reg.caja}
@@ -6394,7 +6750,7 @@ function registroFicha(r){
   const d = r.derivado, i = d.inscripcion, e = i && i.estado, sinRes = sinResolucionPlanilla(d);
   const PR = fuenteTag('Padrón del Registro'), PL = fuenteTag('planilla SIA');
   let t, det = '', src = PR, cls = '';
-  if(cerrado(d)){ t = 'no se cuenta'; det = `trámite ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`; src = PL; cls = 'rg-nada'; }
+  if(cerrado(d)){ t = 'no se cuenta'; det = `trámite ${palabraCerrado(d)}`; src = d.tipo_documento === 'PLANILLA_UEST' ? PL : fuenteResolucion(r); cls = 'rg-nada'; }
   else if(!i){ t = hayPadron() ? 'Sin cruzar' : 'Padrón sin cargar'; src = hayPadron() ? PR : null; cls = 'rg-nada'; }
   else if(sinRes){ t = 'Sin resolución'; det = 'nada que inscribir' + (e === 'INSCRIPTA' || e === 'PROVISORIA' || e === 'OBSERVADA' || e === 'AMBIGUO' ? '; el nombre figura en el Padrón (puede ser un homónimo)' : ''); src = PL; cls = 'rg-nada'; }
   else if(e === 'INSCRIPTA' || e === 'PROVISORIA' || e === 'OBSERVADA'){ t = { INSCRIPTA: 'Inscripta', PROVISORIA: 'Provisoria', OBSERVADA: 'Observada' }[e]; det = trozosReg([i.diario && 'diario ' + i.diario, 'cruce por nombre']); cls = e === 'INSCRIPTA' ? 'rg-si' : 'rg-tr'; }
@@ -6403,7 +6759,8 @@ function registroFicha(r){
     + (i.candidatas && i.candidatas.length ? ' · ' + i.candidatas.map(x => `diario ${x.diario} (${String(REGISTRO_EXCEL[x.estado] || x.estado || '').toLowerCase()})`).join(', ') : ''); cls = 'rg-amb'; }
   else if(e === 'SIN_NOMBRE_PARA_CRUZAR'){ t = 'Sin cruzar'; det = 'no hay nombre legible'; cls = 'rg-nada'; }
   else t = String(e || '').replace(/_/g, ' ').toLowerCase();
-  const chip = `Registro: <b class="rg-est">${esc(t)}</b>`;
+  const ri = cerrado(d) ? (suspendido(d) ? 'suspendido' : '') : !i ? '' : ICO_REG[e] || '';
+  const chip = `${ri ? ico(ri) : ''}Registro: <b class="rg-est">${esc(t)}</b>`;
   if(!det && !src) return { boton: `<span class="reg-chip ${cls}">${chip}</span>`, caja: '' };
   const id = plgId();
   return { boton: plgBoton(id, 'reg-chip ' + cls, chip + '<i class="plg-flecha" aria-hidden="true"></i>', 'De dónde sale'),
@@ -6441,8 +6798,9 @@ function lineaTiempo(r){
     evento(String(i.anio_diario), 'ev-insc', String(i.anio_diario), `${{ INSCRIPTA: 'Inscripta', PROVISORIA: 'Provisoria', OBSERVADA: 'Observada' }[e]}${i.diario ? ` <span class="ev-w">· diario ${esc(i.diario)}</span>` : ''}`, fuenteTag('Padrón del Registro'));
   ev.sort((a, b) => a.f < b.f ? -1 : a.f > b.f ? 1 : 0);
   if(!d.posee_desde) ev.unshift({ cls: 'ev-sin', fecha: '—', txt: `<b>Sin fecha de posesión</b> <span class="ev-w">· ${esc(est ? d.sin_estimar || 'la planilla no trae con qué estimarla' : r.fuente === 'texto_incompleto' ? 'el texto del PDF no alcanzó' : 'la resolución no lo dice')}</span>` });
+  const ICO_EV = { 'ev-pos': 'casa', 'ev-tram': 'tramite', 'ev-corte': 'corte', 'ev-res': 'resol', 'ev-insc': 'padron', 'ev-sin': 'casa' };
   return `<ol class="fi-tl rc-${fam}" aria-label="Las fechas del expediente">${ev.map(x => { const q = datoP(esc(x.fecha), x.src);
-    return `<li class="ev ${x.cls}"><span class="ev-f">${x.src ? q.b : `<b>${esc(x.fecha)}</b>`}</span><span class="ev-t">${x.txt}</span>${q.c}</li>`; }).join('')}</ol>`;
+    return `<li class="ev ${x.cls}"><span class="ev-ic" aria-hidden="true">${ico(ICO_EV[x.cls.split(' ')[0]] || 'tramite')}</span><span class="ev-f">${x.src ? q.b : `<b>${esc(x.fecha)}</b>`}</span><span class="ev-t">${x.txt}${x.src ? ' ' + q.i : ''}</span>${q.c}</li>`; }).join('')}</ol>`;
 }
 const trozosReg = a => a.filter(Boolean).join(' · ');
 /** Por qué la fecha es un «año aproximado»: lo dice el cartel, en la lista y en la ficha. */
@@ -6515,7 +6873,7 @@ function loQueSigue(r, controla){
   } else if(p === 'PADRON'){
     t = hace ? 'Lo que sigue: confirmar en el Padrón a mano' : 'Falta confirmar en el Padrón'; boton = ir('padron', 'Ir al Padrón');
   } else if(p === 'SIN_RES'){ t = 'Nada por ahora: todavía no hay resolución'; cls = 'ls-nada'; }
-  else if(p === 'CERRADO'){ t = `Nada: el trámite está ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`; cls = 'ls-nada'; }
+  else if(p === 'CERRADO'){ t = `Nada: el trámite está ${palabraCerrado(d)}`; cls = 'ls-nada'; if(!est) boton = pdf.btn; }
   else if(p === 'NADA'){ t = 'Sin pendientes'; cls = 'ls-nada'; boton = pdf.btn; }
   else { t = 'Va con la estimación de su expediente'; nota = 'Este PDF no dice desde cuándo posee.'; cls = 'ls-nada'; boton = pdf.btn; }
   if(!boton && pdf.nota && !est && p !== 'SIN_RES' && p !== 'CERRADO') nota = (nota ? nota + ' ' : '') + pdf.nota;
@@ -6627,7 +6985,12 @@ function fichaMapa(r){
  * ficha y marca el renglón que dice por qué. Si no pasa los filtros puestos, lo busca por su número.
  */
 let pendienteMapa = null;
-function verEnMapa(hash){ return conPaso(() => verEnMapa1(hash)); }
+function verEnMapa(hash){
+  // Lo que no está en el mapa, desde su fila de la lista: abre su ficha, que es un paso (como tocar la fila).
+  const r = registros.find(x => x.hash === hash), fila = r && !enElMapa(r) && !mapaVisible() && document.querySelector(`#filas tr.fila[data-i="${registros.indexOf(r)}"]`);
+  if(fila && !(fila.nextElementSibling && fila.nextElementSibling.classList.contains('det'))){ const y = window.scrollY; if(abrirFicha(fila, { y })) navFicha(fila.dataset.i, false, y); }
+  return conPaso(() => verEnMapa1(hash));
+}
 function verEnMapa1(hash){
   const r = registros.find(x => x.hash === hash); if(!r) return;
   if(!enElMapa(r)){
@@ -6696,24 +7059,24 @@ function pintarPlanilla(){
   $('siaSub').innerHTML = `<b>${esc(pl.archivo || 'sin nombre')}</b> (SIA)${pl.cargado_en ? `, cargada el ${esc(fechaHora(pl.cargado_en))}` : ''} · ${plural(pl.expedientes, 'expediente', 'expedientes')} · ${criterio}`;
   // LA CIFRA QUE MANDA: las elegibles estimadas, sobre lo estimado que se cuenta (sin los anulados o archivados).
   $('siaCifra').innerHTML = (n.ant ? `<a href="#" class="sp-n" data-lista="ELEGIBLE+ESTIMADA" title="${ver}">${miles(n.ant)}</a>` : `<span class="sp-n">${miles(n.ant)}</span>`)
-    + `<span class="sp-de" title="Todo lo de la planilla que no tiene la resolución leída, sin los anulados o archivados (van aparte)">de ${miles(ev)} ${ev === 1 ? 'estimado' : 'estimados'}${ev ? ` · ${Math.round(n.ant / ev * 100)} %` : ''}</span>`;
+    + `<span class="sp-de" title="Todo lo de la planilla que no tiene la resolución leída, sin los ${palCerr(2)} (van aparte)">de ${miles(ev)} ${ev === 1 ? 'estimado' : 'estimados'}${ev ? ` · ${Math.round(n.ant / ev * 100)} %` : ''}</span>`;
   // LA BARRA: no se toca (lo que se toca son las tarjetas); lo estimado rayado y, aparte, lo que no se cuenta y lo leído.
   const nombre = (k, uno, varios) => k === 1 ? uno : varios;
   const tramo = (k, cls, txt) => k ? `<i class="sp-t ${cls}" style="flex:${k} 1 0" title="${miles(k)} ${txt}"></i>` : '';
   const est = n.antCon + n.antSin + n.pos + n.sin, aparte = n.cerr + leidas;
-  const txtCerr = nombre(n.cerr, 'trámite anulado o archivado: no se cuenta', 'trámites anulados o archivados: no se cuentan');
+  const txtCerr = nombre(n.cerr, `trámite ${palCerr(1)}: no se cuenta`, `trámites ${palCerr(2)}: no se cuentan`);
   $('siaBarra').innerHTML = (est ? `<span class="sp-g" style="flex:${est} 1 0">${PARTES_PLANILLA.map(([k, , cls, uno, varios]) => tramo(n[k], cls, nombre(n[k], uno, varios))).join('')}</span>` : '')
     + (aparte ? `<span class="sp-g" style="flex:${aparte} 1 0">${tramo(n.cerr, 'sp-fuera', txtCerr)}${tramo(leidas, 'sp-lei', 'con la resolución leída: manda la lectura')}</span>` : '');
   $('siaBarra').setAttribute('aria-label', `${plural(est + aparte, 'expediente', 'expedientes')} de la planilla. Estimados: `
     + PARTES_PLANILLA.map(([k, , , uno, varios]) => `${miles(n[k])} ${nombre(n[k], uno, varios)}`).join(', ')
-    + `. Aparte: ${miles(n.cerr)} ${nombre(n.cerr, 'anulado o archivado, que no se cuenta', 'anulados o archivados, que no se cuentan')}, y ${miles(leidas)} con la resolución leída.`);
+    + `. Aparte: ${miles(n.cerr)} ${palCerr(n.cerr)}, que no se ${n.cerr === 1 ? 'cuenta' : 'cuentan'}, y ${miles(leidas)} con la resolución leída.`);
   // LAS CUATRO PARTES: cada una abre su lista; en 0, sin enlace.
   $('siaLeyenda').innerHTML = PARTES_PLANILLA.map(([k, lista, cls, uno, varios, corta, larga]) => {
     const x = n[k], bajada = k === 'pos' ? (n.posB ? `${miles(n.posB)} en el borde.` : '') : corta;
     const html = `<span class="sp-pn"><i class="sp-mu ${cls}" aria-hidden="true"></i>${miles(x)}</span><span class="sp-pt">${nombre(x, uno, varios)}</span>${bajada ? `<span class="sp-px">${bajada}</span>` : ''}`;
     return x ? `<a href="#" class="sp-parte" data-lista="${lista}" title="${larga ? larga + ' ' : ''}${ver}.">${html}</a>` : `<div class="sp-parte"${larga ? ` title="${larga}"` : ''}>${html}</div>`;
   }).join('');
-  const ap = [n.cerr ? `<a href="#" class="sp-ap" data-lista="PASO_CERRADO" title="${ver}"><i class="sp-mu sp-fuera" aria-hidden="true"></i><span><b>${miles(n.cerr)}</b> ${txtCerr}</span></a>` : '',
+  const ap = [n.cerr ? `<a href="#" class="sp-ap" data-lista="PASO_CERRADO+ESTIMADA" title="${ver}"><i class="sp-mu sp-fuera" aria-hidden="true"></i><span><b>${miles(n.cerr)}</b> ${txtCerr}</span></a>` : '',
     leidas ? `<a href="#" class="sp-ap" data-lista="LEIDA_PLANILLA" title="${ver}"><i class="sp-mu sp-lei" aria-hidden="true"></i><span><b>${miles(leidas)}</b> con la resolución leída: manda la lectura</span></a>` : ''].filter(Boolean);
   $('siaAparte').innerHTML = ap.length ? '<span class="sp-ap-rot">Aparte</span>' + ap.join('') : '';
   $('siaAparte').classList.toggle('oculto', !ap.length);
@@ -6750,7 +7113,7 @@ function pintarPlanilla(){
     <p class="sp-nota">${n.sinConsultar ? `${plural(n.sinConsultar, 'tiene', 'tienen')} cuenta y todavía no se ${n.sinConsultar === 1 ? 'consultó' : 'consultaron'} en Catastro.` : 'Todas las cuentas ya se consultaron en Catastro.'}${n.noEncontro ? ` Catastro no encontró la parcela de ${miles(n.noEncontro)}: se vuelven a probar pasados 30 días.` : ''}</p>`;
   // EL REGISTRO: se cuenta solo lo que tiene resolución según la planilla (un trámite sin resolución no tiene nada que
   // inscribir), sin los anulados o archivados. El cruce es por nombre.
-  const conRes = `Con resolución según la planilla${n.cerr ? ', sin los anulados o archivados' : ''}: <b>${miles(n.conRes)}</b>.`;
+  const conRes = `Con resolución según la planilla${n.cerr ? `, sin los ${palCerr(2)}` : ''}: <b>${miles(n.conRes)}</b>.`;
   if(!padron){ $('siaPadronCuerpo').innerHTML = `${conRes} Sin el Padrón del Registro no se sabe cuáles figuran inscriptos.${puedeCargar() ? ' <a href="#" data-ir="padron">Ir a cargar el Padrón</a>' : ''}`; return; }
   const parte = (e, uno, varios) => { const k = porInsc[e] || 0; return k ? `<a href="#" data-lista="ESTIMADA+CON_RESOLUCION+INSC:${e}" title="${ver}">${plural(k, uno, varios)}</a>` : `${miles(0)} ${varios}`; };
   $('siaPadronCuerpo').innerHTML = `${conRes} En el Padrón: `
@@ -6923,10 +7286,10 @@ async function abrirVisor(ds){
     } finally { await doc.destroy(); }
   }catch(err){ if(yo === visorTarea) $('visorSub').textContent = 'No se pudo abrir: ' + err.message; }
 }
-/** Cierra el PDF: vuelve la lista, con la ficha abierta donde estaba. */
+/** Cierra el PDF: vuelve la ficha (sola, como estaba). */
 function cerrarVisor(){
   visorTarea++; visorReg = null; $('visor').classList.add('oculto'); document.body.classList.remove('con-visor'); $('visorPaginas').innerHTML = '';
-  const det = fichaAbierta(); if(det) try{ det.previousElementSibling.scrollIntoView({ block: 'start' }); }catch(e){}
+  if(fichaAbierta()) window.scrollTo(0, 0);   // vuelve la ficha sola, desde arriba
   navRevisar();
 }
 $('visorCerrar').addEventListener('click', cerrarVisor);
@@ -6942,7 +7305,7 @@ function pintarBarraControl(){
   const ctrl = r && enModoControl() && !deLaPlanilla(r) && puedeRevisar() ? lugarEnControl(r) : null;
   $('barraControl').innerHTML = !r ? '' : `<span>${ctrl && ctrl.n ? `<b>${miles(ctrl.n)} de ${miles(ctrl.de)}</b> · Controlar contra el PDF${ctrl.sig ? ' · siguiente: ' + esc(ctrl.sig.derivado.expediente || 'sin número') : ' · es la última'}` : `<b>${esc(r.derivado.expediente || 'Sin número')}</b> · la resolución en PDF, al lado de su ficha`}</span>
     <button class="sec" id="btnSalirControl">${puedeRevisar() ? 'Volver a la lista (lo guardado no se pierde)' : 'Volver a la lista'}</button>`;
-  const b = $('btnSalirControl'); if(b) b.addEventListener('click', cerrarVisor);
+  const b = $('btnSalirControl'); if(b) b.addEventListener('click', () => { cerrarFicha(); navRevisar(); });
 }
 /**
  * "Controlar con IA" (solo en la web y para quien carga): en la lista de "Controlar" y en Configuración. Dice cuántas
@@ -7001,7 +7364,7 @@ async function controlarConIA(){
 $('btnControlarIA').addEventListener('click', controlarConIA);
 $('btnControlarIAConf').addEventListener('click', controlarConIA);
 /** "Empezar a controlar": abre la primera de la lista de "Controlar" con su PDF al lado. Al guardar, pasa a la siguiente. */
-$('btnEmpezar').addEventListener('click', () => { pagina = 0; pintarTabla(); const tr = document.querySelector('#filas tr.fila'); if(!tr) return; abrirFicha(tr); abrirPdfDeFicha(); if($('visor').classList.contains('oculto')) try{ tr.scrollIntoView({ block: 'start' }); }catch(e){} });
+$('btnEmpezar').addEventListener('click', () => { pagina = 0; pintarTabla(); const tr = document.querySelector('#filas tr.fila'); if(!tr) return; const y = window.scrollY; if(abrirFicha(tr, { y })) navFicha(tr.dataset.i, false, y); abrirPdfDeFicha(); });
 
 /**
  * Guarda el control de una resolución: Coincide, la fecha (y el tipo) corregidos, o Con dudas, con la observación.
@@ -7025,7 +7388,7 @@ async function guardarRevision(caja){
   if(modo === 'dudas' && !nota) return decir('Falta la observación: escribí cuál es la duda.', '.rv-nota');
   // Desde "Controlar": cuál sigue, antes de recargar (al quedar controlada, esta sale de la lista).
   const control = enModoControl() && btn.textContent === 'Guardar y siguiente', sig = control && r0 ? lugarEnControl(r0).sig : null;
-  const conPdf = !$('visor').classList.contains('oculto');
+  const conPdf = !$('visor').classList.contains('oculto'), yLista = Number((caja.closest('tr.det') || {dataset: {}}).dataset.y) || 0;
   btn.disabled = true; est.textContent = 'guardando…';
   try{
     // Elegir una lectura deja la observación escrita sola, con lo que cambia: queda en la auditoría y en la ficha.
@@ -7036,13 +7399,13 @@ async function guardarRevision(caja){
   await cargarDesdeServidor(false, true);
   const r1 = regDeHash(id), exp = r1 && r1.derivado.expediente || (r0 && r0.derivado.expediente) || 'la resolución';
   const texto = 'Guardada · queda como ' + (r1 ? nombreClase(cl(r1.derivado)) : '—') + (modo === 'dudas' ? ', con dudas' : ', controlada');
-  if(control && sig && abrirFichaDe(sig.hash)){
-    if(conPdf) abrirPdfDeFicha(); else { const f = fichaAbierta(); if(f) try{ f.previousElementSibling.scrollIntoView({ block: 'start' }); }catch(e){} }
+  if(control && sig && abrirFichaDe(sig.hash, { y: yLista })){
+    if(conPdf) abrirPdfDeFicha();
     avisar(`${texto.replace('Guardada', 'Guardada ' + exp)}. Sigue ${sig.derivado.expediente || 'la siguiente'}.`);
     return;
   }
   // La misma ficha queda abierta (si sigue en la lista) con lo guardado; si salió de la lista, el aviso lleva a ella.
-  const det = abrirFichaDe(id);
+  const det = abrirFichaDe(id, { quieto: true, y: yLista });
   if(det){ const e2 = det.querySelector('.rv-estado'); if(e2) e2.textContent = texto; if(conPdf) abrirPdfDeFicha(); }
   else if(conPdf) cerrarVisor();
   avisar(`${texto.replace('Guardada', 'Guardada ' + exp)}${det ? '' : ': ya no aparece en esta lista.'}${control && !sig ? ' Era la última de la lista de "Controlar".' : ''}`, false, det ? '' : ` <a href="#" data-abrir="${esc(id)}">Abrirla</a>`);
@@ -7058,7 +7421,7 @@ async function guardarRevision(caja){
 const RES_FILTRO = { ELEGIBLE: 'eleg', BORDE: 'borde', NO_ELEGIBLE: 'no', SIN_DATO: 'sin' };
 const RANKING_FILTRADO = { ELEGIBLE: ['elegible', 'elegibles'], BORDE: ['en el borde', 'en el borde'], NO_ELEGIBLE: ['no elegible', 'no elegibles'], SIN_DATO: ['sin fecha', 'sin fecha'] };
 /** Con Resultado filtrado, o con el paso "Anulado o archivado" (que no se evalúa), el panel y el mapa cuentan lo que pasa el filtro. */
-const rankingPorFiltro = () => nombreElig(RANKING_FILTRADO) || (F.paso === 'PASO_CERRADO' ? ['anulado o archivado', 'anulados o archivados'] : null);
+const rankingPorFiltro = () => nombreElig(RANKING_FILTRADO) || (F.paso === 'PASO_CERRADO' ? [palCerr(1), palCerr(2)] : null);
 const nivelLugar = () => $('fSec').value || $('fLoc').value ? 'seccion' : $('fDep').value ? 'localidad' : agrupacion;
 const claveNivel = (d, n) => n === 'departamento' ? dep(d) : n === 'seccion' ? (sec(d) || SIN_SECCION) : loc(d);
 const NIVEL_PLURAL = { departamento: 'departamentos', localidad: 'localidades', seccion: 'secciones' };
@@ -7139,7 +7502,7 @@ function pintarPadron(){
   // La cifra de la tarjeta: las ambiguas, que son las que hay que confirmar a mano; el resto, en «Ver el cruce».
   const nAmb = (cL.AMBIGUO || 0) + (cE.AMBIGUO || 0);
   $('cifraPadron').innerHTML = `<b class="${nAmb ? 'c-a' : ''}">${miles(nAmb)}</b> <span>${nAmb === 1 ? 'ambigua' : 'ambiguas'}</span>`;
-  const fuera = [sinRes ? plural(sinRes, 'trámite sin resolución (nada que inscribir)', 'trámites sin resolución (nada que inscribir)') : '', cerr ? plural(cerr, 'trámite anulado o archivado', 'anulados o archivados') : ''].filter(Boolean);
+  const fuera = [sinRes ? plural(sinRes, 'trámite sin resolución (nada que inscribir)', 'trámites sin resolución (nada que inscribir)') : '', cerr ? plural(cerr, 'trámite ' + palCerr(1), palCerr(2)) : ''].filter(Boolean);
   $('padronTarjetas').innerHTML = `<div class="estados-padron">${ESTADOS_PADRON.map(fila).join('')}</div>
     <p class="mini" style="margin:10px 0 0">${conPlan ? `Cuenta ${plural(Lr.length, 'resolución leída', 'resoluciones leídas')} y ${plural(Er.length, 'expediente', 'expedientes')} con resolución según la planilla${fuera.length ? `; no se ${sinRes + cerr === 1 ? 'cuenta' : 'cuentan'} ${fuera.join(' ni ')}` : ''}. ` : ''}Cruce por nombre: «no figura» no es «no inscripta».</p>`;
 }
@@ -7199,7 +7562,7 @@ $('invDetalle').addEventListener('toggle', () => {
   setTimeout(() => { mapaInv.invalidateSize(); if(ptsInv && ptsInv.length) mapaInv.fitBounds(ptsInv, { padding: [24, 24], maxZoom: 11 }); }, 30);
 });
 /**
- * Abre la ficha de un expediente: lo busca en la tabla, despliega su detalle y lo trae a la vista. Los filtros que había
+ * Abre la ficha de un expediente: lo busca en la tabla y abre su ficha, sola y arriba de todo. Los filtros que había
  * quedan guardados y vuelven al salir de Expedientes (al volver al mapa, por ejemplo).
  */
 function abrirExpediente(hash, reg){ return conPaso(() => abrirExpediente1(hash, reg)); }
@@ -7216,9 +7579,8 @@ function abrirExpediente1(hash, reg){
   setTimeout(() => {
     const idx = String(registros.indexOf(r));
     const fila = document.querySelector(`#filas tr.fila[data-i="${idx}"]`);
+    // La ficha abre sola, arriba de todo (abrirFicha); «atrás» vuelve a lo que se estaba viendo.
     if(fila && !(fila.nextElementSibling && fila.nextElementSibling.classList.contains('det'))) fila.click();
-    const f = document.querySelector(`#filas tr.fila[data-i="${idx}"]`);
-    if(f){ f.classList.add('rc-resalte'); setTimeout(() => f.classList.remove('rc-resalte'), 2200); try{ f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }catch(e){} }
     navAnotarFicha();
   }, 80);
 }
@@ -7350,7 +7712,7 @@ function puntosDelMapa(){
 function faltaTexto(r){
   const p = proximoPaso(r), d = r.derivado;
   return p === 'PDF' ? 'Falta: conseguir el PDF' : p === 'LEER' ? 'Falta: leer la resolución' : p === 'CONTROLAR' ? (dudaIA(r) ? 'Falta: elegir cuál lectura vale' : 'Falta: controlarla contra el PDF')
-    : p === 'PADRON' ? 'Falta: confirmar en el Padrón' : p === 'SIN_RES' ? 'Todavía sin resolución, según la planilla' : p === 'CERRADO' ? `No se cuenta: trámite ${d.tramite_cerrado === 'ANULADO' ? 'anulado' : 'archivado'}`
+    : p === 'PADRON' ? 'Falta: confirmar en el Padrón' : p === 'SIN_RES' ? 'Todavía sin resolución, según la planilla' : p === 'CERRADO' ? `No se cuenta: trámite ${palabraCerrado(d)}`
     : p === 'NADA' ? 'Sin pendientes' : 'Va con la estimación de su expediente';
 }
 /** El resultado de un expediente con su marca de certeza y su etiqueta, como en la ficha: [familia de color, marca, texto, etiqueta]. */
@@ -7606,7 +7968,7 @@ function pintarMapa(){
   const nFuera = vista.reduce((a, r) => { const g = grupoResultado(r.derivado); return a + (!g || g === 'NO_APLICA' ? 1 : 0); }, 0);
   $('subMapa').innerHTML = `<b>${miles(vista.length)}</b>${filtrada ? ` de ${miles(registros.length)}` : ''} ${(filtrada ? registros.length : vista.length) === 1 ? 'expediente' : 'expedientes'}`
     + (registros.some(deLaPlanilla) ? ` (${plural(nEst, 'estimado', 'estimados')} con la planilla)` : '')
-    + (nFuera ? ` · <span title="anulados, archivados, lo que no ordena la inscripción y los documentos que van con la estimación de su expediente: no entran en las cifras del Resumen">${plural(nFuera, 'no se cuenta', 'no se cuentan')}</span>` : '')
+    + (nFuera ? ` · <span title="anulados, archivados, suspendidos, lo que no ordena la inscripción y los documentos que van con la estimación de su expediente: no entran en las cifras del Resumen">${plural(nFuera, 'no se cuenta', 'no se cuentan')}</span>` : '')
     + ` · <b>${miles(nMapa)} en el mapa</b>` + (nSin ? ` · <span title="sin parcela de Catastro: no se ${nSin === 1 ? 'dibuja' : 'dibujan'}">${miles(nSin)} sin parcela</span>, ${nSin === 1 ? 'cuenta' : 'cuentan'} en «Por lugar»` : '');
   $('expKml').lastElementChild.textContent = `Bajar para Google Maps (${miles(nMapa)})`; $('expKml').disabled = !nMapa;
   programarVisibleMG();

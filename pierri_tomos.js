@@ -179,6 +179,8 @@
     return finales.some(fin => RE_INSCRIPCION_DESPUES.test(s.slice(fin, fin + 1500)));
   }
   const puntajeExpediente = t => (ordenaInscripcion(t) ? 3 : /\b(?:ORDENAR|DESESTIMAR)\b/.test(t) || verbosDeArticulos(String(t || '')).length ? 2 : 1);
+  const RE_PROVIDENCIA = /^[\s\S]{0,200}?\bRef(?:erencia|\.)?\s*:?\s*Exp(?:ediente|te)\b|Previo\s+a\s+emitir\s+(?:el\s+)?Dictamen|\bEmpl[aá]cese\b|previo\s+a\s+la\s+prosecuci[oó]n/i;
+  const esProvidencia = t => { const s = String(t || ''); return !!s && !RE_DISPOSITIVA_FUERTE.test(s) && !tituloResolucion(s) && !ordenaInscripcion(s) && RE_PROVIDENCIA.test(s); };
   const esFinExpediente = s => RE_DISPOSITIVA_FUERTE.test(s) || RE_VERBO_MAYUSCULAS.test(s);
   const RESOLUCION_FOJAS_TEXTO = 6, RESOLUCION_FOJAS = 10, BLOQUE_FOJAS_TEXTO = 4, BLOQUE_FOJAS = 8;
   const RE_DDJJ = /DECLARACI[OÓ]N\s+JURADA/gi;
@@ -275,6 +277,7 @@
       if (RE_DISPOSITIVA_FUERTE.test(t) && sueltas.length && sueltas[sueltas.length - 1] === p - 1) {
         let desde = p - 1;
         if (!txt[desde] && sueltas[sueltas.length - 2] === p - 2 && txt[p - 2]) desde = p - 2;
+        if (esProvidencia(txt[desde])) desde = p;   // la anterior es una providencia: la «dudosa» es la foja sola
         while (sueltas.length && sueltas[sueltas.length - 1] >= desde) sueltas.pop();
         abierta = { desde, hasta: p, expediente: expDe(t) || expDe(txt[desde]), dudosa: true };
         p = cerrarConCola(p);
@@ -287,7 +290,7 @@
     const cedulas = [], candidatas = [], cuerpo = [];
     for (const b of bloques) {
       if (b.cedula) cedulas.push({ desde: b.desde, hasta: b.hasta, expediente: b.expediente, transcribe: esDispositiva(texto(b)) });
-      else (esDispositiva(texto(b)) ? candidatas : cuerpo).push(b);
+      else (esDispositiva(texto(b)) && !esProvidencia(texto(b)) ? candidatas : cuerpo).push(b);
     }
     const paginasCuerpo = cuerpo.reduce((a, u) => a + (u.hasta - u.desde + 1), 0);
     const elegidas = candidatas.length ? unaPorExpediente(candidatas, texto, expArchivo, puntajeExpediente) : [];
@@ -409,7 +412,7 @@
     RE_INICIO, RE_EXP, RE_EXP_TEMPRANO, RE_FIN, RE_FIN_FUERTE, RE_RESOLUTIVA, RE_ORDEN_INSCRIPCION, RE_ORDENAR,
     puntajeResolucion, esTomo, expedienteDelNombre, cortarTomo, mejorDe, unaPorExpediente,
     unidadesDe, leerTexto, registroBase, registroPorTexto, registroIncompleto,
-    MARCAS, nombresMarcas, marcasPagina, esTextoUtil, calidadTexto, esDispositiva, esCedula,
+    MARCAS, nombresMarcas, marcasPagina, esTextoUtil, calidadTexto, esDispositiva, esCedula, esProvidencia,
     TEXTO_UTIL_MIN_CARACTERES,
     TEXTO_UTIL_MIN_PROPORCION,
   };

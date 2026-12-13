@@ -83,7 +83,7 @@
   const TANDA_BYTES = 60 * 1024 * 1024;
   const TANDA_ARCHIVOS = 250;
   const LECTURA_MAXIMA = 1500 * 1024;        // una lectura cifrada que pasa este tamaño se cierra y se empieza otra
-  const TIPOS = ['RESOLUCION_INSCRIPCION', 'RESOLUCION_RECTIFICA', 'RESOLUCION_DESESTIMA', 'RESOLUCION_CANCELA', 'RESOLUCION_TRAMITE', 'CEDULA_NOTIFICACION'];
+  const TIPOS = ['RESOLUCION_INSCRIPCION', 'RESOLUCION_RECTIFICA', 'RESOLUCION_DESESTIMA', 'RESOLUCION_CANCELA', 'RESOLUCION_TRAMITE', 'RESOLUCION_SUSPENDE', 'CEDULA_NOTIFICACION'];
 
   function repoDesdeDireccion() {
     const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
@@ -894,10 +894,10 @@
       // Lo que dice la planilla del trámite de una resolución leída, para su ficha ("Lo que se sabe de este expediente").
       r.en_planilla = { fecha_ingreso: f.fecha_ingreso || null, antiguedad: f.antiguedad == null ? null : f.antiguedad, estado: f.estado || null, etapa: f.etapa || null };
       // Manda la lectura si fija la posesión (con tipo, o sin tipo pero con fecha: si no, contaría dos veces), o si la
-      // resolución desestima o cancela: el trámite no prosperó. Una de trámite o una sin leer del todo no dicen la
-      // posesión: queda la estimación, que avisa que ese PDF ya está cargado, y la lectura no cuenta entre las evaluables.
+      // resolución desestima, cancela o suspende el trámite: no prosperó, o no sigue. Una de trámite o una sin leer del todo
+      // no dicen la posesión: queda la estimación, que avisa que ese PDF ya está cargado, y la lectura no cuenta entre las evaluables.
       const t = r.derivado.tipo_documento, k = P.clasificar(r.derivado);
-      if ((k !== 'NO_APLICA' && (t || k !== 'REVISAR')) || t === 'RESOLUCION_DESESTIMA' || t === 'RESOLUCION_CANCELA') leidas.add(e);
+      if ((k !== 'NO_APLICA' && (t || k !== 'REVISAR')) || t === 'RESOLUCION_DESESTIMA' || t === 'RESOLUCION_CANCELA' || t === 'RESOLUCION_SUSPENDE') leidas.add(e);
       else { r.derivado.sigue_estimada = true; if (!aparte.has(e)) aparte.set(e, { hash: r.hash, tipo: t || null }); }
     }
     for (const r of todos) if (r.derivado && r.derivado.sigue_estimada && leidas.has(SIA.canonExpediente(r.derivado.expediente))) delete r.derivado.sigue_estimada;
@@ -1878,7 +1878,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=kgkmhjnkdbpf';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=cdkefkgcbbag';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -2008,11 +2008,13 @@
     let hechos = 0;
     if (objetivo) for (const x of objetivo) if (window.PierriDisco.yaMirado(DISCO.registros.get(x.ruta), x)) hechos++;
     const lista = [];
-    let problemas = 0, paginas = 0;
+    let problemas = 0, paginas = 0, reglasViejas = 0;
     const medidos = [];
     for (const r of DISCO.registros.values()) {
       if (r.estado === 'ok') {
         paginas += r.paginas || 0;
+        // Mirado con reglas anteriores que lo cambian (PierriDisco.vigente): «Seguir» lo vuelve a mirar.
+        if (!window.PierriDisco.vigente(r)) reglasViejas++;
         if (r.ms && r.ms.total > 0) medidos.push(r);
         // Una carpeta de páginas con algún archivo que no se pudo abrir: se miró sin esas páginas, y se avisa.
         if (r.archivos_mal) {
@@ -2052,7 +2054,7 @@
       // archivos y pdfs: lo listado (también lo de las carpetas de páginas); expedientes: lo que se mira.
       archivos: cuenta ? cuenta.archivos : null, pdfs: cuenta ? cuenta.pdfs : null, expedientes: pdfs ? pdfs.length : null,
       enCarpetas: a.carpetas && a.carpetas.unidades ? a.carpetas.unidades.length : 0,
-      total: objetivo ? objetivo.length : null, hechos, faltaMs, mirados: DISCO.registros.size, paginas,
+      total: objetivo ? objetivo.length : null, hechos, faltaMs, mirados: DISCO.registros.size, paginas, reglasViejas,
       // Lo que lleva en promedio cada expediente ya mirado, con los procesos con que se midió (procesosMedidos): con eso el
       // panel dice cuánto lleva todo el disco.
       msArchivo: tp.cuantos >= 20 ? tp.ms / tp.procesos : null, procesosMedidos: tp.procesos, alAzar,
@@ -3299,9 +3301,11 @@
     p.w.postMessage({ de: 'pagina', tipo: 'documentos', id: p.id, ruta: reg.ruta, registro: reg, conocido, plan, archivos });
   }
   /**
-   * Para la ficha del Tablero: los documentos leídos por texto de un expediente (de uno o más registros del disco, en el
-   * orden de las rutas, con la página en que empieza cada uno). Sin el disco abierto en esta computadora, lo guardado en el
-   * sistema. null si todavía no hay llave del disco.
+   * Para la ficha del Tablero (el índice del expediente): de cada registro del disco del expediente, en el orden de las
+   * rutas y con la página en que empieza, los documentos leídos por texto y lo que ya dijo el diagnóstico, sin volver a
+   * mirar nada: la resolución elegida (páginas y tipo), las cédulas, la declaración jurada (ddjjDe) y, de cada página, si
+   * está en blanco (b), tiene texto útil (t) o contenido sin texto útil (s). Nada del texto de los PDF. Sin el disco
+   * abierto en esta computadora, lo guardado en el sistema. null si todavía no hay llave del disco.
    */
   async function documentosDe(expediente) {
     const s = exigir('administrar');
@@ -3313,13 +3317,42 @@
     let desde = 0;
     for (const r of regs) {
       const d = DISCO.docs.get(r.ruta), al = !!(d && window.PierriDocumentos.yaLeido(d, r));
+      const PD = window.PierriDisco, pp = PD.paginasDe(r), dj = PD.ddjjDe(r), res = r.resolucion;
       partes.push({ ruta: r.ruta, paginas: r.paginas || 0, desde, estado: d ? (al ? d.estado : 'viejo') : null, docs: al && d.estado === 'ok' ? d.docs : null,
-        sin_texto: al ? d.sin_texto || 0 : null });
+        sin_texto: al ? d.sin_texto || 0 : null,
+        res: res ? { desde: res.desde, hasta: res.hasta, tipo: res.tipo || null, ordena: !!res.ordena } : null,
+        cedulas: (r.cedulas || []).map(c => [c[0], c[1]]), ddjj: dj ? dj.pagina : null,
+        pags: pp.map(x => (x.clase === 'VACIA' && !x.sinPerfil) || x.enBlanco ? 'b' : x.calidad === 2 ? 't' : 's').join('') });
       desde += r.paginas || 0;
     }
     const a = DISCO.ajustes.carpeta;
     return { mirado: regs.length > 0, partes, total: desde, conDisco: !!(DISCO.fuente || DISCO.handle),
       sinDiscoAca: !DISCO.fuente && !DISCO.handle && !!(a && a.tipo === 'carpeta'), carpetaLista: !!(a && a.tipo === 'lista' && !DISCO.fuente) };
+  }
+  /**
+   * Para la lista del Tablero: de cada expediente pedido, lo que tiene según el disco, sin volver a mirar nada: si se
+   * encontró la resolución, la declaración jurada (ddjjDe o un documento leído de ese tipo), cuántas cédulas, cuántos
+   * recibos, boletas o facturas y cuántos boletos o cesiones (de la pasada de los documentos). {} sin llave del disco.
+   */
+  async function tienenDe(expedientes) {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) return {};
+    const quiero = new Map();
+    for (const e of expedientes || []) { const c = window.PierriSIA.canonExpediente(e); if (c) quiero.set(c, e); }
+    const RECIBOS = new Set(['RECIBO', 'BOLETA_TRIBUTO', 'SERVICIO']), BOLETOS = new Set(['BOLETO_COMPRAVENTA', 'CESION_POSESORIA']), out = {};
+    if (!quiero.size) return out;
+    for (const r of DISCO.registros.values()) {
+      if (r.estado !== 'ok' || !quiero.has(r.expediente)) continue;
+      const e = quiero.get(r.expediente), t = out[e] || (out[e] = { res: false, ddjj: false, cedulas: 0, recibos: 0, boletos: 0 });
+      if (r.resolucion) t.res = true;
+      t.cedulas += (r.cedulas || []).length;
+      if (!t.ddjj && window.PierriDisco.ddjjDe(r)) t.ddjj = true;
+      const d = DISCO.docs.get(r.ruta);
+      if (d && d.estado === 'ok' && window.PierriDocumentos.yaLeido(d, r)) for (const y of d.docs || []) {
+        if (RECIBOS.has(y.t)) t.recibos++; else if (BOLETOS.has(y.t)) t.boletos++; else if (y.t === 'DDJJ_POSESION') t.ddjj = true;
+      }
+    }
+    return out;
   }
   /** «Ver la página» desde la ficha: la página n (desde 0) del registro del disco con esa ruta. */
   async function paginaDocumento(ruta, n, o) {
@@ -3429,7 +3462,7 @@
   function fotoRevision() {
     const m = REV.muestra, resp = respuestasRevision(), PD = window.PierriDisco;
     return { grupos: m.grupos, casos: m.casos.map(c => Object.assign({}, c, { respuesta: PD.respuestaDe(resp, c) })), recuento: PD.recuentoRevision(m, resp),
-      respuestas: Object.keys(resp).length, anteriores: m.anteriores || null };
+      respuestas: Object.keys(resp).length, anteriores: m.anteriores || null, anterioresH: m.anterioresH || null };
   }
   /** La muestra de la revisión (la misma mientras no cambie lo mirado, la planilla o el listado), con las respuestas. */
   async function revisionDisco() {
@@ -4196,7 +4229,7 @@
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
     revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision,
-    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, paginaDocumento };
+    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento };
 
   // Cerrar la pestaña con PDF leídos sin guardar, mientras se lee o se sube una tanda, o mientras se mira el disco: el navegador pregunta antes.
   window.addEventListener('beforeunload', e => { if (SESION && (hayPendiente() || OCUPADO > 0 || discoTrabajando())) { e.preventDefault(); e.returnValue = ''; } });

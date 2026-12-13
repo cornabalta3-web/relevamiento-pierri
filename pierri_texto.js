@@ -160,9 +160,20 @@
   function cuentasDeLinderos(t) { return apariciones(t).filter(a => a.lado === 'lindero').map(a => a.dig); }
 
   const RE_LOC_ZONA = new RegExp('(?:[Ll]ocalidad|LOCALIDAD)\\s*:?\\s*(?:de\\s+)?(' + LETRAS + ')' + FIN);
+  const RE_SUSPENDE = /\bSUSP[EÉ]ND(?:[AÁ]N?SE|ER)\b[\s\S]{0,80}?(?:tr[aá]mite|curso|actuaciones|procedimiento)/gi;
+  const RE_NO_SUSPENDE = /(?:sin\s+efecto|lev[aá]nt\w*|rean[uú]d\w*|que\s+(?:dispu|orden)\w*|por\s+la\s+(?:que|cual)|mediante\s+la\s+cual)[^.;]{0,120}$/i;
+  const RE_ORDENA_LARGO = /\bORDENAR\b[\s\S]{0,1500}?(?:Registro\s+Personal\s+de\s+Poseedores|\bR\.?\s?P\.?\s?P\b|inscripci[oó]n[\s\S]{0,200}?Registro|\btom[ae]n?\s+raz[oó]n[\s\S]{0,80}?(?:\bRegistro\b|\bR\.?\s?P\.?\s?P\b))/i;
+  function suspendeTramite(t) {
+    const s = String(t || '');
+    if (RE_ORDENA_LARGO.test(s)) return false;
+    const i = s.search(/RESUELVE/i), zona = i >= 0 ? s.slice(i) : s;
+    for (const m of zona.matchAll(RE_SUSPENDE)) if (!RE_NO_SUSPENDE.test(zona.slice(Math.max(0, m.index - 160), m.index))) return true;
+    return false;
+  }
   function tipoDocumento(t) {
     if (/ORDENAR[\s\S]{0,400}?(Registro\s+Personal\s+de\s+Poseedores|inscripci[oó]n[\s\S]{0,160}?Registro)/i.test(t)) return 'RESOLUCION_INSCRIPCION';
     if (RE.cedula.test(t)) return 'CEDULA_NOTIFICACION';
+    if (suspendeTramite(t)) return 'RESOLUCION_SUSPENDE';
     if (/\b(APROBAR\s+formalmente|EMPL[AÁ]CESE|SUSP[EÉ]NDASE|INT[IÍ]MESE|REQU[IÍ][EÉ]RASE)\b/i.test(t)) return 'RESOLUCION_TRAMITE';
     const m = t.match(RE.verbo);
     if (!m) return null;
@@ -290,7 +301,7 @@
     if (!e.dominio.afectados.some(a => a.matricula)) faltan.push('matricula');
 
     const INCONSISTENCIAS = ['expediente_distinto_al_archivo', 'antiguedad_inconsistente', 'fecha_referencia_fuera_de_rango', 'antiguedad_fuera_de_rango', 'cuenta_con_departamento_invalido'];
-    const noEvaluable = ['RESOLUCION_DESESTIMA', 'RESOLUCION_CANCELA', 'CEDULA_NOTIFICACION', 'RESOLUCION_TRAMITE'].includes(e.tipo_documento);
+    const noEvaluable = ['RESOLUCION_DESESTIMA', 'RESOLUCION_CANCELA', 'CEDULA_NOTIFICACION', 'RESOLUCION_TRAMITE', 'RESOLUCION_SUSPENDE'].includes(e.tipo_documento);
     const criticosFaltantes = faltan.filter(f => noEvaluable ? (f === 'expediente' || f === 'expediente_distinto_al_archivo') : (CRITICOS.includes(f) || f === 'tipo_documento' || INCONSISTENCIAS.includes(f)));
     e.calidad.legibilidad = criticosFaltantes.length ? 'mala' : (faltan.length ? 'regular' : 'buena');
     e.calidad.campos_dudosos = faltan;
@@ -298,5 +309,5 @@
     return { extraido: e, faltan, suficiente: criticosFaltantes.length === 0, cobertura: (totales.length - faltan.length) / totales.length };
   }
 
-  return { extraerDeTexto, antiguedad, antiguedadTodas, aNumero, CRITICOS };
+  return { extraerDeTexto, antiguedad, antiguedadTodas, aNumero, suspendeTramite, CRITICOS };
 });

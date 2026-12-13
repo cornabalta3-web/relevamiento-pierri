@@ -118,7 +118,7 @@
   const tipoInmueble = t => { const s = P.normalizarTexto(t); return /^RUR/.test(s) ? 'rural' : /^U/.test(s) ? 'urbano' : null; };
   function tramiteCerrado(estado) {
     const s = P.normalizarTexto(estado);
-    return /^ANULAD/.test(s) ? 'ANULADO' : /^ARCHIVAD/.test(s) ? 'ARCHIVADO' : null;
+    return /^ANULAD/.test(s) ? 'ANULADO' : /^ARCHIVAD/.test(s) ? 'ARCHIVADO' : /^SUSPEND/.test(s) ? 'SUSPENDIDO' : null;
   }
 
   function registroDePlanilla(f, cfg, tabla, meta) {
