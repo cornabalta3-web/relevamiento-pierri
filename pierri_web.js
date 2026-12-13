@@ -1887,6 +1887,7 @@
   const MEDIR_A_LA_VEZ = 16;            // al listar, cuántos archivos se miden (tamaño y fecha) a la vez
   const MOSTRAR_PROBLEMAS = 300;        // la lista de problemas en pantalla
   const LECTURA_MAXIMA_MS = 5 * 60 * 1000;   // leer un archivo del disco, antes de que empiece a contar el minuto de pdf.js
+  const PLAZO_LISTAR_MS = 180000;      // la primera entrada al recorrer una carpeta: Chrome la lee entera antes de contestar
   const PLAZO_DISCO_MS = 20000;         // pedirle un archivo a Chrome (getFile), o sondear el disco: un disco cortado puede no contestar nunca
   const ERRORES_LECTURA = ['NotFoundError', 'NotReadableError'];
   const ERRORES_PERMISO = ['NotAllowedError', 'SecurityError'];
@@ -1911,11 +1912,12 @@
    * Con plazo: si el disco no contesta en PLAZO_DISCO_MS, es un NotReadableError (como un archivo que no se deja leer),
    * con e.plazo para distinguirlo de un error que el disco sí contestó.
    */
-  function conPlazoDisco(promesa) {
+  function conPlazoDisco(promesa, largo) {
     let t;
-    // Las pruebas lo achican (__plazoDiscoPrueba); el sitio no lo define nunca.
-    const ms = window.__plazoDiscoPrueba > 0 ? window.__plazoDiscoPrueba : PLAZO_DISCO_MS;
-    const vencido = new Promise((ok, mal) => { t = setTimeout(() => { const e = new Error('el disco no contestó'); e.name = 'NotReadableError'; e.plazo = true; mal(e); }, ms); });
+    // Las pruebas lo achican (__plazoDiscoPrueba); el sitio no lo define nunca. «largo»: la primera entrada de una carpeta,
+    // que Chrome contesta recién después de leer la carpeta entera (35.007 subcarpetas en un disco externo pasan de 20 s).
+    const ms = window.__plazoDiscoPrueba > 0 ? window.__plazoDiscoPrueba : largo ? PLAZO_LISTAR_MS : PLAZO_DISCO_MS;
+    const vencido = new Promise((ok, mal) => { t = setTimeout(() => { const e = new Error('el disco no contestó'); e.name = 'NotReadableError'; e.plazo = true; e.largo = !!largo; mal(e); }, ms); });
     return Promise.race([promesa, vencido]).finally(() => clearTimeout(t));
   }
 
@@ -2414,8 +2416,8 @@
         const recorrer = async (dir, prefijo) => {
           try {
             const it = dir.values();
-            for (;;) {
-              const r = await conPlazoDisco(it.next());
+            for (let primera = true; ; primera = false) {
+              const r = await conPlazoDisco(it.next(), primera && !prefijo);
               if (r.done) break;
               const h = r.value;
               if (h.kind === 'directory') { if (CARPETAS_DEL_SISTEMA.test(h.name)) continue; await recorrer(h, prefijo + h.name + '/'); continue; }
@@ -2519,7 +2521,7 @@
     // sus archivos (cada uno se pide por su nombre, sin listar nada); el sondeo queda para cuando no hay testigo o
     // ninguno aparece (¿el disco no está, o es otra carpeta?).
     const sondear = async () => {
-      try { await conPlazoDisco(f.handle.values().next()); }
+      try { await conPlazoDisco(f.handle.values().next(), true); }
       catch (e) {
         if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
         if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
@@ -2561,6 +2563,7 @@
       try { lista = await f.listar((que, n, de) => { DISCO.avance = { que, n, de }; avisarDisco(); }); }
       catch (e) {
         if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
+        if (e.plazo && e.largo) throw Object.assign(new Error('El disco tardó demasiado en contestar al leer la lista de carpetas: puede estar ocupado (otra tarea, el antivirus, otra pestaña) o dormido. Esperá un minuto y volvé a tocar «Seguir».'), { plazo: true });
         if (ERRORES_LECTURA.includes(e.name)) throw new Error('Se cortó la lectura de la carpeta: ¿se desconectó el disco? Conectalo y volvé a tocar.');
         throw e;
       }
