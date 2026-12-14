@@ -69,7 +69,10 @@
   const CLAVE_TOKEN = 'pierri_web_token';
   // La clave de API de Anthropic, como el token: solo en esta computadora y cifrada con la contraseña del administrador.
   const CLAVE_API = 'pierri_web_clave_api', CLAVE_MODELO = 'pierri_web_modelo';
-  const MODELOS = ['claude-haiku-4-5-20251001', 'claude-sonnet-4-6'];
+  // Haiku 5.5 es el de la lectura con IA del disco (el piloto: MODELO_PILOTO de pierri_piloto.js; Sonnet 5.5, solo para
+  // comparar en los de control, MODELO_COMPARA); el botón de los PDF
+  // cargados sigue con el que se elige en Configuración (de fábrica, Haiku 4.5).
+  const MODELOS = ['claude-haiku-4-5-20251001', 'claude-sonnet-4-6', 'claude-haiku-5-5', 'claude-sonnet-5-5'];
   const LOTE_MODELO = 15;   // resoluciones por cada guardado al completar con el modelo
   const REPO = window.PIERRI_WEB_REPO || repoDesdeDireccion();
   const RAMA_PDF = REPO.ramaPdf || 'pdf';
@@ -1878,7 +1881,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=fokppnmckkjd';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=cejfbclhboje';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -1950,7 +1953,8 @@
     m[nombre] = { k: DISCO.cambios, a: a.archivos, c: a.carpetas, p: a.preferencias, r: DISCO.registros, d: DISCO.docs, v };
     return v;
   }
-  const discoTrabajando = () => !!DISCO.corrida || DISCO.estado === 'listando';
+  // También mientras lee el piloto con IA (PIL.corrida, ver «El piloto»): una sola cosa a la vez con el disco.
+  const discoTrabajando = () => !!DISCO.corrida || DISCO.estado === 'listando' || !!PIL.corrida;
   // La revisión a ojo (ver «Revisar a ojo», más abajo): la muestra armada, la carpeta para ver páginas y lo contado.
   const REV = { firma: null, muestra: null, armando: null, fuente: null, cuentas: new Map(), fechas: new Map() };
   const respuestasRevision = () => { const r = DISCO.ajustes.revision; return r && typeof r === 'object' ? r : {}; };
@@ -2071,6 +2075,8 @@
       // La corrida en marcha: el diagnóstico o la lectura de los documentos (las dos usan el mismo candado y los mismos procesos).
       que: c ? (c.docs ? 'docs' : 'diag') : null,
       documentos: fotoDocs(),
+      // El piloto de la lectura con IA (ver «El piloto»): solo cifras.
+      piloto: fotoPiloto(),
     };
   }
   const hayPlanilla = () => !!(CACHE && CACHE.sia && (CACHE.sia.filas || []).length);
@@ -3383,7 +3389,7 @@
       desde += r.paginas || 0;
     }
     const a = DISCO.ajustes.carpeta;
-    return { mirado: regs.length > 0, partes, total: desde, conDisco: !!(DISCO.fuente || DISCO.handle),
+    return { mirado: regs.length > 0, partes, total: desde, conDisco: !!(DISCO.fuente || DISCO.handle), ia: iaDeExpediente(canon),
       sinDiscoAca: !DISCO.fuente && !DISCO.handle && !!(a && a.tipo === 'carpeta'), carpetaLista: !!(a && a.tipo === 'lista' && !DISCO.fuente) };
   }
   /**
@@ -3425,6 +3431,343 @@
       if (ERRORES_LECTURA.includes(e.name)) throw new Error('No se pudo leer del disco: ¿está conectado? Conectalo y volvé a tocar «Ver la página».');
       throw e;
     }
+  }
+
+  // ── El piloto de la lectura con IA (pierri_piloto.js; docs/DISENO_embudo_disco.md §7) ──
+  /*
+   * Unos 50 expedientes, fijos, para medir el costo real y el acierto antes de largar la corrida entera. Solo las tres
+   * clases de páginas que autorizaron por escrito la UEST y la EGG (informado el 14/12/2026): la resolución (sus páginas
+   * o la ventana final), la declaración jurada (las primeras 6 páginas con contenido, del borde y de los sin fecha) y las
+   * páginas sin texto útil del resto del expediente (hasta 12). Cada página se lee del disco en esta computadora, se dibuja
+   * con pdf.js y va como JPEG, al tope de tokens del diseño; nada más sale de acá.
+   *
+   * No pagar dos veces: antes de mandar, el pedido se anota «enviado» (cifrado con la LLD, en el ajuste «piloto» de
+   * «pierri_disco»); al volver, lo leído se anota antes que cualquier otra cosa. Lo enviado sin respuesta se manda una sola
+   * vez más. Del ajuste, al sistema (rama «disco», en el índice), juntado pedido por pedido. Se guarda solo lo que sirve
+   * para medir: las fechas, la página y el tipo, los tokens y lo que cobró la API (usage); nunca un nombre, un documento
+   * ni texto de las páginas. No cambia ningún resultado.
+   *
+   * Dos topes que no se pasan aunque algo falle: en dólares (lo cobrado más lo más que puede costar el pedido que sigue) y
+   * en pedidos cobrados. 429 y 529: se espera y se vuelve a probar, sin anotar otro envío. Sin crédito, sin límite de
+   * gasto o con la clave mala: se pausa y se dice por qué.
+   */
+  const PIL = { corrida: null, mensaje: '', error: '', plan: null, planFirma: null, calculando: null, cadena: Promise.resolve() };
+  const API_MENSAJES = 'https://api.anthropic.com/v1/messages';
+  const SIN_CLAVE_PILOTO = 'Falta la clave de API de Anthropic: cargala en Configuración («Clave de API de Anthropic»).';
+  const pilotoPrueba = () => window.__pilotoPrueba || {};   // las pruebas achican el tope y las esperas; el sitio no lo define
+  const topePiloto = () => (pilotoPrueba().tope > 0 ? pilotoPrueba().tope : window.PierriPiloto.TOPE_USD);
+  const depsPiloto = () => ({ D: window.PierriDisco, Dc: window.PierriDocumentos, P: window.PierriCore });
+  const pedidosPiloto = () => { const x = DISCO.ajustes.piloto; return x && x.pedidos && typeof x.pedidos === 'object' ? x.pedidos : {}; };
+  const usdTexto = n => 'US$ ' + (Number(n) || 0).toFixed(n > 0 && n < 0.1 ? 4 : 2).replace('.', ',');   // con Haiku 5.5, centavos de centavo
+  const RANGO_PEDIDO = { pendiente: 0, enviado: 1, falla: 2, respondido: 3 };
+  /** Los pedidos de dos lados: de cada uno, el más avanzado (respondido le gana a enviado) y, si empatan, el más reciente. */
+  function juntarPiloto(a, b) {
+    const out = { v: 1, pedidos: Object.assign({}, (a && a.pedidos) || {}) };
+    for (const [id, x] of Object.entries((b && b.pedidos) || {})) {
+      if (!x || typeof x !== 'object') continue;
+      const y = out.pedidos[id], rx = RANGO_PEDIDO[x.estado] || 0, ry = y ? RANGO_PEDIDO[y.estado] || 0 : -1;
+      if (!y || rx > ry || (rx === ry && masNuevo(x.en, y.en))) out.pedidos[id] = x;
+    }
+    return out;
+  }
+  const firmaPedidos = o => { const p = (o && o.pedidos) || {}; return JSON.stringify(Object.keys(p).sort().map(k => [k, p[k].estado, p[k].en])); };
+  /** Lo que cambia la muestra de la revisión y el resumen: los pedidos y su estado. Vacío sin piloto (no cambia lo de antes). */
+  function firmaPiloto() {
+    const p = pedidosPiloto(), ks = Object.keys(p);
+    return ks.length ? ':ia' + window.PierriDisco.fnv1a(firmaPedidos({ pedidos: p })).toString(36) : '';
+  }
+  const gastadoPiloto = () => Object.values(pedidosPiloto()).reduce((a, x) => a + (Number(x.usd) || 0), 0);
+  const cobradosPiloto = () => Object.values(pedidosPiloto()).filter(x => x.uso).length;
+  /** Una vez por pestaña, de a uno: anota un pedido sobre lo último guardado (por si otra pestaña o el sistema cambió algo). */
+  function guardarPedido(id, x) {
+    const p = PIL.cadena.then(async () => {
+      let actual = DISCO.ajustes.piloto;
+      try { const sobre = await txDisco('ajustes', 'readonly', st => st.get('piloto')); if (sobre) actual = await abrirSobreDisco('ajustes', 'piloto', sobre); }
+      catch (e) { /* se suma a lo que hay en la memoria */ }
+      const limpio = JSON.parse(JSON.stringify(Object.assign({ id, en: ahora() }, x)));
+      await guardarAjuste('piloto', { v: 1, pedidos: Object.assign({}, (actual && actual.pedidos) || {}, { [id]: limpio }) });
+    });
+    PIL.cadena = p.catch(() => {});
+    return p;
+  }
+  /** Lo que miden las instrucciones de cada clase, en tokens (aproximado: para estimar y para el tope). */
+  function tokensInstrucciones(c) {
+    const T = window.PierriTomos, i = (c && c.instrucciones) || {}, r = window.PierriDocumentos.pedidoResto();
+    const t = x => Math.ceil(String(x || '').length / 2.5) + 20;   // con el tokenizador de Haiku 5.5, que cuenta más
+    const ind = t(window.PierriPiloto.PEDIDO_INDICIOS), res = t(i.prompt_sistema) + t(i.prompt_usuario) + t(T.AGREGADO_VENTANA) + ind;
+    return { res, control: res, ddjj: t(T.PEDIDO_DDJJ.sistema) + t(T.PEDIDO_DDJJ.usuario) + ind, resto: t(r.sistema) + t(r.usuario) + ind };
+  }
+  /** La muestra del piloto sobre lo mirado (la misma mientras no cambie lo mirado ni lo pagado). */
+  async function muestraPilotoAhora(s) {
+    const pagados = Object.entries(pedidosPiloto()).filter(([, x]) => x.estado !== 'pendiente').map(([id]) => id);
+    const firma = firmaPlanPiloto(pagados);
+    if (PIL.plan && PIL.planFirma === firma) return PIL.plan;
+    let planilla = null;
+    try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
+    const m = window.PierriPiloto.muestraPiloto(registrosDelDisco(), { planilla, listado: DISCO.ajustes.listado || null, documentos: documentosAlDia(), cupos: pilotoPrueba().cupos },
+      pagados, depsPiloto());
+    PIL.plan = m; PIL.planFirma = firma; PIL.planBase = firmaBaseDisco() + (hayPlanilla() ? ':pl' : '');
+    return m;
+  }
+  /**
+   * Lo que cambia la muestra: lo mirado, la planilla y lo pagado que todavía no está en ella (lo pagado va primero; si ya
+   * está, la muestra es la misma). Así, mientras se lee, no se vuelve a armar con cada pedido.
+   */
+  function firmaPlanPiloto(pagados) {
+    const base = firmaBaseDisco() + (hayPlanilla() ? ':pl' : '');
+    const en = PIL.plan && PIL.planBase === base ? new Set(PIL.plan.items.map(it => it.id)) : null;
+    const fuera = (pagados || Object.entries(pedidosPiloto()).filter(([, x]) => x.estado !== 'pendiente').map(([id]) => id)).filter(id => !en || !en.has(id)).sort();
+    if (!fuera.length && en) return PIL.planFirma;
+    return base + ':' + window.PierriDisco.fnv1a(fuera.join('|')).toString(36);
+  }
+  /** El informe del piloto, con el criterio configurado (para comparar el resultado en las de control). */
+  function informePilotoAhora(m) {
+    const P = window.PierriCore, cfg = cfgDe(CACHE || {});
+    const ladoDe = f => { const e = P.evaluarElegibilidad(P.parseFecha(f), cfg).estado; return e === 'SIN_DATO' ? null : e; };
+    const total = (unidadesListadas() || []).length;
+    return window.PierriPiloto.informePiloto(m.items, pedidosPiloto(), { modelo: window.PierriPiloto.MODELO_PILOTO, ladoDe, elegibles: m.elegibles, paginasResto: m.paginasResto,
+      escala: total > m.expedientes ? total / Math.max(1, m.expedientes) : 1 });
+  }
+  /** Los casos del grupo J de «Revisar a ojo» (vacío sin nada leído con IA). */
+  async function casosPiloto(s) {
+    if (!Object.keys(pedidosPiloto()).length) return [];
+    const m = await muestraPilotoAhora(s);
+    return window.PierriPiloto.casosJ(m.items, pedidosPiloto(), depsPiloto(), respuestasRevision());
+  }
+  /** Los renglones del punto 17 del resumen (vacío sin nada mandado). */
+  async function lineasPiloto(s) {
+    const p = pedidosPiloto();
+    if (!Object.values(p).some(x => x.estado !== 'pendiente')) return [];
+    const m = await muestraPilotoAhora(s);
+    const revisadas = Object.keys(respuestasRevision()).some(k => k.startsWith('J|'));
+    return window.PierriPiloto.lineasInforme(informePilotoAhora(m), { revisadas });
+  }
+  /** Para el panel: cuánto del piloto se leyó, lo gastado, el tope y el informe (solo cifras). */
+  function fotoPiloto() {
+    const PP = window.PierriPiloto;
+    if (!PP || !SESION) return null;
+    // La muestra se calcula aparte (lee lo mirado entero): con la base quieta o leyendo el piloto, no mientras se mira.
+    const firma = firmaPlanPiloto();
+    if (PIL.planFirma !== firma && !PIL.calculando && DISCO.db && DISCO.registros.size && !(DISCO.corrida || DISCO.estado === 'listando')
+      && CACHE && CACHE.dek === SESION.dek && puede(SESION, 'administrar')) {
+      PIL.calculando = muestraPilotoAhora(SESION).catch(() => null).finally(() => { PIL.calculando = null; avisarDisco(true); });
+    }
+    const m = PIL.plan, P = pedidosPiloto(), k = PIL.corrida, hecho = x => !!x && (x.estado === 'respondido' || x.estado === 'falla');
+    let hechos = 0, pedHechos = 0, pedTotal = 0;
+    const por = {};
+    // Un expediente está leído cuando lo están todos sus pedidos (los de control, también con Sonnet 5.5).
+    if (m) for (const it of m.items) {
+      const c = por[it.clase] || (por[it.clase] = { expedientes: 0, paginas: 0, hechos: 0 });
+      c.expedientes++; c.paginas += it.enviar.length;
+      const ids = [it.id].concat(it.clase === 'control' ? [it.id + PP.SUFIJO_COMPARA] : []);
+      pedTotal += ids.length; pedHechos += ids.filter(id => hecho(P[id])).length;
+      if (ids.every(id => hecho(P[id]))) { hechos++; c.hechos++; }
+    }
+    const mandado = Object.values(P).some(x => x.estado !== 'pendiente');
+    return { listo: !!m, expedientes: m ? m.items.length : null, paginas: m ? m.items.reduce((a, it) => a + it.enviar.length, 0) : null, hechos, por,
+      pedidos: { hechos: pedHechos, total: pedTotal },
+      gastado: gastadoPiloto(), tope: topePiloto(), corriendo: !!k, pausando: !!(k && k.parar), mensaje: PIL.mensaje, error: PIL.error,
+      conClave: !!SESION.claveApi, informe: m && mandado ? PP.lineasInforme(informePilotoAhora(m)).map(l => l.replace(/^- /, '')) : null };
+  }
+  /** Lo que el Tablero muestra en el diálogo antes de mandar: expedientes, páginas por clase, el costo estimado y el tope. */
+  async function planPiloto() {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false)) || !DISCO.registros.size) throw new Error('Primero mirá el disco (los pasos 1 a 3).');
+    const c = await cacheDatos(s), m = await muestraPilotoAhora(s), modelo = window.PierriPiloto.MODELO_PILOTO;
+    const e = window.PierriPiloto.estimarPiloto(m.items, modelo, tokensInstrucciones(c), pedidosPiloto());
+    return Object.assign(e, { conClave: !!s.claveApi, conInstrucciones: !!(c.instrucciones && c.instrucciones.prompt_sistema), gastado: gastadoPiloto(),
+      tope: topePiloto(), elegibles: m.elegibles, nombres: window.PierriPiloto.NOMBRE_CLASE });
+  }
+  /**
+   * «Leer el piloto»: lee lo que falta de la muestra, de a un pedido. Necesita la clave de API, las instrucciones de la IA y
+   * el disco en esta computadora. Vuelve apenas arranca; lo demás se ve en el panel.
+   */
+  async function correrPiloto() {
+    const s = exigir('administrar');
+    if (PIL.corrida) throw new Error('El piloto ya está leyendo.');
+    if (discoTrabajando()) throw new Error('Hay una corrida del disco en marcha: pausala antes.');
+    if (!s.claveApi) throw new Error(SIN_CLAVE_PILOTO);
+    // El permiso primero: Chrome solo lo pide con el clic recién hecho.
+    const handle = DISCO.fuente ? DISCO.fuente.handle : DISCO.handle;
+    if (handle && !(await permisoDeLectura(handle))) throw new Error('Chrome no dio permiso para leer la carpeta. Tocá «Leer» de nuevo y elegí «Permitir».');
+    if (!(await asegurarBaseDisco(s, false)) || !DISCO.registros.size) throw new Error('Primero mirá el disco (los pasos 1 a 3).');
+    const c = await cacheDatos(s);
+    if (!c.instrucciones || !c.instrucciones.prompt_sistema) throw new Error('Faltan las instrucciones de la IA: cargalas una vez en Configuración.');
+    const modelo = window.PierriPiloto.MODELO_PILOTO;
+    if (!window.PierriPiloto.precioDe(modelo) || !window.PierriPiloto.precioDe(window.PierriPiloto.MODELO_COMPARA)) throw new Error('El modelo elegido no tiene precio en el sistema: sin poder calcular el gasto, el piloto no arranca.');
+    const soltar = await tomarCandado();
+    let arrancada = false;
+    try {
+      await alDiaDisco();
+      try { await fuenteParaVer(); }
+      catch (e) { throw new Error(String(e.message).replace(/«Ver la página»/g, '«Leer el piloto»')); }
+      const m = await muestraPilotoAhora(s), P = pedidosPiloto();
+      // Lo enviado dos veces sin respuesta no se vuelve a mandar: queda como falla (sin respuesta).
+      // Los pedidos: cada expediente con Haiku 5.5 y, los de control, enseguida también con Sonnet 5.5 (pedidosDe).
+      const todos = window.PierriPiloto.pedidosDe(m.items, modelo);
+      for (const it of todos) { const x = P[it.id]; if (x && x.estado === 'enviado' && (x.intentos || 0) >= 2) await guardarPedido(it.id, Object.assign({}, x, { estado: 'falla', falla: 'sin_respuesta' })); }
+      const P2 = pedidosPiloto();
+      const cola = todos.filter(it => { const x = P2[it.id]; return !x || x.estado === 'pendiente' || x.estado === 'enviado'; });
+      if (!cola.length) { PIL.mensaje = 'El piloto ya está leído entero: el informe está abajo.'; PIL.error = ''; avisarDisco(true); return fotoDisco(); }
+      const k = { cola, parar: false, soltar, s, c, modelo, inst: tokensInstrucciones(c) };
+      PIL.corrida = k; PIL.mensaje = ''; PIL.error = '';
+      arrancada = true;
+      pedirWakeLock();
+      k.promesa = buclePiloto(k);
+      avisarDisco(true);
+      return fotoDisco();
+    } finally { if (!arrancada) soltar(); }
+  }
+  function pausarPiloto() {
+    if (PIL.corrida) { PIL.corrida.parar = true; PIL.mensaje = 'Pausando: termina el pedido que está en curso.'; }
+    avisarDisco(true);
+    return fotoDisco();
+  }
+  async function buclePiloto(k) {
+    const PP = window.PierriPiloto;
+    let terminado = true;
+    try {
+      for (const it of k.cola) {
+        if (k.parar) { terminado = false; PIL.mensaje = 'En pausa: tocá «Seguir» para leer lo que falta.'; break; }
+        const previo = pedidosPiloto()[it.id];
+        if (previo && (previo.estado === 'respondido' || previo.estado === 'falla')) continue;
+        // Los topes, antes de mandar: lo cobrado más lo más que puede costar este pedido.
+        const gastado = gastadoPiloto(), max = PP.costoMaximo(it, it.modelo, k.inst);
+        if (gastado + max > topePiloto()) { terminado = false; PIL.error = `Se llegó al tope del piloto (${usdTexto(topePiloto())}; gastado: ${usdTexto(gastado)}): no se manda nada más.`; break; }
+        if (cobradosPiloto() >= PP.TOPE_PEDIDOS) { terminado = false; PIL.error = `Se llegó al tope de pedidos del piloto (${miles(PP.TOPE_PEDIDOS)}): no se manda nada más.`; break; }
+        let imagenes;
+        // El mismo expediente con el otro modelo, enseguida: las mismas imágenes, sin volver a leer el disco.
+        try { imagenes = k.ultimas && k.ultimas.clave === it.clave && k.ultimas.enviar === it.enviar.join() ? k.ultimas.imagenes : await imagenesPiloto(it); }
+        catch (e) { terminado = false; PIL.error = 'Se pausó: ' + String(e.message).replace(/«Ver la página»/g, '«Seguir»'); break; }
+        // Antes de mandar se anota: si se corta, se sabe que pudo haberse cobrado (se manda una sola vez más).
+        const intentos = ((previo && previo.intentos) || 0) + 1, t0 = performance.now();
+        k.ultimas = { clave: it.clave, enviar: it.enviar.join(), imagenes };
+        const base = { clase: it.clase, expediente: it.expediente, clave: it.clave, paginas: it.enviar, modelo: it.modelo, intentos, v: PP.VERSION_PILOTO, compara: !!it.compara,
+          esfuerzo: PP.ESFUERZO_PILOTO, pensamiento: PP.pensamientoDe(it) };
+        await guardarPedido(it.id, Object.assign({ estado: 'enviado' }, base));
+        let data;
+        try { data = await llamarPiloto(cuerpoPiloto(it, imagenes, k), k); }
+        catch (e) {
+          imagenes = null;
+          // El rechazo de esas páginas no se cobra y no tiene arreglo: queda como falla. Lo demás (clave, crédito, límite de
+          // gasto, Anthropic saturado) tampoco se cobró: el pedido vuelve a quedar sin mandar, y se pausa con el motivo.
+          if (e.documento) { await guardarPedido(it.id, Object.assign({ estado: 'falla', falla: 'rechazada', usd: 0 }, base)); avisarDisco(true); continue; }
+          if (e.noCobrado) await guardarPedido(it.id, Object.assign({ estado: 'pendiente' }, base, { intentos: intentos - 1 }));
+          terminado = false; PIL.error = e.texto || e.message;
+          break;
+        }
+        imagenes = null;
+        const x = PP.interpretar(it.clase, data, it, depsPiloto()), u = data.usage || {};
+        const uso = { input_tokens: u.input_tokens || 0, output_tokens: u.output_tokens || 0, cache_read_input_tokens: u.cache_read_input_tokens || 0, cache_creation_input_tokens: u.cache_creation_input_tokens || 0 };
+        await guardarPedido(it.id, Object.assign({}, base, { estado: x.falla ? 'falla' : 'respondido', falla: x.falla || undefined, lectura: x.lectura || null, util: !!x.util,
+          uso, usd: PP.costoDeUso(uso, data.model && PP.precioDe(data.model) ? data.model : it.modelo), stop: data.stop_reason || null, ms: Math.round(performance.now() - t0) }));
+        avisarDisco(true);
+      }
+      if (terminado && !k.parar) PIL.mensaje = 'Terminó el piloto: el informe está abajo y en el resumen para el chat (punto 17).';
+      else if (k.parar && !PIL.error) PIL.mensaje = 'En pausa: tocá «Seguir» para leer lo que falta.';
+    } catch (e) { PIL.error = 'El piloto se detuvo: ' + e.message; }
+    finally {
+      PIL.corrida = null;
+      try { await PIL.cadena; } catch (e) { /* ya avisado */ }
+      k.soltar(); soltarWakeLock();
+      sincronizar();
+      avisarDisco(true);
+    }
+  }
+  /** El pedido de cada clase: las imágenes, las instrucciones que le tocan y el máximo de la respuesta. */
+  function cuerpoPiloto(it, imagenes, k) {
+    const T = window.PierriTomos, PP = window.PierriPiloto, max = PP.MAX_TOKENS[it.clase];
+    // En las tres clases, al final, los indicios por requisito (PEDIDO_INDICIOS): sin decidir nada.
+    const op = { esfuerzo: PP.ESFUERZO_PILOTO, pensamiento: PP.pensamientoDe(it) }, ind = '\n\n' + PP.PEDIDO_INDICIOS;
+    if (it.clase === 'res' || it.clase === 'control') {
+      const i = k.c.instrucciones;
+      return T.cuerpoImagenes(imagenes, it.modelo, i.prompt_sistema, i.prompt_usuario + '\n\n' + T.AGREGADO_VENTANA + ind, max, op);
+    }
+    if (it.clase === 'ddjj') return T.cuerpoImagenes(imagenes, it.modelo, T.PEDIDO_DDJJ.sistema, T.PEDIDO_DDJJ.usuario + ind, max, op);
+    const r = window.PierriDocumentos.pedidoResto();
+    return T.cuerpoImagenes(imagenes, it.modelo, r.sistema, r.usuario + ind, max, op);
+  }
+  /**
+   * Las páginas del item, leídas del disco en esta computadora y dibujadas con pdf.js como JPEG, al tope de tokens del
+   * diseño (escalaImagen). Solo las de `enviar`: nada más del expediente.
+   */
+  async function imagenesPiloto(it) {
+    const lib = await pdfjs(), PP = window.PierriPiloto, out = [];
+    let doc = null, clave = null;
+    try {
+      for (const n of it.enviar) {
+        let k = 0, j = n;
+        while (k < it.rutas.length - 1 && j >= it.paginas[k]) { j -= it.paginas[k]; k++; }
+        const reg = DISCO.registros.get(it.rutas[k]);
+        if (!reg) throw new Error(NO_ESTA_EXP);
+        const r = await leerPagina(reg, j, { tengo: clave });
+        if (r.bytes) {
+          if (doc) { try { await doc.destroy(); } catch (e) { /* ya cerrado */ } doc = null; }
+          doc = await lib.getDocument({ data: r.bytes, isEvalSupported: false, verbosity: 0 }).promise; clave = r.clave;
+        }
+        const pg = await doc.getPage(r.enArchivo);
+        try {
+          const v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: PP.escalaImagen(v1.width, v1.height) });
+          const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+          await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+          const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', PP.CALIDAD_JPEG));
+          out.push(b64(new Uint8Array(await blob.arrayBuffer())));
+          cv.width = 0; cv.height = 0;
+        } finally { pg.cleanup(); }
+      }
+    } finally { if (doc) { try { await doc.destroy(); } catch (e) { /* ya cerrado */ } } }
+    return out;
+  }
+  /**
+   * El pedido a la API, con las esperas de 429 y 529 (respetando retry-after si la API lo deja leer) sin anotar otro envío.
+   * Devuelve la respuesta; si no, tira con { texto, documento?, noCobrado? }.
+   */
+  async function llamarPiloto(cuerpo, k) {
+    const T = window.PierriTomos, esperas = pilotoPrueba().esperas || [2000, 5000, 10000, 20000, 40000, 60000];
+    for (let i = 0; ; i++) {
+      let resp;
+      try { resp = await fetch(API_MENSAJES, { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, ENCABEZADOS_API(k.s.claveApi)), body: JSON.stringify(cuerpo) }); }
+      catch (e) { throw Object.assign(new Error('no hay conexión a internet'), { texto: 'Se pausó: no hay conexión a internet. Tocá «Seguir» cuando vuelva (lo que quedó a medio mandar se manda una sola vez más).' }); }
+      if (resp.ok) {
+        try { return await resp.json(); }
+        catch (e) { return { content: [], stop_reason: null, usage: null }; }   // contestó sin un JSON: cuenta como respuesta inválida
+      }
+      const m = T.motivoModelo(new Error('la API respondió ' + resp.status + ': ' + (await resp.text().catch(() => '')).slice(0, 400)));
+      if (m.grave) throw Object.assign(new Error(m.texto), { noCobrado: true, texto: `Se pausó: ${m.texto}. Revisalo en la consola de Anthropic (o la clave, en Configuración) y tocá «Seguir».` });
+      const saturada = resp.status === 429 || resp.status === 529 || resp.status >= 500;
+      if (saturada && i < esperas.length && !k.parar) {
+        const ra = Number(resp.headers.get('retry-after')), ms = Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 60000) : esperas[i];
+        PIL.mensaje = `${m.texto.replace(/; .*$/, '')}: se espera ${Math.max(1, Math.round(ms / 1000))} s y se vuelve a probar (sin pagar dos veces).`; avisarDisco(true);
+        await dormir(ms);
+        PIL.mensaje = '';
+        continue;
+      }
+      if (saturada) throw Object.assign(new Error(m.texto), { noCobrado: true, texto: `Se pausó: ${m.texto.replace(/; .*$/, '')}. Tocá «Seguir» en unos minutos.` });
+      if (m.documento) throw Object.assign(new Error(m.texto), { documento: true, texto: 'la API rechazó esas páginas' });
+      throw Object.assign(new Error(m.texto), { noCobrado: true, texto: 'Se pausó: ' + m.texto + '.' });
+    }
+  }
+  /** Para la ficha (pestaña Índice): lo leído con IA en el piloto de un expediente, con su página. Sin controlar. */
+  function iaDeExpediente(canon) {
+    const D = window.PierriDocumentos, PP = window.PierriPiloto, out = [];
+    for (const x of Object.values(pedidosPiloto())) {
+      if (!x || x.expediente !== canon || x.estado !== 'respondido' || !x.lectura) continue;
+      const L = x.lectura, primera = (x.paginas || [])[0], de = x.compara ? ' (Sonnet 5.5, para comparar)' : '';
+      // Los indicios por requisito de cada página (sin decidir nada), uno por renglón de página.
+      const porPagina = new Map();
+      for (const y of L.indicios || []) { if (!porPagina.has(y.pagina)) porPagina.set(y.pagina, []); porPagina.get(y.pagina).push(y); }
+      for (const [pagina, ys] of porPagina) out.push({ clase: x.clase, pagina, indicio: true,
+        texto: `Indicios${de}: ` + ys.map(y => `${(PP.REQUISITO[y.requisito] || {}).nombre || y.requisito} (${PP.SENTIDOS[y.sentido] || y.sentido}${y.fecha ? ', ' + String(y.fecha).split('-').reverse().join('/') : ''})`).join(' · ') });
+      if (!x.util) continue;
+      if (x.clase === 'res' || x.clase === 'control') out.push({ clase: x.clase, pagina: L.pagina != null ? L.pagina : primera, texto: `Resolución${de}: posesión desde ${L.mostrar}` });
+      else if (x.clase === 'ddjj') out.push({ clase: x.clase, pagina: L.pagina != null ? L.pagina : primera, texto: `Declaración jurada: dice poseer desde ${L.mostrar}` });
+      else for (const y of (L.paginas || []).slice(0, 12)) {
+        if (y.t === 'NO_IDENTIFICADO' && !y.f.length) continue;
+        const f = y.f[0], fe = f ? (f[1] === 'A' ? f[0].slice(0, 4) : f[1] === 'M' ? f[0].slice(5, 7) + '/' + f[0].slice(0, 4) : f[0].split('-').reverse().join('/')) : '';
+        out.push({ clase: x.clase, pagina: y.pagina, texto: D.nombreTipo(y.t) + (fe ? ', ' + fe + (D.ROLES[f[2]] ? ' (' + D.ROLES[f[2]] + ')' : '') : '') });
+      }
+    }
+    return out.sort((a, b) => a.pagina - b.pagina);
   }
 
   // ── El resumen y borrar ──
@@ -3501,7 +3844,7 @@
   /** La firma, más las respuestas de la revisión a ojo si hay alguna (cambian el punto 14 del resumen). */
   function firmaDisco() {
     const r = respuestasRevision(), n = Object.keys(r).length;
-    return firmaBaseDisco() + (n ? ':r' + n + '.' + window.PierriDisco.fnv1a(JSON.stringify(Object.keys(r).sort().map(k => [k, r[k].r, r[k].p || 0]))).toString(36) : '');
+    return firmaBaseDisco() + (n ? ':r' + n + '.' + window.PierriDisco.fnv1a(JSON.stringify(Object.keys(r).sort().map(k => [k, r[k].r, r[k].p || 0]))).toString(36) : '') + firmaPiloto();
   }
   /** Los registros que van al resumen y a la revisión a ojo: los de lo listado (o todos, si no hay nada listado). */
   function registrosDelDisco() {
@@ -3530,6 +3873,8 @@
       carpetas: DISCO.ajustes.carpetas && DISCO.ajustes.carpetas.unidades.length ? DISCO.ajustes.carpetas : null,
       equipo: (DISCO.ajustes.ultima && DISCO.ajustes.ultima.equipo) || equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0,
       revision: respuestasRevision(), documentos: documentosAlDia(), limite: limiteDelCriterio(await cacheDatos(s)),
+      // El punto 17 y el grupo J: lo leído con IA en el piloto (los renglones, solo cifras; los casos, con su página).
+      piloto: await casosPiloto(s), lineasPiloto: await lineasPiloto(s),
       // El punto 16: la cuenta se hace acá, que tiene la planilla y el criterio; al proceso van solo las cifras.
       contraPlanilla: cifrasContraPlanilla(contraPlanilla(await cacheDatos(s), regs)) };
     DISCO.avance = { que: 'resumen' }; avisarDisco(true);
@@ -3564,14 +3909,14 @@
     const s = exigir('administrar');
     if (!(await asegurarBaseDisco(s, false))) throw new Error('Todavía no se miró nada.');
     if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
-    if (REV.muestra && REV.firma === firmaBaseDisco()) return fotoRevision();
+    if (REV.muestra && REV.firma === firmaBaseDisco() + firmaPiloto()) return fotoRevision();
     if (!REV.armando) {
       REV.armando = (async () => {
-        const firma = firmaBaseDisco(), regs = registrosDelDisco();
+        const firma = firmaBaseDisco() + firmaPiloto(), regs = registrosDelDisco();
         if (!regs.length) throw new Error('Todavía no se miró ningún expediente.');
         let planilla = null;
         try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
-        const r = await enProcesoDisco({ tipo: 'revision', registros: regs, extra: { planilla, listado: DISCO.ajustes.listado || null, documentos: documentosAlDia() }, respuestas: respuestasRevision() });
+        const r = await enProcesoDisco({ tipo: 'revision', registros: regs, extra: { planilla, listado: DISCO.ajustes.listado || null, documentos: documentosAlDia(), piloto: await casosPiloto(s) }, respuestas: respuestasRevision() });
         REV.muestra = r.muestra; REV.firma = firma;
       })().finally(() => { REV.armando = null; });
     }
@@ -3590,6 +3935,8 @@
     if (!['si', 'no', 'nose'].includes(r)) throw new Error('La respuesta tiene que ser sí, no o no sé.');
     const x = { r, en: ahora() };
     // H: la respuesta es sobre la fecha que se mostró, y va con ella (solo la fecha; del texto, nada más).
+    // J: la respuesta va con lo que leyó la IA (la fecha o el tipo), por si después cambia la lectura.
+    if (c.g === 'J' && c.leido) x.f = String(c.leido).slice(0, 40);
     if (c.g === 'H') {
       const f = REV.fechas.get(id);
       if (!f) throw new Error('Primero tocá «Ver la página»: la fecha se lee del disco.');
@@ -3831,6 +4178,7 @@
   }
   /** Borra la base del disco de esta computadora y deja el panel cerrado (después se vuelve a abrir). */
   async function borrarLocal() {
+    PIL.plan = null; PIL.planFirma = null; PIL.planBase = null; PIL.mensaje = ''; PIL.error = '';
     const soltar = await tomarCandado();
     try {
       if (DISCO.db) { DISCO.db.close(); DISCO.db = null; }
@@ -3884,7 +4232,7 @@
   const RAMA_DISCO = REPO.ramaDisco || 'disco';
   const SIS_DIR = 'datos/disco/';
   const SIS_INDICE = SIS_DIR + 'indice.enc';
-  const SIS_CHICOS = ['carpeta', 'preferencias', 'ultima', 'resumen', 'revision'];   // van adentro del índice
+  const SIS_CHICOS = ['carpeta', 'preferencias', 'ultima', 'resumen', 'revision', 'piloto'];   // van adentro del índice
   const SIS_GRANDES = ['archivos', 'carpetas', 'listado'];                             // cada uno en su archivo
   // Los documentos leídos por texto: partes que solo se agregan, como las de lo mirado, en su carpeta y con su lista en el
   // índice (idx.docs). Una versión anterior del sitio que guarde en el medio conserva esa lista: no la conoce, pero
@@ -3896,6 +4244,7 @@
     cadaExpedientes: 1000,            // se guarda en el sistema cada 1.000 expedientes mirados…
     cadaMs: 5 * 60 * 1000,            // …o cada 5 minutos, lo que llegue primero; y al pausar o terminar
     respuestasMs: 8000,               // 8 segundos después de la última respuesta de la revisión: 20 seguidas, un solo guardado
+    pilotoMs: 30000,                  // lo leído con IA: 30 segundos después del último pedido (y al pausar o terminar el piloto)
     ajustesMs: 3000,                  // después de elegir la carpeta, cargar el listado o armar el resumen
     reintentosMs: [30000, 60000, 120000, 300000],   // GitHub no responde: se vuelve a probar, cada vez más espaciado
     parteCruda: 3 * 1024 * 1024,      // una parte: hasta 3 MB de JSON sin comprimir (unos 0,3 a 1 MB cifrada)
@@ -3952,6 +4301,9 @@
   }
   /** Las respuestas, para comparar sin que importe el orden. */
   const firmaRev = o => JSON.stringify(Object.keys(o && typeof o === 'object' ? o : {}).sort().map(k => [k, o[k]]));
+  // Lo que se junta caso por caso al traer y al subir: las respuestas de la revisión y lo leído con IA en el piloto.
+  const JUNTAR = { revision: juntarRevision, piloto: (a, b) => juntarPiloto(a, b) };
+  const FIRMA_JUNTAR = { revision: firmaRev, piloto: o => firmaPedidos(o) };
   const indiceVacio = extra => Object.assign({ v: 1, gen: hex(azar(8)), borrados: [], partes: [], ajustes: {}, grandes: {}, en: ahora() }, extra || {});
   /** Cifra para el sistema: JSON, gzip y AES-GCM con la llave del sistema (de la LLD); la ruta va como dato adicional. */
   async function sellarSistema(ruta, valor) {
@@ -4034,6 +4386,7 @@
   /** Un ajuste que va al sistema cambió: las respuestas, con espera corta (debounce); lo demás, enseguida. */
   function cambioParaElSistema(nombre) {
     if (nombre === 'revision') programarSistema(SUBIDA.respuestasMs, true);
+    else if (nombre === 'piloto') programarSistema(SUBIDA.pilotoMs, true);
     else if (!discoTrabajando()) programarSistema(SUBIDA.ajustesMs);
   }
   /** Trae y sube, de a una vez por pestaña. Nunca tira: los errores quedan en SISTEMA y se reintenta solo. */
@@ -4130,12 +4483,15 @@
     for (const n of SIS_CHICOS) {
       const r = idx.ajustes && idx.ajustes[n];
       if (!r) continue;
-      if (n === 'revision') {
-        const local = DISCO.ajustes.revision || {}, junto = juntarRevision(local, r.valor);
-        if (firmaRev(junto) === firmaRev(local)) continue;
-        // Si acá había respuestas que allá no están, sigue pendiente de subir.
-        const igualAlla = firmaRev(junto) === firmaRev(r.valor);
-        await guardarAjuste('revision', junto, { pend: !igualAlla, en: masNuevo(r.en, sl.en.revision) ? r.en : sl.en.revision });
+      if (JUNTAR[n]) {
+        // Las respuestas y lo leído con IA se juntan caso por caso (pedido por pedido). Mientras el piloto lee, lo suyo se
+        // deja para después: escribiría encima de lo que el piloto está anotando.
+        if (n === 'piloto' && PIL.corrida) continue;
+        const local = DISCO.ajustes[n] || {}, junto = JUNTAR[n](local, r.valor);
+        if (FIRMA_JUNTAR[n](junto) === FIRMA_JUNTAR[n](local)) continue;
+        // Si acá había algo que allá no está, sigue pendiente de subir.
+        const igualAlla = FIRMA_JUNTAR[n](junto) === FIRMA_JUNTAR[n](r.valor);
+        await guardarAjuste(n, junto, { pend: !igualAlla, en: masNuevo(r.en, sl.en[n]) ? r.en : sl.en[n] });
         cambio = true;
         continue;
       }
@@ -4163,7 +4519,7 @@
     const sl0 = sisLocal(), traidas0 = new Set(sl0.traidas), traidasD0 = new Set(sl0.traidasDocs);
     const hayNuevo = idx.partes.some(p => !traidas0.has(p.nombre)) || (idx.docs || []).some(p => !traidasD0.has(p.nombre)) || sl0.gen !== idx.gen
       || SIS_GRANDES.some(n => idx.grandes && idx.grandes[n] && masNuevo(idx.grandes[n].en, sl0.en[n]))
-      || SIS_CHICOS.some(n => { const r = idx.ajustes && idx.ajustes[n]; return r && (n === 'revision' ? firmaRev(juntarRevision(DISCO.ajustes.revision, r.valor)) !== firmaRev(DISCO.ajustes.revision) : masNuevo(r.en, sl0.en[n])); });
+      || SIS_CHICOS.some(n => { const r = idx.ajustes && idx.ajustes[n]; return r && (JUNTAR[n] ? FIRMA_JUNTAR[n](JUNTAR[n](DISCO.ajustes[n], r.valor)) !== FIRMA_JUNTAR[n](DISCO.ajustes[n]) : masNuevo(r.en, sl0.en[n])); });
     if (!hayNuevo) return idx;
     let listo;
     SISTEMA.trayendo = new Promise(ok => { listo = ok; });
@@ -4281,7 +4637,7 @@
         if (valores[n] === undefined) continue;
         if (SIS_CHICOS.includes(n)) {
           const r = idx.ajustes[n];
-          if (n === 'revision') idx.ajustes[n] = { en: r && masNuevo(r.en, ajEn[n]) ? r.en : ajEn[n], valor: juntarRevision(r && r.valor, valores[n]) };
+          if (JUNTAR[n]) idx.ajustes[n] = { en: r && masNuevo(r.en, ajEn[n]) ? r.en : ajEn[n], valor: JUNTAR[n](r && r.valor, valores[n]) };
           else if (!r || masNuevo(ajEn[n], r.en)) idx.ajustes[n] = { en: ajEn[n], valor: valores[n] };
         } else if (!idx.grandes[n] || masNuevo(ajEn[n], idx.grandes[n].en)) {
           archivos[SIS_DIR + n + '.enc'] = await sellarSistema(SIS_DIR + n + '.enc', { valor: valores[n] });
@@ -4337,7 +4693,9 @@
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
     revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision, planilla: planillaContraDisco,
-    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento };
+    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento,
+    pilotoPlan: planPiloto, pilotoCorrer: unaPorVez(correrPiloto), pilotoPausar: pausarPiloto,
+    pilotoMuestra: async () => structuredClone((await muestraPilotoAhora(exigir('administrar'))).items) };
 
   // Cerrar la pestaña con PDF leídos sin guardar, mientras se lee o se sube una tanda, o mientras se mira el disco: el navegador pregunta antes.
   window.addEventListener('beforeunload', e => { if (SESION && (hayPendiente() || OCUPADO > 0 || discoTrabajando())) { e.preventDefault(); e.returnValue = ''; } });

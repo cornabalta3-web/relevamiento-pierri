@@ -344,9 +344,18 @@
   }
 
   const MODELO_POR_DEFECTO = 'claude-haiku-4-5-20251001';
+  const MODELO_DISCO = 'claude-haiku-5-5';
+  const RE_GENERACION_5 = /^claude-(?:haiku|sonnet|opus)-5(?:-|$)|^claude-(?:fable|mythos)-/;
+  function parametrosModelo(modelo, o) {
+    if (!RE_GENERACION_5.test(String(modelo || ''))) return { temperature: 0 };
+    const x = { output_config: { effort: (o && o.esfuerzo) || 'low' } };
+    if (o && o.pensamiento === 'apagado') x.thinking = { type: /^claude-sonnet-5-5$/.test(String(modelo)) ? 'between_tools' : 'disabled' };
+    else if (o && o.pensamiento === 'adaptativo') x.thinking = { type: 'adaptive' };
+    return x;
+  }
   function cuerpoModelo(datosB64, modelo, sistema, usuario) {
     return {
-      model: modelo || MODELO_POR_DEFECTO, max_tokens: 3000, temperature: 0,
+      model: modelo || MODELO_POR_DEFECTO, max_tokens: 3000, ...parametrosModelo(modelo || MODELO_POR_DEFECTO),
       system: [{ type: 'text', text: sistema, cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: [
         { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: datosB64 } },
@@ -410,9 +419,41 @@
       Object.assign(e.posesion, posT);
     return e;
   }
+  function cuerpoImagenes(imagenes, modelo, sistema, usuario, maxTokens, opciones) {
+    const contenido = [];
+    (imagenes || []).forEach((datos, i) => {
+      contenido.push({ type: 'text', text: `Imagen ${i + 1} de ${imagenes.length}` });
+      contenido.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: datos } });
+    });
+    contenido.push({ type: 'text', text: usuario });
+    return {
+      model: modelo || MODELO_DISCO, max_tokens: maxTokens || 3000, ...parametrosModelo(modelo || MODELO_DISCO, opciones),
+      system: [{ type: 'text', text: sistema, cache_control: { type: 'ephemeral' } }],
+      messages: [{ role: 'user', content: contenido }],
+    };
+  }
+  const AGREGADO_VENTANA = 'Las imágenes son páginas consecutivas de un expediente, numeradas en el orden en que van. Pueden no ser todas de la '
+    + 'resolución: leé solo la resolución original, no una cédula ni una nota que la transcriba o la nombre. Agregá al JSON tres claves: '
+    + '"_hay_resolucion" (true o false), "_paginas_resolucion" ([primera, última], los números de imagen) y "_pagina_posesion" (el número de '
+    + 'imagen donde dice desde cuándo se posee, o null). Si en estas imágenes no está la resolución, devolvé solo {"_hay_resolucion": false}.';
+  const PEDIDO_DDJJ = Object.freeze({
+    sistema: 'Leés páginas escaneadas de un expediente administrativo de la Provincia de Córdoba, de un trámite de regularización '
+      + 'dominial. Buscás la declaración jurada de posesión que firma quien inicia el trámite. Contestás solo con un objeto JSON, sin '
+      + 'texto antes ni después, con estas claves: "hay_declaracion" (true o false); "pagina" (el número de imagen donde está, o null); '
+      + '"fecha_posesion" (desde cuándo dice poseer quien declara: aaaa-mm-dd, o aaaa si solo dice el año; null si no lo dice); '
+      + '"antiguedad_anios" y "antiguedad_meses" (si en vez de una fecha declara una antigüedad; si no, null); "fecha_declaracion" '
+      + '(la fecha de la declaración, aaaa-mm-dd, o null); "antecesor_desde" (si menciona la posesión de un antecesor, cedente o '
+      + 'causante, desde cuándo, aaaa-mm-dd o aaaa; si no, null). En "fecha_posesion" va solo lo que declara la propia persona: lo del '
+      + 'antecesor va aparte y no se suma. No copies nombres, números de documento, domicilios ni ningún otro texto de las páginas.',
+    usuario: 'Estas son las primeras páginas del expediente. Contestá con el JSON pedido.',
+  });
+
   function nombreControlDe(r) { return r.tomo ? (r.tomo.expedienteVisto ? `documento_${r.tomo.expedienteVisto.replace('/', '-')}_tomo.pdf` : r.archivo) : r.archivo; }
 
   return { textoDeItems, MODELO_POR_DEFECTO, cuerpoModelo, respuestaModelo, tokensDe, motivoModelo, fusionar, nombreControlDe,
+    cuerpoImagenes, parametrosModelo, MODELO_DISCO,
+    AGREGADO_VENTANA,
+    PEDIDO_DDJJ,
     RE_INICIO, RE_EXP, RE_EXP_TEMPRANO, RE_FIN, RE_FIN_FUERTE, RE_RESOLUTIVA, RE_ORDEN_INSCRIPCION, RE_ORDENAR,
     puntajeResolucion, esTomo, expedienteDelNombre, cortarTomo, mejorDe, unaPorExpediente,
     unidadesDe, leerTexto, registroBase, registroPorTexto, registroIncompleto,
