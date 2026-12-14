@@ -864,6 +864,14 @@
     }
     return todo ? 'todo' : soloMuestra && muestraEntera ? 'muestra' : 'parcial';
   }
+  const intentado = (reg, archivo) => yaMirado(reg, archivo) || !!(reg && reg.estado === 'falla' && reg.v === VERSION_REGLAS);
+  function modoDelResumen(unidades, registroDe, rutasMuestra) {
+    const l = unidades || [];
+    const modo = modoResumen(l.map(x => x.ruta), ruta => !!registroDe(ruta), rutasMuestra);
+    let porVolver = 0;
+    for (const x of l) { const r = registroDe(x.ruta); if (r && !intentado(r, x)) porVolver++; }
+    return { modo, porVolver };
+  }
   function resumenDiagnostico(registros, extra) {
     const E = extra || {}, L = [];
     const R = cruzarAlArmar(registros || [], E);
@@ -884,7 +892,8 @@
     linea(`Reglas: ${VERSION_REGLAS} · ` + (E.modo === 'muestra' ? `muestra rápida: ${exps(R.length, R)} de ${miles(total)}`
       : parcial ? `una parte del disco, en el orden de las carpetas (no es una muestra al azar): ${exps(R.length, R)} de ${miles(total)}`
         + (conMuestra ? ` · las proyecciones salen de la muestra rápida, mirada entera: ${miles(RM.length)} expedientes al azar` : '')
-        : `todo el disco: ${exps(R.length, R)}`));
+        : `todo el disco: ${exps(R.length, R)}`)
+      + (E.porVolver > 0 ? ` · ${miles(E.porVolver)} por volver a mirar con las reglas nuevas` : ''));
 
     titulo('1. Equipo');
     const eq = E.equipo || {};
@@ -1424,7 +1433,7 @@
   return { perfilarPdf, diagnosticarPdf, diagnosticarCarpeta, paginasDe, unidadesDe, infoPaginas, ordenarPaginas, compararPaginas,
     caraDe, esArchivoDeCarpeta, firmaCarpeta, empaquetarPaginas, desempaquetarPaginas, porExpediente, situacion,
     resumenDiagnostico, controlResumen, leerListadoSipo, buscadorListado, elegirMuestra, mascaraNombre, fnv1a, familiaDe,
-    modoResumen, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
+    modoResumen, modoDelResumen, intentado, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
     muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento, preguntaFecha, respuestaDe,
     ddjjDe, paginaDdjj, fechaPosesion, fechaDeLectura, fechaDeRegistro, posesionesLeidas, lineasContraPlanilla, elegirResolucion,
     fechaEnTexto, miles, dec, huellaDe, yaMirado, vigente, hEvaluable,

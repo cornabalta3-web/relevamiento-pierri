@@ -1878,7 +1878,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=npifbcngbpin';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=fokppnmckkjd';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -2002,7 +2002,7 @@
     return { archivos: a.length + enCarpetas, pdfs: a.filter(esPdf).length + enCarpetas };
   }
   /** Si el archivo ya se intentó con estas reglas: mirado, o anotado como que no se pudo mirar. */
-  const intentadoDisco = x => { const r = DISCO.registros.get(x.ruta); return window.PierriDisco.yaMirado(r, x) || !!(r && r.estado === 'falla' && r.v === window.PierriDisco.VERSION_REGLAS); };
+  const intentadoDisco = x => window.PierriDisco.intentado(DISCO.registros.get(x.ruta), x);
   const procesosRapido = () => Math.max(1, Math.min((Number(navigator.hardwareConcurrency) || 2) - 1, PROCESOS_MAXIMOS));
   /** Lo que el Tablero necesita para dibujar el panel. Las rutas van solo en la lista de problemas. */
   function fotoDisco() {
@@ -2433,6 +2433,8 @@
                   catch (e) {
                     entradas.length = nE;
                     for (const k of [...carpetas.keys()]) if (!claves.has(k)) carpetas.delete(k);
+                    // Tres plazos seguidos en la misma carpeta: el disco se colgó (e.colgado), no tardó una vez.
+                    if (e.plazo && intento >= INTENTOS_SUBCARPETA) e.colgado = true;
                     if (!e.plazo || intento >= INTENTOS_SUBCARPETA) throw e;
                   }
                 }
@@ -2453,7 +2455,7 @@
         // no contesta en 20 segundos, se sondea el disco con uno ya medido: si tampoco contesta, se corta enseguida, sin
         // esperar el plazo de cada uno de los 35.007.
         const out = new Array(entradas.length);
-        let i = 0, n = 0, sinMedir = 0, ultimoMedido = null, sondeo = null, cortado = null, cortar;
+        let i = 0, n = 0, sinMedir = 0, sinMedirPlazo = 0, ultimoMedido = null, sondeo = null, cortado = null, cortar;
         const corte = new Promise((ok, mal) => { cortar = mal; });
         const responde = () => sondeo || (sondeo = (ultimoMedido ? conPlazoDisco(ultimoMedido.getFile()).then(() => true, () => false) : Promise.resolve(false))
           .then(v => { sondeo = null; return v; }));
@@ -2463,8 +2465,9 @@
             let f = null;
             try { f = await conPlazoDisco(e.h.getFile()); ultimoMedido = e.h; }
             catch (err) {
-              sinMedir++;
-              if (err.plazo && !cortado && !(await responde())) { cortado = err; cortar(err); return; }
+              sinMedir++; if (err.plazo) sinMedirPlazo++;
+              // Tampoco contesta uno ya medido: el disco se colgó (e.colgado), no tardó una vez.
+              if (err.plazo && !cortado && !(await responde())) { err.colgado = true; cortado = err; cortar(err); return; }
             }
             if (cortado) return;
             out[k] = { ruta: e.ruta, tamano: f ? f.size : null, fechaMod: f ? f.lastModified : null, obtener: () => e.h.getFile() };
@@ -2472,7 +2475,8 @@
           }
         }));
         await Promise.race([medir, corte]);
-        if (sinMedir >= 3 && sinMedir > entradas.length / 2) { const e = new Error('casi ningún archivo se pudo medir'); e.name = 'NotReadableError'; throw e; }
+        // Si todos los que no se midieron fueron por el plazo (y el disco contestó cada vez), tardó: no se cortó.
+        if (sinMedir >= 3 && sinMedir > entradas.length / 2) { const e = new Error('casi ningún archivo se pudo medir'); e.name = 'NotReadableError'; e.plazo = sinMedirPlazo === sinMedir; throw e; }
         out.salteadas = salteadas;
         out.carpetas = [...carpetas].map(([ruta, c]) => carpetaDePaginas(ruta, c.dir, c.nombres));
         return out;
@@ -2518,6 +2522,7 @@
   // El plazo vencido (e.plazo) no es «no está»: el disco está conectado pero no contestó a tiempo, casi siempre porque
   // está ocupado (otra tarea que lo recorre, acá o en otra pestaña) o dormido. Volver a tocar al rato alcanza.
   const DISCO_TARDO = 'El disco tardó en contestar: puede estar ocupado con otra tarea (por ejemplo, «Mirar lo que cambió», en esta pestaña o en otra) o dormido. Esperá a que termine, o tocá «Pausar» si está mirando, y volvé a tocar.';
+  const DISCO_TARDO_LISTA = 'El disco tardó en contestar al leer la carpeta: puede estar ocupado (otra tarea, el antivirus, otra pestaña) o dormido. Esperá un minuto y volvé a tocar.';
   const NO_PUDE_COMPROBAR = 'No pude leer algunos archivos de la carpeta para reconocerla: ¿está bien conectado el disco? Volvé a tocar «Seguir».';
   /**
    * El testigo: con más de la mitad que coincide (ruta y tamaño), es la misma carpeta; con más de la mitad que no está o
@@ -2608,6 +2613,8 @@
       catch (e) {
         if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Seguir» y elegí «Permitir».');
         if (e.plazo && e.largo) throw Object.assign(new Error('El disco tardó demasiado en contestar al leer la lista de carpetas: puede estar ocupado (otra tarea, el antivirus, otra pestaña) o dormido. Esperá un minuto y volvé a tocar «Seguir».'), { plazo: true });
+        // Un plazo vencido suelto es el disco ocupado o dormido, no cortado; colgado del todo (e.colgado), sí se avisa que se cortó.
+        if (e.plazo && !e.colgado) throw Object.assign(new Error(DISCO_TARDO_LISTA), { plazo: true });
         if (ERRORES_LECTURA.includes(e.name)) throw new Error('Se cortó la lectura de la carpeta: ¿se desconectó el disco? Conectalo y volvé a tocar.');
         throw e;
       }
@@ -3414,6 +3421,7 @@
     try { return Object.assign(await leerPagina(reg, n, o), { pagina: n + 1, total: reg.paginas }); }
     catch (e) {
       if (ERRORES_PERMISO.includes(e.name)) throw new Error('Chrome no da permiso para leer la carpeta: tocá «Ver la página» de nuevo y elegí «Permitir».');
+      if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
       if (ERRORES_LECTURA.includes(e.name)) throw new Error('No se pudo leer del disco: ¿está conectado? Conectalo y volvé a tocar «Ver la página».');
       throw e;
     }
@@ -3505,18 +3513,20 @@
     const arch = DISCO.ajustes.archivos || [], unidades = unidadesListadas() || [];
     const regs = registrosDelDisco();
     if (!regs.length) throw new Error('Todavía no se miró ningún PDF.');
-    // Todo el disco: cada expediente tiene su registro con estas reglas, también los que no se pudieron leer (eso no es una
-    // muestra). Si no, 'muestra' solo si se intentó la muestra rápida entera y nada más; lo cortado a mitad de camino es 'parcial'.
+    // Todo el disco: cada expediente tiene su registro, también los que no se pudieron leer (eso no es una muestra), y
+    // también lo mirado con reglas anteriores que hay que volver a mirar: está mirado, y el encabezado dice cuántos son
+    // (porVolver). Si no, 'muestra' solo si se intentó la muestra rápida entera y nada más; lo cortado a mitad de camino
+    // (lo que falta mirar por primera vez) es 'parcial'.
     const listados = unidades;
     const m = listados.length ? muestraDe(listados) : null;
-    const modo = window.PierriDisco.modoResumen(listados.map(x => x.ruta), ruta => intentadoDisco(entradaListada(ruta) || { ruta }), m);
+    const { modo, porVolver } = window.PierriDisco.modoDelResumen(listados, ruta => DISCO.registros.get(ruta), m);
     // Lo cortado de «Todo el disco» con la muestra rápida intentada entera (la misma condición que fotoDisco: alAzar):
     // las horas y el costo se proyectan con la muestra, que es al azar, como en el panel.
     const deMuestra = m ? listados.filter(x => m.has(x.ruta)) : [];
     const muestra = modo === 'parcial' && deMuestra.length && deMuestra.every(intentadoDisco) ? deMuestra.map(x => x.ruta) : null;
     let planilla = null;
     try { planilla = await planillaDisco(s); } catch (e) { planilla = null; }
-    const extra = { modo, muestra, totalExpedientes: unidades.length || regs.length, archivos: arch.map(x => ({ ruta: x.ruta, tamano: x.tamano })),
+    const extra = { modo, muestra, porVolver, totalExpedientes: unidades.length || regs.length, archivos: arch.map(x => ({ ruta: x.ruta, tamano: x.tamano })),
       carpetas: DISCO.ajustes.carpetas && DISCO.ajustes.carpetas.unidades.length ? DISCO.ajustes.carpetas : null,
       equipo: (DISCO.ajustes.ultima && DISCO.ajustes.ultima.equipo) || equipoDisco(), planilla, listado: DISCO.ajustes.listado || null, salteadas: (DISCO.ajustes.carpeta && DISCO.ajustes.carpeta.salteadas) || 0,
       revision: respuestasRevision(), documentos: documentosAlDia(), limite: limiteDelCriterio(await cacheDatos(s)),
@@ -3752,7 +3762,13 @@
       if (!reg.archivos_mal && primeras.length === A.nombres.length && primeras[0] === 0) {
         i = primeras.filter(x => x <= j).length - 1; enArchivo = j - primeras[i];
       } else {
-        const cuentas = await cuentasDePaginas(reg, A);
+        let cuentas;
+        try { cuentas = await cuentasDePaginas(reg, A); }
+        catch (e) {
+          if (e.plazo) throw Object.assign(new Error(DISCO_TARDO), { plazo: true });
+          if (ERRORES_LECTURA.includes(e.name)) throw new Error('No se pudo leer del disco: ¿está conectado? Conectalo y volvé a tocar «Ver la página».');
+          throw e;
+        }
         let acum = 0; i = -1;
         for (let x = 0; x < cuentas.length; x++) { if (j < acum + cuentas[x]) { i = x; enArchivo = j - acum; break; } acum += cuentas[x]; }
         if (i < 0) throw new Error('No encuentro esa página en los archivos del expediente: tocá «Mirar lo que cambió» y volvé a revisarlo.');

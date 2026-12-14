@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-AFyuO29Fo3JceZwljNzX8sYYuyNiaHedceCoq5wLLfk=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-wSookFkDc4AXTomu5Mpkp1pqEJKkaok28WSCrYxLZ+U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-AFyuO29Fo3JceZwljNzX8sYYuyNiaHedceCoq5wLLfk=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-OCeb/IlZMcLUaAhLCixeDQhhEZwbJd9MB3bCi/8Vxuc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2956,9 +2956,9 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_tomos.js?v=fbpjnffdgklh"></script>
 <script src="pierri_base.js?v=jdiefpgcmkfp"></script>
 <script src="pierri_sia.js?v=eedilchkdbkd"></script>
-<script src="pierri_disco.js?v=nheidpipcece"></script>
+<script src="pierri_disco.js?v=elfkocmhajic"></script>
 <script src="pierri_documentos.js?v=ajiopdfhmjfm"></script>
-<script src="pierri_web.js?v=mennoahnlenb"></script>
+<script src="pierri_web.js?v=cpbjpikfgncl"></script>
 <script>
 (function(){
 'use strict';
@@ -5556,6 +5556,8 @@ function ubicarControles(mudados){
  * con la leyenda debajo en cifras. Cada tarjeta abre su lista en Expedientes.
  */
 const ICO_RES = { e: 'listo', n: 'no', s: 'sinfecha' };
+/** De qué es la base del porcentaje de las tarjetas (el cartel de cada una). */
+const BASE_RESUMEN = 'La base del porcentaje: elegibles, no elegibles y sin fecha; no cuenta los anulados, archivados ni suspendidos';
 function pintarRespuesta(o, M, nPlan){
   const T = o.T, tot = k => totResumen(T[k]), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   if(!M){
@@ -5569,10 +5571,11 @@ function pintarRespuesta(o, M, nPlan){
   const leyenda = (x, c) => [[x.controlado, 'ctrl', 'controlado', 'controlados'], [x.leido, 'lei', 'leído', 'leídos'], [x.sinLeer, 'sinleer', 'con el PDF sin leer', 'con el PDF sin leer'],
     [x.estimado, 'est', 'estimado', 'estimados']].filter(([n]) => n).map(([n, k, u, v]) => `<span><i class="rs-sw ${k}" aria-hidden="true"></i>${plural(n, u, v)}</span>`).join('');
   const tarjeta = ([k, nombre, c]) => { const n = tot(k), x = T[k];
-    const base = c === 'e' ? `${pct(n, M)} % de ${miles(M)} que se pueden evaluar` : `${pct(n, M)} % de ${miles(M)}`;
+    // La base son los tres resultados: los sin fecha no se pueden evaluar, así que no es «de los que se pueden evaluar».
+    const base = c === 'e' ? `${pct(n, M)} % de ${plural(M, 'expediente', 'expedientes')}` : `${pct(n, M)} % de ${miles(M)}`;
     const dice = `${nombre}: ${miles(n)}${n ? ` (${partesCerteza(x)})` : ''}`;
     // El cartel dice de qué está hecha la cifra: lo estimado nunca pasa por firme, tampoco en No elegibles y Sin fecha.
-    return `<a href="#" class="rs-cifra rs-tarjeta rs-c-${c}" data-lista="${k}" title="${miles(n)} de ${miles(M)} (${pct(n, M)} %)${n ? ': ' + partesCerteza(x) : ''}. Ver cuáles son en Expedientes">`
+    return `<a href="#" class="rs-cifra rs-tarjeta rs-c-${c}" data-lista="${k}" title="${miles(n)} de ${miles(M)} (${pct(n, M)} %)${n ? ': ' + partesCerteza(x) : ''}. ${BASE_RESUMEN}. Ver cuáles son en Expedientes">`
       + `<span class="rs-rot"><span class="rs-ic" aria-hidden="true">${ico(ICO_RES[c])}</span>${nombre}${c === 'e' && estE ? ' <span class="tag p-est" title="La cifra suma lo estimado con la planilla de trámites: de esos no se leyó la resolución">incluye estimados</span>' : ''}</span>`
       + `<span class="rs-n">${miles(n)}</span><span class="rs-pct">${base}</span>`
       + `<span class="rs-barra" role="img" aria-label="${dice}.">${n ? `<span class="rs-g rs-c-${c}" style="flex:${n} 1 0">${tramo(x.controlado, 'ctrl', `${nombre}, controlados`)}${tramo(x.leido, 'lei', `${nombre}, leídos sin controlar`)}${tramo(x.sinLeer, 'sinleer', `${nombre}, con el PDF sin leer (el texto no alcanzó)`)}${tramo(x.estimado, 'est', `${nombre}, estimados con la planilla`)}</span>` : ''}</span>`
