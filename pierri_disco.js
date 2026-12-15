@@ -4,10 +4,11 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_REGLAS = 'disco-6';
+  const VERSION_REGLAS = 'disco-7';
   const SIGUEN_VALIENDO = Object.freeze({
-    'disco-5': reg => !reg.resolucion,
-    'disco-4': reg => !reg.resolucion,
+    'disco-6': reg => !puedeSerEmplazado(reg) && !(reg.resolucion && !reg.resolucion.ordena),
+    'disco-5': reg => !reg.resolucion && !puedeSerEmplazado(reg),
+    'disco-4': reg => !reg.resolucion && !puedeSerEmplazado(reg),
   });
   const vigente = reg => !!reg && (reg.v === VERSION_REGLAS || (Object.prototype.hasOwnProperty.call(SIGUEN_VALIENDO, reg.v) && SIGUEN_VALIENDO[reg.v](reg)));
   const EN_BLANCO_PROPORCION = 0.3;      // una página sin texto útil cuya imagen pesa menos que esto × la mediana del archivo
@@ -163,8 +164,9 @@
       dv.setUint16(o + 9, tope(p.imgAncho, 65535), true); dv.setUint16(o + 11, tope(p.imgAlto, 65535), true);
       dv.setUint32(o + 13, tope(p.imgBytes, 4294967295), true);
       dv.setUint16(o + 17, tope(p.ppp, 65535), true);
-      u8[o + 19] = (tope(p.marcas, 127)) | (p.error ? 128 : 0);
-      u8[o + 20] = Math.max(0, LADOS.indexOf(p.lado || null)) | (p.primera ? 4 : 0);
+      const mk = tope(p.marcas, 255);
+      u8[o + 19] = (mk & 127) | (p.error ? 128 : 0);
+      u8[o + 20] = Math.max(0, LADOS.indexOf(p.lado || null)) | (p.primera ? 4 : 0) | (mk & MK.EMPLAZA ? 8 : 0);
     });
     return u8;
   }
@@ -176,7 +178,7 @@
         clase: CLASES[(b4 >> 4) & 3], enBlanco: !!(b4 & 64), sinPerfil: !!(b4 & 128), caracteres: dv.getUint16(o + 5, true),
         imagenes: u8[o + 7], filtro: FILTROS[b8 & 7] || null, color: COLORES[(b8 >> 3) & 3] || null, bpc: BPC[(b8 >> 5) & 7] || null,
         imgAncho: dv.getUint16(o + 9, true), imgAlto: dv.getUint16(o + 11, true), imgBytes: dv.getUint32(o + 13, true),
-        ppp: dv.getUint16(o + 17, true), marcas: u8[o + 19] & 127, error: !!(u8[o + 19] & 128),
+        ppp: dv.getUint16(o + 17, true), marcas: (u8[o + 19] & 127) | (paso > 20 && u8[o + 20] & 8 ? MK.EMPLAZA : 0), error: !!(u8[o + 19] & 128),
         lado: paso > 20 ? LADOS[u8[o + 20] & 3] || null : null, primera: paso > 20 ? !!(u8[o + 20] & 4) : false });
     }
     return out;
@@ -187,7 +189,7 @@
       : reg.tamano === archivo.tamano && (reg.fechaMod == null ? archivo.fechaMod == null : reg.fechaMod === archivo.fechaMod)));
   const conContenido = p => (p.clase !== 'VACIA' || p.sinPerfil) && !p.enBlanco;
 
-  const MK = Object.freeze({ INICIO: 1, DISPOSITIVA: 2, FIN: 4, ORDENA: 8, CEDULA: 16, DDJJ: 32 });
+  const MK = Object.freeze({ INICIO: 1, DISPOSITIVA: 2, FIN: 4, ORDENA: 8, CEDULA: 16, DDJJ: 32, EMPLAZA: 128 });
   const NO_ES_DDJJ = MK.INICIO | MK.DISPOSITIVA | MK.ORDENA | MK.CEDULA;
   const BLOQUE_MAX_PAGINAS = 10;
   function paginaDdjj(marcas, rangos) {
@@ -622,6 +624,7 @@
         g.resolucion = Object.assign({}, r, { archivo: elegido, fin: r.fin + despues, k: r.k + despues });
       }
       g.situacion = situacion(g);
+      g.emplazado = ok.length === archivos.length ? emplazadoEn(ok) : null;
       out.push(g);
     }
     return out.sort((a, b) => compararRutas(a.archivos[0].ruta, b.archivos[0].ruta));
@@ -650,6 +653,44 @@
       else sinGuardar++;
     }
     return { lecturas, sinGuardar };
+  }
+  function puedeSerEmplazado(reg) {
+    if (!reg || reg.estado !== 'ok' || (reg.resolucion && reg.resolucion.ordena)) return false;
+    const pags = paginasDe(reg);
+    for (let i = pags.length - 1; i >= 0; i--) if (conContenido(pags[i])) return pags[i].calidad === 2 && !pags[i].error;
+    return false;
+  }
+  function emplazadoEn(registros) {
+    const lista = (registros || []).slice().sort((a, b) => compararRutas(a.ruta, b.ruta));
+    if (!lista.length || lista.some(r => r.estado !== 'ok' || r.archivos_mal)) return null;
+    if (lista.some(r => r.resolucion && r.resolucion.ordena)) return null;
+    const todas = [];
+    lista.forEach((r, k) => paginasDe(r).forEach((p, i) => todas.push({ k, i, p })));
+    let ultima = -1, e = -1;
+    for (let j = todas.length - 1; j >= 0 && ultima < 0; j--) if (conContenido(todas[j].p)) ultima = j;
+    for (let j = ultima; j >= 0 && e < 0; j--) if (todas[j].p.marcas & MK.EMPLAZA) e = j;
+    if (e < 0) return null;
+    for (let j = e + 1; j <= ultima; j++) {
+      const p = todas[j].p;
+      if (!conContenido(p)) continue;
+      if (p.calidad !== 2 || p.error || !(p.marcas & MK.CEDULA) || (p.marcas & (MK.INICIO | MK.DISPOSITIVA | MK.ORDENA))) return null;
+    }
+    const x = todas[e];
+    return { ruta: lista[x.k].ruta, archivo: x.k, pagina: x.i, global: e };
+  }
+  function emplazadosDe(registros) {
+    const mapa = new Map();
+    for (const r of registros || []) {
+      if (!r || !r.expediente) continue;
+      if (!mapa.has(r.expediente)) mapa.set(r.expediente, []);
+      mapa.get(r.expediente).push(r);
+    }
+    const out = [];
+    for (const [expediente, lista] of mapa) {
+      const e = emplazadoEn(lista);
+      if (e) out.push({ expediente, ruta: e.ruta, pagina: e.pagina, global: e.global });
+    }
+    return out.sort((a, b) => compararRutas(a.expediente, b.expediente));
   }
   function situacion(g) {
     if (!g.ok) return 'no_abre';
@@ -1114,6 +1155,9 @@
         + ` (no están en la planilla: ${miles(encontradas.filter(g => grupoDe(g.planilla) === 'no_esta').length)})`);
     }
     linea(`- Lectura por reglas: completa ${miles(sit.get('leida') || 0)} · incompleta ${miles(sit.get('incompleta') || 0)} · ordena la inscripción: ${miles(encontradas.filter(g => g.resolucion.ordena).length)}`);
+    const emp = grupos.filter(g => g.emplazado);
+    linea(`- Emplazados sin respuesta (el último acto con contenido es un emplazamiento bajo apercibimiento de archivo, sin nada después; contexto, se evalúan igual): ${miles(emp.length)}`
+      + (E.planilla || R.some(r => r.planilla !== undefined) ? ` · de ellos, con resolución según la planilla: ${miles(emp.filter(g => grupoDe(g.planilla) === 'con_resolucion').length)}` : ''));
     const fines = encontradas.map(g => g.resolucion.fin);
     const tramosFin = [[0, 2, '0 a 2'], [3, 5, '3 a 5'], [6, 8, '6 a 8'], [9, 15, '9 a 15'], [16, Infinity, '16 o más']];
     const enMedio = encontradas.filter(g => g.resolucion.k > g.paginas_llenas / 2).length;
@@ -1238,7 +1282,7 @@
     return out;
   }
 
-  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5, G: 10, H: 15, I: 10, J: 10 };
+  const CUPOS_REVISION = { A: 15, B: 15, C: 5, D: 15, E: 10, F: 5, G: 10, H: 15, I: 10, J: 10, K: 10 };
   const GRUPOS_REVISION = [
     { g: 'A', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y la planilla no la registra' },
     { g: 'B', tema: 'resolucion', tipo: 'pagina', titulo: 'Resolución encontrada, y no tiene el número ni la fecha que trae la planilla' },
@@ -1250,6 +1294,7 @@
     { g: 'H', tema: 'fecha', tipo: 'pagina', titulo: 'La fecha de posesión que leyó el texto, en la resolución leída entera' },
     { g: 'I', tema: 'suspension', tipo: 'pagina', titulo: 'Resolución de suspensión, según el texto' },
     { g: 'J', tema: 'ia', tipo: 'pagina', titulo: 'Lectura con IA del piloto: ¿es la que dice la página?' },
+    { g: 'K', tema: 'emplazamiento', tipo: 'pagina', titulo: 'Emplazado, sin respuesta: el último acto es un emplazamiento bajo apercibimiento de archivo' },
   ];
   const TIPOS_SIN_POSESION = ['SUSPENDE', 'DESESTIMA', 'CANCELA', 'TRAMITE', 'CEDULA'];
   const hEvaluable = r => !!r && r.lectura === 'completa'
@@ -1267,6 +1312,7 @@
     if (gr === 'con_resolucion' && g.situacion === 'no_aparece_todo_con_texto') out.push('F');
     if (hEvaluable(r)) out.push('H');
     if (r && r.tipo === 'SUSPENDE') out.push('I');
+    if (g.emplazado) out.push('K');
     return out;
   }
   const respuestaValida = x => !!(x && RESPUESTAS_REVISION.includes(x.r));
@@ -1309,6 +1355,7 @@
         const c = { id: k + '|' + clave, g: k, expediente: g.expediente || null, rutas: ok.map(r => r.ruta), paginas, total, desde: null, hasta: null, orden };
         const r = g.resolucion;
         if ('ABCHI'.includes(k)) { c.desde = antes[r.archivo] + r.desde; c.hasta = antes[r.archivo] + r.hasta; }
+        if (k === 'K') c.desde = c.hasta = antes[g.emplazado.archivo] + g.emplazado.pagina;
         if (k === 'H' && r.posesion) { c.posesion = datosPosesion(r.posesion); c.paginaFecha = Number.isInteger(r.posesion.pagina) ? antes[r.archivo] + r.posesion.pagina : null; }
         if (k === 'D') {
           c.desde = c.hasta = antes[g.ddjj.archivo] + g.ddjj.pagina;
@@ -1341,6 +1388,7 @@
           : def.tema === 'ia' ? c.preguntaIA || '¿La lectura con IA es la que dice la página?'
           : def.tema === 'fecha' ? preguntaFecha(null)
           : def.tema === 'suspension' ? (c.hasta > c.desde ? '¿Estas páginas son una resolución que suspende el trámite?' : '¿Esta página es una resolución que suspende el trámite?')
+          : def.tema === 'emplazamiento' ? '¿El último acto es un emplazamiento sin respuesta?'
           : def.tema === 'ddjj' ? '¿Esta página es la declaración jurada?' : c.hasta > c.desde ? '¿Estas páginas son la resolución?' : '¿Esta página es la resolución?';
         casos.push(c);
       }
@@ -1450,6 +1498,7 @@
     modoResumen, modoDelResumen, intentado, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
     muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento, preguntaFecha, respuestaDe,
     ddjjDe, paginaDdjj, fechaPosesion, fechaDeLectura, fechaDeRegistro, posesionesLeidas, lineasContraPlanilla, elegirResolucion,
+    emplazadoEn, emplazadosDe, puedeSerEmplazado,
     fechaEnTexto, miles, dec, huellaDe, yaMirado, vigente, hEvaluable,
     VERSION_REGLAS,
     EN_BLANCO_PROPORCION,

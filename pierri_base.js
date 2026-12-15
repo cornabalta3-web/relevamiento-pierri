@@ -125,7 +125,7 @@
     for (const r of registros) { if (!r.derivado || !r.derivado.expediente || r.error) continue; if (!porExp.has(r.derivado.expediente)) porExp.set(r.derivado.expediente, []); porExp.get(r.derivado.expediente).push(r); }
     let n = 0;
     for (const lista of porExp.values()) {
-      lista.sort((a, b) => String(b.derivado.resolucion_fecha || '').localeCompare(String(a.derivado.resolucion_fecha || '')) || String(b.cargado_en || '').localeCompare(String(a.cargado_en || '')));
+      PierriCore.ordenarDelExpediente(lista);   // primero la que fija la posesión; del mismo lado, la más nueva
       lista.forEach((r, i) => { const antes = !!r.repetido_de; r.repetido_de = i === 0 ? null : lista[0].archivo; if (antes !== !!r.repetido_de) n++; });
     }
     return n;

@@ -117,7 +117,7 @@
     return esTextoUtil(t) ? 2 : 1;
   }
 
-  const MARCAS = Object.freeze({ INICIO: 1, DISPOSITIVA: 2, FIN: 4, ORDENA: 8, CEDULA: 16, DDJJ: 32, DOC_FECHA: 64 });
+  const MARCAS = Object.freeze({ INICIO: 1, DISPOSITIVA: 2, FIN: 4, ORDENA: 8, CEDULA: 16, DDJJ: 32, DOC_FECHA: 64, EMPLAZA: 128 });
   function nombresMarcas(bits) { return Object.keys(MARCAS).filter(k => bits & MARCAS[k]); }
 
   const N_DE = '(?:N\\s*[°ºoO]\\.?|N[Rr][Oo]\\.?|N\\.|N[UuÚú][Mm][Ee][Rr][Oo])';
@@ -212,12 +212,18 @@
     if (ic.cedula) m |= MARCAS.CEDULA;
     if (hayDDJJ(s)) m |= MARCAS.DDJJ;
     if (!(m & (MARCAS.INICIO | MARCAS.DISPOSITIVA | MARCAS.CEDULA)) && hayDocumentoConFecha(s)) m |= MARCAS.DOC_FECHA;
+    if (PierriTexto.marcasEmplazamiento(s)) m |= MARCAS.EMPLAZA;
     return m;
   }
   function cortarExpediente(pags, expArchivo) {
     const n = pags.length;
     const txt = pags.map(t => esTextoUtil(t) ? String(t).replace(/\s+/g, ' ').trim() : '');
     const marcas = txt.map(marcasPagina);
+    for (let p = 0; p < n; p++) {
+      if (!txt[p] || (marcas[p] & MARCAS.EMPLAZA)) continue;
+      const q = p + 1 < n && !txt[p + 1] ? p + 2 : p + 1;
+      if (q < n && txt[q] && !(marcas[q] & MARCAS.EMPLAZA) && PierriTexto.marcasEmplazamiento(txt[p] + ' ' + txt[q])) marcas[q] |= MARCAS.EMPLAZA;
+    }
     const sinTexto = [];
     txt.forEach((t, p) => { if (!t) sinTexto.push(p); });
     const expDe = t => { const m = t.match(RE_EXP); return m ? `${m[1]}-${m[2]}/${m[3]}` : null; };

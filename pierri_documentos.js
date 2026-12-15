@@ -4,9 +4,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_DOCS = 'docs-2';
+  const VERSION_DOCS = 'docs-3';
   const CAMBIAN_DOCS_2 = new Set(['NO_IDENTIFICADO', 'TRAMITE_INTERNO', 'RESOLUCION', 'RESOLUCION_TRAMITE']);
-  const SIGUEN_DOCS = Object.freeze({ 'docs-1': rd => !(rd.docs || []).some(d => CAMBIAN_DOCS_2.has(d.t)) });
+  const SIGUEN_DOCS = Object.freeze({ 'docs-2': () => true, 'docs-1': rd => !(rd.docs || []).some(d => CAMBIAN_DOCS_2.has(d.t)) });
   const MAX_FECHAS = 12;            // fechas que se guardan por documento: las más viejas y la más nueva
   const CONTINUA_MAX = 3;           // páginas «no se sabe» seguidas que pueden ser la continuación de un documento
   const TITULO_CARACTERES = 160;    // el título de una página: sus primeros caracteres [C]
@@ -87,12 +87,13 @@
     ['INFORME_CATASTRO', /INFORME (DE |DEL )?CATASTR|CERTIFICADO CATASTRAL|DIRECCION (GENERAL )?DE CATASTRO|INFORME DE DOMINIO|CERTIFICADO DE DOMINIO|FOLIO REAL/, null],
     ['PROVIDENCIA_ARCHIVO', /\bARCHIVESE\b|\bARCHIVENSE\b|PASE AL ARCHIVO/, /\b(ARCHIVESE|ARCHIVENSE)\b|ORDENA(SE)? EL ARCHIVO/],
     ['REQUERIMIENTO', /C ?E ?D ?U ?L ?A (DE )?NOT[I1L]F[I1L]CAC[I1L][O0]N|EMPLAZAMIENTO|INTIMACION|REQUERIMIENTO/,
-      /\bSE (LE )?EMPLAZA\b|\bEMPLACESE\b|\bINTIMESE\b|\bSE (LE )?INTIMA\b|\bSE (LE|LES) NOT[I1L]F[I1L]CA\b|\bSE NOT[I1L]F[I1L]CA (A )?(UDS?|VDS?|USTED(ES)?|(AL? )?(LA |EL )?(SR|SRA|SENOR|SENORA))\b|\bHAG[O0]LES? SABER\b|\b(LE|LES) HAGO SABER\b|\bQUEDAN? (UDS?\.? |VD\.? |USTED(ES)? )?(DEBIDAMENTE )?NOT[I1L]F[I1L]CAD|\bOFICIAL NOT[I1L]F[I1L]CADOR|\bRECIB[I1L] (UNA )?COPIA\b|\bSE HA DICTADO LA SIGUIENTE\b/],
+      /\bSE HACE SABER A (UDS?|VDS?|USTED(ES)?)\b|\bSE (LE )?EMPLAZA\b|\bEMPLACESE\b|\bINTIMESE\b|\bSE (LE )?INTIMA\b|\bSE (LE|LES) NOT[I1L]F[I1L]CA\b|\bSE NOT[I1L]F[I1L]CA (A )?(UDS?|VDS?|USTED(ES)?|(AL? )?(LA |EL )?(SR|SRA|SENOR|SENORA))\b|\bHAG[O0]LES? SABER\b|\b(LE|LES) HAGO SABER\b|\bQUEDAN? (UDS?\.? |VD\.? |USTED(ES)? )?(DEBIDAMENTE )?NOT[I1L]F[I1L]CAD|\bOFICIAL NOT[I1L]F[I1L]CADOR|\bRECIB[I1L] (UNA )?COPIA\b|\bSE HA DICTADO LA SIGUIENTE\b/],
     ['TRAMITE_INTERNO', /CARATULA|FECHA DE INGRESO|FOLIATURA|CONSTANCIA DE DIGITALIZACION|NOTA DE ELEVACION|\bOFICIO\b|\bPROVIDENCIA\b|INFORME TECNICO|\bCONSTANCIA\b|\bDICTAMEN\b/,
       /CUMPLIDO,? VUELVA|PASE A LA (OFICINA|UNIDAD|ASESORIA|DIRECCION)|\bPASEN? (LAS )?(PRESENTES )?(ACTUACIONES )?A (LA |EL )?(OFICINA|UNIDAD|ASESORIA|DIRECCION|SUBDIRECCION|AREA|DEPARTAMENTO|SECCION|MESA DE ENTRADAS|DESPACHO|JEFATURA)\b|\b(REMITASE|REMITANSE|GIRESE|GIRENSE|ELEVESE|ELEVENSE)\b|\bTOMESE (CONOCIMIENTO|NOTA)\b/],
   ];
   const RE_MENCION = /(COPIA|COPIAS|ACOMPANA|ACOMPANO|ACOMPANAN|ADJUNTA|ADJUNTO|AGREGA|AGREGO|SEGUN|CONFORME|OBRA|OBRANTE|CITADO|CITADA|DICHO|DICHA|ESTE|ESTA|SU|EL|LA|DEL|DE LA)\s*$/;
-  function clasificarPagina(texto, ddjjMarcada) {
+  function clasificarPagina(texto, ddjjMarcada, emplazaMarcada) {
+    if (emplazaMarcada) return { tipo: 'REQUERIMIENTO', titulo: true, confianza: 'alta' };
     const s = normal(texto), arriba = s.slice(0, TITULO_CARACTERES);
     let mejor = null;
     for (const [tipo, re] of REGLAS) {
@@ -306,7 +307,7 @@
         continue;
       }
       conTexto++;
-      const k = corta || clasificarPagina(todos[i], !!(M.DDJJ && (corte.marcas[i] & M.DDJJ)));
+      const k = corta || clasificarPagina(todos[i], !!(M.DDJJ && (corte.marcas[i] & M.DDJJ)), !!(M.EMPLAZA && (corte.marcas[i] & M.EMPLAZA)));
       const sigue = cur && !cur.r && cur.t !== 'SIN_TEXTO' && !k.titulo
         && (k.tipo === cur.t || (CONTINUABLES.has(cur.t) && continuadas < CONTINUA_MAX && (k.tipo === 'NO_IDENTIFICADO' || TIPO[k.tipo].familia === 'tramite')));
       if (sigue) {

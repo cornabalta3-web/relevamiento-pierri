@@ -178,7 +178,7 @@
     ['se_notifica', new RegExp(`\\bse\\s+(?:le|les)\\s+${ocr('notifica')}\\b|\\bse\\s+${ocr('notifica')}\\s+(?:a\\s+)?(?:${UD}|(?:al?\\s+)?(?:la\\s+|el\\s+)?(?:Sr|Sra|Srta|señor|señora)\\b)`, 'i')],
     ['hago_saber', new RegExp(`\\bh[aá]g[oó0]les?\\s+saber|\\b(?:le|les)\\s+hago\\s+saber|\\bhago\\s+saber\\s+a\\s+${UD}`, 'i')],
     ['queda_notificado', new RegExp(`\\bqued(?:a|an)\\s+(?:${UD}\\s*)?(?:debidamente\\s+)?${ocr('notificad')}[oa]s?\\b`, 'i')],
-    ['se_hace_saber', /\bse\s+(?:le|les)\s+hace\s+saber/i],
+    ['se_hace_saber', new RegExp(`\\bse\\s+(?:le|les)\\s+hace\\s+saber|\\bse\\s+hace\\s+saber\\s+a\\s+${UD}`, 'i')],
     ['parte_pertinente', /\ben\s+su\s+parte\s+(?:pertinente|resolutiva|dispositiva)\s+(?:dice|reza|expresa|establece|dispone)/i],
     ['siguiente_resolucion', /\b(?:se\s+ha\s+dictado|ha\s+reca[ií1l]do|se\s+dict[oó0])\s+la\s+siguiente\b/i],
   ]);
@@ -207,11 +207,31 @@
     return CEDULA_TITULO.test(antes.slice(0, CEDULA_TITULO_CARACTERES)) || !!marcasNotificacion(antes);
   }
 
+  const APERCIBIMIENTO = `apercib${ocr('imiento')}\\s+de\\s+(?:(?:disponer|ordenar|proceder\\s+a)l?\\s+(?:el\\s+)?)?archiv`;
+  const RE_APERCIBIMIENTO = new RegExp(`\\b${APERCIBIMIENTO}`, 'i');
+  const RE_APERCIBIMIENTO_G = new RegExp(`\\b${APERCIBIMIENTO}\\w*(?:\\s+de\\s+(?:las\\s+(?:presentes\\s+)?actuaciones|los\\s+presentes|este\\s+expediente|el\\s+expediente))?`, 'gi');
+  const EMPLAZAMIENTO = Object.freeze([
+    ['emplaza', new RegExp(`\\bse\\s+(?:le\\s+|les\\s+|lo\\s+|la\\s+)?EMP[LlI1|][AÁ]ZA\\b|\\bEMP[LlI1|][AÁ]C[EÉ]SE(?:LE|LO|LA|LES)?\\b|\\bEMP[LlI1|][AÁ]ZASE\\b`
+      + `|\\bse\\s+(?:le\\s+|lo\\s+)?${ocr('INTIMA')}\\b|\\b${ocr('INTIMESE')}\\b`, 'i')],
+    ['previo_a_proseguir', new RegExp(`\\bprevi${ocr('o')}\\s+a\\s+(?:proseguir|continuar|dar\\s+curso|la\\s+(?:prosecuci${ocr('on')}|continuidad))`, 'i')],
+    ['proveyente', /\bproveyente\b/i],
+  ]);
+  const RE_ARCHIVA = /hac(?:er|e|iendo)\s+efectivo\s+el\s+apercibimiento|\b(?:DISP[OÓ]N(?:ER|ESE)|ORD[EÉ]N(?:AR|ASE))\s+el\s+archivo|\barch[ií]v(?:ese|ense)\s+(?:el\s+expediente|las\s+(?:presentes\s+)?actuaciones|los\s+presentes|estos\s+obrados)/i;
+  function marcasEmplazamiento(texto) {
+    const s = String(texto || '').replace(/\s+/g, ' ');
+    if (!RE_APERCIBIMIENTO.test(s)) return null;
+    if (/\bORDENAR\b/.test(s) && RE_ORDENA_LARGO.test(s)) return null;
+    if (RE_ARCHIVA.test(s.replace(RE_APERCIBIMIENTO_G, ' '))) return null;
+    const otras = EMPLAZAMIENTO.filter(([, re]) => re.test(s)).map(([k]) => k);
+    return otras.length ? ['apercibimiento_archivo'].concat(otras) : null;
+  }
+
   function tipoDocumento(t) {
     if (esCedulaTexto(t)) return 'CEDULA_NOTIFICACION';
     if (/ORDENAR[\s\S]{0,400}?(Registro\s+Personal\s+de\s+Poseedores|inscripci[oó]n[\s\S]{0,160}?Registro)/i.test(t)) return 'RESOLUCION_INSCRIPCION';
     if (RE.cedula.test(t)) return 'CEDULA_NOTIFICACION';
     if (suspendeTramite(t)) return 'RESOLUCION_SUSPENDE';
+    if (marcasEmplazamiento(t)) return 'RESOLUCION_TRAMITE';
     if (/\b(APROBAR\s+formalmente|EMPL[AÁ]CESE|SUSP[EÉ]NDASE|INT[IÍ]MESE|REQU[IÍ][EÉ]RASE)\b/i.test(t)) return 'RESOLUCION_TRAMITE';
     const m = t.match(RE.verbo);
     if (!m) return null;
@@ -347,10 +367,11 @@
     return { extraido: e, faltan, suficiente: criticosFaltantes.length === 0, cobertura: (totales.length - faltan.length) / totales.length };
   }
 
-  return { extraerDeTexto, antiguedad, antiguedadTodas, aNumero, suspendeTramite, esCedulaTexto, marcasNotificacion,
+  return { extraerDeTexto, antiguedad, antiguedadTodas, aNumero, suspendeTramite, esCedulaTexto, marcasNotificacion, marcasEmplazamiento,
     CEDULA_TITULO,
     CEDULA_FUERTES,
     CEDULA_DE_QUIEN_NOTIFICA,
     CEDULA_COMUNES,
+    EMPLAZAMIENTO,
     CRITICOS };
 });

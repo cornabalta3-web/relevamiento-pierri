@@ -890,18 +890,22 @@
     const P = window.PierriCore, SIA = window.PierriSIA;
     const filas = sia.filas || [], meta = { archivo: sia.archivo || null, cargado_en: sia.cargado_en || null };
     const porExp = new Map(filas.map(f => [f.expediente, f]));
-    const leidas = new Set(), aparte = new Map();
+    const leidas = new Set(), aparte = new Map(), uest = new Map();
     for (const r of todos) {
       if (!r.derivado || r.repetido_de || r.error) continue;
       const e = SIA.canonExpediente(r.derivado.expediente), f = e && porExp.get(e); if (!f) continue;
       // Lo que dice la planilla del trámite de una resolución leída, para su ficha ("Lo que se sabe de este expediente").
       r.en_planilla = { fecha_ingreso: f.fecha_ingreso || null, antiguedad: f.antiguedad == null ? null : f.antiguedad, estado: f.estado || null, etapa: f.etapa || null };
-      // Manda la lectura si fija la posesión (con tipo, o sin tipo pero con fecha: si no, contaría dos veces), o si la
-      // resolución desestima, cancela o suspende el trámite: no prosperó, o no sigue. Una de trámite o una sin leer del todo
-      // no dicen la posesión: queda la estimación, que avisa que ese PDF ya está cargado, y la lectura no cuenta entre las evaluables.
+      // Manda la lectura si fija la posesión (con tipo, o sin tipo pero con fecha: si no, contaría dos veces). La que
+      // desestima, cancela o suspende, una de trámite, una cédula o una sin leer del todo no dicen la posesión: queda la
+      // estimación, que avisa que ese PDF ya está cargado, y la lectura no cuenta entre las evaluables. La que desestima,
+      // cancela o suspende es además el estado del trámite en la UEST: contexto, no exclusión (PierriCore.estadoUEST).
       const t = r.derivado.tipo_documento, k = P.clasificar(r.derivado);
-      if ((k !== 'NO_APLICA' && (t || k !== 'REVISAR')) || t === 'RESOLUCION_DESESTIMA' || t === 'RESOLUCION_CANCELA' || t === 'RESOLUCION_SUSPENDE') leidas.add(e);
-      else { r.derivado.sigue_estimada = true; if (!aparte.has(e)) aparte.set(e, { hash: r.hash, tipo: t || null }); }
+      if (k !== 'NO_APLICA' && (t || k !== 'REVISAR')) leidas.add(e);
+      else {
+        r.derivado.sigue_estimada = true; if (!aparte.has(e)) aparte.set(e, { hash: r.hash, tipo: t || null });
+        const u = uest.get(e); if (P.UEST_DE_TIPO[t] && (!u || String(r.derivado.resolucion_fecha || '') > String(u.derivado.resolucion_fecha || ''))) uest.set(e, r);
+      }
     }
     for (const r of todos) if (r.derivado && r.derivado.sigue_estimada && leidas.has(SIA.canonExpediente(r.derivado.expediente))) delete r.derivado.sigue_estimada;
     const validacion = SIA.compararConLeidas(todos, porExp, cfg, T);
@@ -910,6 +914,7 @@
       if (leidas.has(f.expediente)) continue;
       const r = SIA.registroDePlanilla(f, cfg, T, meta), g = r.derivado.geo, cta = g.cuenta_normalizada ? g.cuenta_normalizada.replace(/\D/g, '') : '';
       if (aparte.has(f.expediente)) r.leida_aparte = aparte.get(f.expediente);
+      const u = uest.get(f.expediente); if (u) { r.derivado.uest_tipo = u.derivado.tipo_documento; r.derivado.uest_res = P.refResolucion(u); }
       if (cta && cat[cta]) P.enriquecerConCatastro(r.derivado, cat[cta].p || null, T);
       if (loc && g.lat == null) ubicarPorLocalidadRapido(r.derivado, loc);
       registros.push(r);
@@ -1881,7 +1886,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=cejfbclhboje';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=pigfmnomjode';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -3389,7 +3394,11 @@
       desde += r.paginas || 0;
     }
     const a = DISCO.ajustes.carpeta;
+    // El emplazamiento sin respuesta (el último acto del expediente), con su página en el expediente entero.
+    const emp = window.PierriDisco.emplazadoEn([...DISCO.registros.values()].filter(r => r.expediente === canon));
+    const pe = emp && partes.find(p => p.ruta === emp.ruta);
     return { mirado: regs.length > 0, partes, total: desde, conDisco: !!(DISCO.fuente || DISCO.handle), ia: iaDeExpediente(canon),
+      emplazado: pe ? pe.desde + emp.pagina : null,
       sinDiscoAca: !DISCO.fuente && !DISCO.handle && !!(a && a.tipo === 'carpeta'), carpetaLista: !!(a && a.tipo === 'lista' && !DISCO.fuente) };
   }
   /**
@@ -3416,6 +3425,22 @@
       }
     }
     return out;
+  }
+  /**
+   * Para el Tablero: los expedientes de lo mirado cuyo último acto con contenido es un emplazamiento bajo apercibimiento de
+   * archivo, sin nada después (PierriDisco.emplazadosDe, de lo guardado: no vuelve a mirar el disco). [{ expediente, ruta,
+   * pagina, global }]; [] sin nada mirado; null sin la llave del disco. La cuenta se guarda mientras lo mirado no cambie.
+   */
+  const EMPLAZADOS = { firma: null, lista: null };
+  async function emplazadosDe() {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) return null;
+    // (Lo vuelto a mirar con las reglas nuevas no cambia la firma de la base: se cuentan las de cada versión.)
+    let nuevas = 0;
+    for (const r of DISCO.registros.values()) if (r.v === window.PierriDisco.VERSION_REGLAS) nuevas++;
+    const firma = firmaBaseDisco() + ':' + nuevas;
+    if (EMPLAZADOS.firma !== firma) Object.assign(EMPLAZADOS, { firma, lista: window.PierriDisco.emplazadosDe([...DISCO.registros.values()]) });
+    return structuredClone(EMPLAZADOS.lista);
   }
   /** «Ver la página» desde la ficha: la página n (desde 0) del registro del disco con esa ruta. */
   async function paginaDocumento(ruta, n, o) {
@@ -4693,7 +4718,7 @@
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
     revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision, planilla: planillaContraDisco,
-    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento,
+    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento, emplazados: emplazadosDe,
     pilotoPlan: planPiloto, pilotoCorrer: unaPorVez(correrPiloto), pilotoPausar: pausarPiloto,
     pilotoMuestra: async () => structuredClone((await muestraPilotoAhora(exigir('administrar'))).items) };
 

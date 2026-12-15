@@ -175,7 +175,7 @@
   }
   function compararUna(d, f, cfg, tabla) {
     const c1 = P.clasificar(d);
-    const e = registroDePlanilla(f, cfg, tabla).derivado; delete e.tramite_cerrado;
+    const e = registroDePlanilla(f, cfg, tabla).derivado;
     const c2 = P.clasificar(e);
     const evaluables = !/^(SIN_DATO|REVISAR|NO_APLICA)$/.test(c1) && c2 !== 'SIN_DATO';
     const dif = Number(String(e.posee_desde).slice(0, 4)) - Number(String(d.posee_desde).slice(0, 4));
