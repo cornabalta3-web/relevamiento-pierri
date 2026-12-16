@@ -1886,7 +1886,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=pigfmnomjode';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=miboikdnmjno';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -1950,12 +1950,20 @@
     dbDocs: null,           // la base «pierri_disco_docs»
     cambios: 0,             // sube con cada cosa guardada: lo que se calcula sobre todo lo mirado se recalcula solo si cambió
   };
-  /** Lo calculado sobre todo lo mirado (35.007 expedientes), una vez por cambio: el panel se dibuja hasta cuatro veces por segundo. */
+  /**
+   * Lo calculado sobre todo lo mirado (35.007 expedientes), una vez por cambio: el panel se dibuja hasta cuatro veces por
+   * segundo. Durante una corrida cada expediente guardado es un cambio: para dibujar el panel (fotoDisco, DISCO.enFoto), si
+   * la cuenta tarda (más de FOTO_LENTA_MS: con el disco entero, cientos), vale la hecha hace menos de FOTO_VIVA_MS; lo demás
+   * (el resumen, la revisión, la corrida misma) se calcula siempre al día. Sin esto, con el disco entero, recorrer todo lo
+   * mirado varias veces por cada expediente guardado trababa la página.
+   */
+  const FOTO_VIVA_MS = 2000, FOTO_LENTA_MS = 15;
   function memoDisco(nombre, fn) {
     const a = DISCO.ajustes, m = DISCO._memo || (DISCO._memo = {}), x = m[nombre];
-    if (x && x.k === DISCO.cambios && x.a === a.archivos && x.c === a.carpetas && x.p === a.preferencias && x.r === DISCO.registros && x.d === DISCO.docs) return x.v;
-    const v = fn();
-    m[nombre] = { k: DISCO.cambios, a: a.archivos, c: a.carpetas, p: a.preferencias, r: DISCO.registros, d: DISCO.docs, v };
+    if (x && x.a === a.archivos && x.c === a.carpetas && x.p === a.preferencias && x.r === DISCO.registros && x.d === DISCO.docs
+      && (x.k === DISCO.cambios || (DISCO.enFoto && DISCO.corrida && x.ms > FOTO_LENTA_MS && performance.now() - x.t < FOTO_VIVA_MS))) return x.v;
+    const t = performance.now(), v = fn(), ms = performance.now() - t;
+    m[nombre] = { k: DISCO.cambios, a: a.archivos, c: a.carpetas, p: a.preferencias, r: DISCO.registros, d: DISCO.docs, t, ms, v };
     return v;
   }
   // También mientras lee el piloto con IA (PIL.corrida, ver «El piloto»): una sola cosa a la vez con el disco.
@@ -2015,49 +2023,63 @@
   const procesosRapido = () => Math.max(1, Math.min((Number(navigator.hardwareConcurrency) || 2) - 1, PROCESOS_MAXIMOS));
   /** Lo que el Tablero necesita para dibujar el panel. Las rutas van solo en la lista de problemas. */
   function fotoDisco() {
+    DISCO.enFoto = true;
+    try { return fotoDiscoAhora(); } finally { DISCO.enFoto = false; }
+  }
+  /** Lo que sale de recorrer todo lo mirado: una vez por cambio (y en una corrida, como mucho cada FOTO_VIVA_MS). */
+  function cuentasFoto(objetivo, pdfs) {
+    return memoDisco('cuentasFoto', () => {
+      let hechos = 0, dominioFaltan = 0;
+      // Lo mirado con reglas anteriores con la resolución leída entera y sin el dominio (disco-8): «Seguir» vuelve a abrir
+      // solo las páginas de la resolución. Los del modo elegido.
+      if (objetivo) for (const x of objetivo) { const r = DISCO.registros.get(x.ruta); if (window.PierriDisco.yaMirado(r, x)) { hechos++; if (window.PierriDisco.faltaDominio(r)) dominioFaltan++; } }
+      const lista = [];
+      let problemas = 0, paginas = 0, reglasViejas = 0;
+      const medidos = [];
+      for (const r of DISCO.registros.values()) {
+        if (r.estado === 'ok') {
+          paginas += r.paginas || 0;
+          // Mirado con reglas anteriores que lo cambian (PierriDisco.vigente): «Seguir» lo vuelve a mirar.
+          if (!window.PierriDisco.vigente(r)) reglasViejas++;
+          if (r.ms && r.ms.total > 0) medidos.push(r);
+          // Una carpeta de páginas con algún archivo que no se pudo abrir: se miró sin esas páginas, y se avisa.
+          if (r.archivos_mal) {
+            const n = Object.values(r.archivos_mal).reduce((a, b) => a + b, 0);
+            problemas++;
+            if (lista.length < MOSTRAR_PROBLEMAS) lista.push({ ruta: r.ruta, que: `${n === 1 ? 'un archivo no se pudo abrir' : `${miles(n)} archivos no se pudieron abrir`} (dañado, vacío o con contraseña): se miró sin esas páginas` });
+          }
+          continue;
+        }
+        problemas++;
+        if (lista.length < MOSTRAR_PROBLEMAS) lista.push({ ruta: r.ruta, que: PROBLEMAS_DISCO[r.estado === 'falla' && r.lectura ? 'lectura' : r.estado] || PROBLEMAS_DISCO.falla });
+      }
+      // Lo que tarda cada archivo, con los procesos con que se midió (con «Rápido», cada uno tarda más pero van varios a la vez).
+      // Con la muestra rápida mirada entera, con ella sola: es al azar. Si no, con lo mirado, que en el orden de las carpetas
+      // no es una muestra (alAzar false): el panel lo dice, como el resumen.
+      let tp = null, alAzar = false;
+      if (pdfs && pdfs.length) {
+        const m = muestraDe(pdfs), enMuestra = pdfs.filter(x => m.has(x.ruta));
+        if (enMuestra.length && enMuestra.every(intentadoDisco)) {
+          const t = window.PierriDisco.tiempoPorArchivo(medidos.filter(r => m.has(r.ruta)), 1);
+          if (t.cuantos >= 20) { tp = t; alAzar = true; }
+        }
+      }
+      if (!tp) tp = window.PierriDisco.tiempoPorArchivo(medidos, 1);
+      return { hechos, dominioFaltan, lista, problemas, paginas, reglasViejas, tp, alAzar };
+    });
+  }
+  function fotoDiscoAhora() {
     const a = DISCO.ajustes, c = DISCO.corrida, pref = a.preferencias || {}, modo = pref.modo === 'todo' ? 'todo' : 'muestra';
     const objetivo = objetivoDisco(modo), pdfs = unidadesListadas(), cuenta = cuentaListada();
-    let hechos = 0;
-    if (objetivo) for (const x of objetivo) if (window.PierriDisco.yaMirado(DISCO.registros.get(x.ruta), x)) hechos++;
-    const lista = [];
-    let problemas = 0, paginas = 0, reglasViejas = 0;
-    const medidos = [];
-    for (const r of DISCO.registros.values()) {
-      if (r.estado === 'ok') {
-        paginas += r.paginas || 0;
-        // Mirado con reglas anteriores que lo cambian (PierriDisco.vigente): «Seguir» lo vuelve a mirar.
-        if (!window.PierriDisco.vigente(r)) reglasViejas++;
-        if (r.ms && r.ms.total > 0) medidos.push(r);
-        // Una carpeta de páginas con algún archivo que no se pudo abrir: se miró sin esas páginas, y se avisa.
-        if (r.archivos_mal) {
-          const n = Object.values(r.archivos_mal).reduce((a, b) => a + b, 0);
-          problemas++;
-          if (lista.length < MOSTRAR_PROBLEMAS) lista.push({ ruta: r.ruta, que: `${n === 1 ? 'un archivo no se pudo abrir' : `${miles(n)} archivos no se pudieron abrir`} (dañado, vacío o con contraseña): se miró sin esas páginas` });
-        }
-        continue;
-      }
-      problemas++;
-      if (lista.length < MOSTRAR_PROBLEMAS) lista.push({ ruta: r.ruta, que: PROBLEMAS_DISCO[r.estado === 'falla' && r.lectura ? 'lectura' : r.estado] || PROBLEMAS_DISCO.falla });
-    }
+    const k = cuentasFoto(objetivo, pdfs), { hechos, dominioFaltan, paginas, reglasViejas, tp, alAzar } = k, lista = k.lista.slice();
+    let problemas = k.problemas;
     if (c && !c.docs) for (const it of c.reintentos.concat(c.leerAlFinal)) {
       if (it.lectura) { problemas++; if (lista.length < MOSTRAR_PROBLEMAS) lista.push({ ruta: it.ruta, que: PROBLEMAS_DISCO.pendiente }); }
     }
     lista.sort((x, y) => ordenRutas(x.ruta, y.ruta));
-    // Lo que tarda cada archivo, con los procesos con que se midió (con «Rápido», cada uno tarda más pero van varios a la vez).
-    // Con la muestra rápida mirada entera, con ella sola: es al azar. Si no, con lo mirado, que en el orden de las carpetas
-    // no es una muestra (alAzar false): el panel lo dice, como el resumen.
-    let tp = null, alAzar = false;
-    if (pdfs && pdfs.length) {
-      const m = muestraDe(pdfs), enMuestra = pdfs.filter(x => m.has(x.ruta));
-      if (enMuestra.length && enMuestra.every(intentadoDisco)) {
-        const t = window.PierriDisco.tiempoPorArchivo(medidos.filter(r => m.has(r.ruta)), 1);
-        if (t.cuantos >= 20) { tp = t; alAzar = true; }
-      }
-    }
-    if (!tp) tp = window.PierriDisco.tiempoPorArchivo(medidos, 1);
     let faltaMs = null;
     // Lo que falta, a la velocidad de esta corrida (con todos sus procesos): desde el tercer archivo.
-    if (c && !c.docs && c.hechos >= 3 && objetivo) faltaMs = (performance.now() - c.inicio) / c.hechos * Math.max(0, objetivo.length - hechos);
+    if (c && !c.docs && c.hechos >= 3 && objetivo) faltaMs = (performance.now() - c.inicio) / c.hechos * Math.max(0, objetivo.length - hechos + dominioFaltan);
     return {
       estado: DISCO.estado, mensaje: DISCO.mensaje, error: DISCO.error, alternativa: DISCO.alternativa,
       carpeta: a.carpeta ? { nombre: a.carpeta.nombre || '', tipo: a.carpeta.tipo } : null,
@@ -2066,7 +2088,8 @@
       // archivos y pdfs: lo listado (también lo de las carpetas de páginas); expedientes: lo que se mira.
       archivos: cuenta ? cuenta.archivos : null, pdfs: cuenta ? cuenta.pdfs : null, expedientes: pdfs ? pdfs.length : null,
       enCarpetas: a.carpetas && a.carpetas.unidades ? a.carpetas.unidades.length : 0,
-      total: objetivo ? objetivo.length : null, hechos, faltaMs, mirados: DISCO.registros.size, paginas, reglasViejas,
+      total: objetivo ? objetivo.length : null, hechos, faltaMs, mirados: DISCO.registros.size, paginas, reglasViejas, dominioFaltan,
+      cambios: DISCO.cambios,   // sube con cada cosa guardada: la lista vuelve a pedir lo que tiene cada expediente
       // Lo que lleva en promedio cada expediente ya mirado, con los procesos con que se midió (procesosMedidos): con eso el
       // panel dice cuánto lleva todo el disco.
       msArchivo: tp.cuantos >= 20 ? tp.ms / tp.procesos : null, procesosMedidos: tp.procesos, alAzar,
@@ -2336,11 +2359,23 @@
   }
   /** La base abierta para este administrador. Con crear, hace la LLD si todavía no existe. false: falta la LLD. */
   async function asegurarBaseDisco(s, crear) {
+    // Mientras se abre (descifrar 35.007 registros lleva segundos), quien pregunta espera a que termine: DISCO.db ya está
+    // puesto pero DISCO.registros todavía vacío, y la lista se quedaba sin los íconos de lo que tiene cada expediente.
+    // Dos que preguntan a la vez esperan la misma apertura: la base no se abre dos veces.
+    while (DISCO.preparando) { try { await DISCO.preparando; } catch (e) { /* lo dice el que la abría; se vuelve a mirar abajo */ } }
     if (DISCO.db && DISCO.llaves && DISCO.usuario === s.usuario && DISCO.estado !== 'otra_llave') return true;
     if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
-    const lld = await llaveDelDisco(s, crear);
-    if (!lld) { DISCO.estado = 'sin_llave'; avisarDisco(true); return false; }
-    await prepararBaseDisco(s, lld);
+    if (!DISCO.preparando) {
+      DISCO.preparando = (async () => {
+        const lld = await llaveDelDisco(s, crear);
+        if (!lld) { DISCO.estado = 'sin_llave'; avisarDisco(true); return false; }
+        await prepararBaseDisco(s, lld);
+        return true;
+      })();
+    }
+    let abierta;
+    try { abierta = await DISCO.preparando; } finally { DISCO.preparando = null; }
+    if (!abierta) return false;
     if (DISCO.estado === 'otra_llave') throw new Error(OTRA_LLAVE);
     // Recién abierta: se trae lo guardado en el sistema (lo mirado en otra computadora) y se sube lo pendiente. No se espera.
     SISTEMA.desde = Date.now();
@@ -2764,8 +2799,27 @@
         else fin(ok, r);
       };
       w.onerror = e => { e.preventDefault(); fin(mal, new Error('no se pudo (¿la computadora se quedó sin memoria?)')); };
-      w.postMessage(Object.assign({ de: 'pagina', id }, m), transferir || []);
+      mandarDePartes(w, id, m, transferir).catch(e => fin(mal, e));
     });
+  }
+  /**
+   * Copiar 35.007 registros (y sus documentos) al proceso de una sola vez traba la página unos segundos (es en este hilo):
+   * las listas largas van de a 2.000, con una pausa entre una y otra, y el proceso las junta antes de empezar.
+   */
+  const parteProceso = () => (window.__parteProcesoPrueba > 0 ? window.__parteProcesoPrueba : 2000);   // las pruebas la achican
+  async function mandarDePartes(w, id, m, transferir) {
+    const PARTE_PROCESO = parteProceso(), largas = [['registros', m.registros], ['documentos', m.extra && m.extra.documentos]].filter(([, l]) => Array.isArray(l) && l.length > PARTE_PROCESO);
+    if (!largas.length) { w.postMessage(Object.assign({ de: 'pagina', id }, m), transferir || []); return; }
+    for (const [campo, lista] of largas) {
+      for (let i = 0; i < lista.length; i += PARTE_PROCESO) {
+        w.postMessage({ de: 'pagina', id, tipo: 'parte', campo, lista: lista.slice(i, i + PARTE_PROCESO) });
+        await new Promise(ok => setTimeout(ok, 0));
+      }
+    }
+    const sin = Object.assign({}, m, { partes: largas.map(([c]) => c) });
+    if (sin.partes.includes('registros')) sin.registros = null;
+    if (sin.partes.includes('documentos')) sin.extra = Object.assign({}, sin.extra, { documentos: null });
+    w.postMessage(Object.assign({ de: 'pagina', id }, sin), transferir || []);
   }
   /**
    * «Cargar el listado de SIPO (opcional)»: el Excel se lee en esta computadora, en el proceso del disco (como las
@@ -2828,28 +2882,24 @@
         if (completoDisco(modo) || (!DISCO.fuente && !usarListadoGuardado(f))) await listarCarpeta(f);
       }
       await recuperarCaidos();
-      const cola = [], alFinal = [], caidos = [];
+      const cola = [], alFinal = [], caidos = [], dominios = [];
       const sueltos = new Map(DISCO.lista.map(x => [x.ruta, x])), unidades = unidadesListadas(), muestra = muestraDe(unidades);
       for (const x of unidades) {
         if (modo === 'muestra' && !muestra.has(x.ruta)) continue;
         const reg = DISCO.registros.get(x.ruta);
-        if (window.PierriDisco.yaMirado(reg, x)) continue;
+        if (window.PierriDisco.yaMirado(reg, x)) {
+          // Mirado con reglas anteriores, con la resolución leída entera y sin el dominio (disco-8): solo sus páginas.
+          if (window.PierriDisco.faltaDominio(reg)) dominios.push({ ruta: x.ruta, reg, dominio: true, carpeta: !!reg.carpeta, intento: 0 });
+          continue;
+        }
+        const it = itemDiagnostico(x, reg, sueltos);
+        if (!it) continue;
         // Lo que no se pudo leer del disco, o estaba abierto cuando se cayó la página, va al final: no traba a lo demás.
         // Lo de la caída, último y de a uno (ver siguienteArchivo).
-        const caida = !!(reg && reg.estado === 'falla' && reg.caida);
-        let it;
-        if (x.carpeta) {
-          const cp = DISCO.carpetasVisita && DISCO.carpetasVisita.get(x.ruta);
-          if (!cp) continue;   // no está en lo listado en esta visita (no pasa: se lista antes)
-          // obtener: el primer archivo, para ver si el disco contesta (discoResponde).
-          it = { ruta: x.ruta, carpeta: true, firma: cp.firma, n: cp.nombres ? cp.nombres.length : cp.n, archivos: () => cp.archivos(), obtener: () => cp.primero(), intento: 0, caida };
-        } else {
-          const l = sueltos.get(x.ruta);
-          if (!l) continue;
-          it = { ruta: x.ruta, obtener: l.obtener, intento: 0, caida };
-        }
-        (caida ? caidos : reg && reg.estado === 'falla' && reg.lectura ? alFinal : cola).push(it);
+        (it.caida ? caidos : reg && reg.estado === 'falla' && reg.lectura ? alFinal : cola).push(it);
       }
+      // El dominio primero: son pocas páginas por expediente.
+      cola.unshift(...dominios);
       cola.push(...alFinal, ...caidos);
       if (!cola.length) {
         DISCO.mensaje = modo === 'muestra' ? 'La muestra rápida ya está mirada entera.' : 'Todo el disco ya está mirado.';
@@ -2879,10 +2929,25 @@
       return fotoDisco();
     } finally { if (!arrancada) soltar(); }
   }
-  /** ¿Está mirado todo lo del modo elegido? */
+  /**
+   * Lo que se le pasa a un proceso para mirar un expediente entero: x, su entrada en lo listado; reg, su registro (si lo
+   * hay); sueltos, lo listado por ruta (si no, se busca). null si no está en lo listado en esta visita.
+   */
+  function itemDiagnostico(x, reg, sueltos) {
+    const caida = !!(reg && reg.estado === 'falla' && reg.caida);
+    if (x.carpeta) {
+      const cp = DISCO.carpetasVisita && DISCO.carpetasVisita.get(x.ruta);
+      if (!cp) return null;   // no está en lo listado en esta visita (no pasa: se lista antes)
+      // obtener: el primer archivo, para ver si el disco contesta (discoResponde).
+      return { ruta: x.ruta, carpeta: true, firma: cp.firma, n: cp.nombres ? cp.nombres.length : cp.n, archivos: () => cp.archivos(), obtener: () => cp.primero(), intento: 0, caida };
+    }
+    const l = sueltos ? sueltos.get(x.ruta) : (DISCO.lista || []).find(a => a.ruta === x.ruta);
+    return l ? { ruta: x.ruta, obtener: l.obtener, intento: 0, caida } : null;
+  }
+  /** ¿Está mirado todo lo del modo elegido (también el dominio de lo mirado con reglas anteriores)? */
   function completoDisco(modo) {
-    const objetivo = objetivoDisco(modo);
-    return !!(objetivo && objetivo.length && objetivo.every(x => window.PierriDisco.yaMirado(DISCO.registros.get(x.ruta), x)));
+    const objetivo = objetivoDisco(modo), PD = window.PierriDisco;
+    return !!(objetivo && objetivo.length && objetivo.every(x => { const r = DISCO.registros.get(x.ruta); return PD.yaMirado(r, x) && !PD.faltaDominio(r); }));
   }
   /**
    * Los archivos que estaban abiertos cuando la página se cayó (o se cerró) en medio de una corrida. Un PDF que hace caer
@@ -2971,7 +3036,8 @@
       if (m.tipo === 'registro' || (m.tipo === 'documentos' && c.docs)) {
         c.seguidos = 0; c.ultimoBien = it;
         const reg = m.registro;
-        reg.procesos = c.procesos.length;   // los que miraban a la vez: el tiempo de cada uno los cuenta (pierri_disco.js)
+        // Los que miraban a la vez: el tiempo de cada uno los cuenta (pierri_disco.js). El dominio no vuelve a medir nada.
+        if (!it.dominio) reg.procesos = c.procesos.length;
         if (reg.estado === 'falla' && it.intento === 0) c.reintentos.push(Object.assign({}, it, { intento: 1 }));
         await (c.docs ? guardarDocs(reg) : guardarRegistro(reg));
         c.hechos++;
@@ -2989,6 +3055,13 @@
   }
   /** Un expediente que no se pudo mirar (o leer, en la pasada de los documentos): se anota con lo mínimo. */
   function anotarFalla(c, it, estado, ms, extra) {
+    if (it.dominio) {
+      // El dominio (disco-8): lo mirado queda como estaba. Lo que no se pudo leer del disco, o falló la primera vez (se
+      // vuelve a probar al final), no se anota: «Seguir» lo vuelve a intentar. Lento, o fallado dos veces: dominio null.
+      const reg = DISCO.registros.get(it.ruta) || it.reg;
+      if (!reg || !window.PierriDisco.faltaDominio(reg) || (extra && extra.lectura) || (estado !== 'lento' && it.intento === 0)) return Promise.resolve();
+      return guardarRegistro(window.PierriDisco.sinDominio(reg, estado));
+    }
     return c.docs ? guardarDocs(docsMinimo(it, estado, ms, extra)) : guardarRegistro(registroMinimo(it, estado, ms, extra));
   }
   /** El registro de un expediente que no llegó a mirarse entero (lento, o una falla del proceso). */
@@ -3030,6 +3103,7 @@
     if ((c.cola[0].caida && c.procesos.some(x => x !== p && x.item)) || c.procesos.some(x => x !== p && x.item && x.item.caida)) return;
     const it = c.cola.shift();
     p.item = it; p.id = ++c.id; p.desde = performance.now();
+    if (it.dominio) return siguienteDominio(c, p, it);
     let f;
     // Una carpeta de páginas: todos sus archivos (Chrome da cada uno como File, sin leerlo), en el orden de las páginas.
     try { f = it.carpeta ? await it.archivos() : await conPlazoDisco(it.obtener()); }
@@ -3061,6 +3135,46 @@
       const cp = DISCO.carpetasVisita.get(it.ruta);
       p.w.postMessage({ de: 'pagina', tipo: 'carpeta', id: p.id, ruta: it.ruta, firma: it.firma, archivos: f.map((a, k) => ({ nombre: cp.nombres[k], archivo: a })) });
     } else p.w.postMessage({ de: 'pagina', tipo: 'archivo', id: p.id, archivo: f, ruta: it.ruta, tamano: f.size, fechaMod: f.lastModified });
+  }
+  /**
+   * El dominio de la resolución (disco-8) de un expediente mirado con reglas anteriores: se le piden a Chrome solo los
+   * archivos con las páginas de la resolución (planDominio) y se le pasan al proceso, que devuelve el mismo registro con
+   * resolucion.dominio. Si los archivos cambiaron desde que se miró, se mira entero, como cualquiera que cambió.
+   */
+  async function siguienteDominio(c, p, it) {
+    const PD = window.PierriDisco, reg = DISCO.registros.get(it.ruta) || it.reg;
+    // Mientras tanto se volvió a mirar, o lo trajo otra computadora del sistema: nada que hacer.
+    if (!PD.faltaDominio(reg)) { p.item = null; return siguienteArchivo(c, p); }
+    it.reg = reg; it.carpeta = !!reg.carpeta;
+    const plan = PD.planDominio(reg), mirarEntero = () => {
+      const x = entradaListada(it.ruta), ni = x ? itemDiagnostico(x, reg) : null;
+      p.item = null;
+      if (ni) c.cola.unshift(ni);
+      return siguienteArchivo(c, p);
+    };
+    let archivos;
+    try {
+      const A = await archivosParaVer(DISCO.fuente, reg);
+      const idx = plan.todos ? A.nombres.map((_, i) => i) : plan.archivos.map(a => a.k);
+      const files = await Promise.all(idx.map(i => A.archivo(i)));
+      if (!reg.carpeta && files[0] && (files[0].size !== reg.tamano || (reg.fechaMod != null && files[0].lastModified !== reg.fechaMod))) return mirarEntero();
+      archivos = idx.map((i, j) => Object.assign({ nombre: A.nombres[i], archivo: files[j] }, plan.todos ? {} : { k: plan.archivos[j].k, desde: plan.archivos[j].desde, locales: plan.archivos[j].locales }));
+      it.obtener = () => A.archivo(idx[0]);
+    } catch (e) {
+      if (e && e.codigo === 'cambio') return mirarEntero();
+      p.item = null;
+      c.guardando++;
+      let sigue;
+      try { sigue = await errorDeLectura(c, it, e && e.codigo === 'no_esta' ? 'NotFoundError' : nombreDeError(e)); } finally { c.guardando--; }
+      if (!sigue) return;
+      avisarDisco();
+      return siguienteArchivo(c, p);
+    }
+    if (c.terminada || p.item !== it) return;
+    // Si pdf.js se traba y el proceso no contesta, se lo corta (como al mirar): el dominio queda sin leer.
+    p.desde = performance.now();
+    p.timer = setTimeout(() => archivoTrabado(c, p, it), PD.LIMITE_MS + 15000 + LECTURA_MAXIMA_MS);
+    p.w.postMessage({ de: 'pagina', tipo: 'dominio', id: p.id, ruta: reg.ruta, registro: reg, plan, archivos });
   }
   async function archivoTrabado(c, p, it) {
     if (c.terminada || p.item !== it) return;
@@ -3192,7 +3306,8 @@
   const yaLeidoDocs = reg => window.PierriDocumentos.yaLeido(DISCO.docs.get(reg.ruta), reg);
   /** Los expedientes que lee esta pasada: los mirados bien (con páginas), de lo listado, en el orden de las rutas. */
   function baseDocs() {
-    return memoDisco('baseDocs', () => registrosDelDisco().filter(r => r.estado === 'ok' && r.paginas > 0).sort((a, b) => ordenRutas(a.ruta, b.ruta)));
+    // Lo listado ya va en el orden de las rutas (unidadesListadas): se ordena solo si no hay nada listado.
+    return memoDisco('baseDocs', () => { const b = registrosDelDisco().filter(r => r.estado === 'ok' && r.paginas > 0); return (unidadesListadas() || []).length ? b : b.sort((a, b2) => ordenRutas(a.ruta, b2.ruta)); });
   }
   /** Los de la muestra (200, siempre los mismos para lo mismo mirado) o todos. */
   function objetivoDocs(modo) {
@@ -3431,16 +3546,53 @@
    * archivo, sin nada después (PierriDisco.emplazadosDe, de lo guardado: no vuelve a mirar el disco). [{ expediente, ruta,
    * pagina, global }]; [] sin nada mirado; null sin la llave del disco. La cuenta se guarda mientras lo mirado no cambie.
    */
-  const EMPLAZADOS = { firma: null, lista: null };
+  const EMPLAZADOS = { firma: null, lista: null, recuerdo: new Map(), calculando: null };
+  // (Lo vuelto a mirar con las reglas nuevas no cambia la firma de la base: se cuentan las de cada versión.)
+  const firmaEmplazados = () => firmaBaseDisco() + ':' + memoDisco('reglasNuevas', () => { let n = 0; for (const r of DISCO.registros.values()) if (r.v === window.PierriDisco.VERSION_REGLAS) n++; return n; });
+  /**
+   * La cuenta, de a partes de 2.000 expedientes con una pausa entre una y otra: la primera vez, con 35.007, son segundos y
+   * la página no se traba. Lo decidido de cada expediente queda en el recuerdo: después solo se decide lo que cambió, y la
+   * lista final (en el orden de siempre) sale de una pasada sobre todo, con todo ya decidido.
+   */
+  async function calcularEmplazados() {
+    const PD = window.PierriDisco, firma = firmaEmplazados(), porExp = new Map();
+    for (const r of DISCO.registros.values()) if (r && r.expediente) { const l = porExp.get(r.expediente); if (l) l.push(r); else porExp.set(r.expediente, [r]); }
+    let parte = [], n = 0;
+    for (const l of porExp.values()) {
+      for (const r of l) parte.push(r);
+      if (++n % 2000 === 0) { PD.emplazadosDe(parte, EMPLAZADOS.recuerdo); parte = []; await new Promise(ok => setTimeout(ok, 0)); }
+    }
+    Object.assign(EMPLAZADOS, { firma, lista: PD.emplazadosDe([...DISCO.registros.values()], EMPLAZADOS.recuerdo) });
+  }
   async function emplazadosDe() {
     const s = exigir('administrar');
     if (!(await asegurarBaseDisco(s, false))) return null;
-    // (Lo vuelto a mirar con las reglas nuevas no cambia la firma de la base: se cuentan las de cada versión.)
-    let nuevas = 0;
-    for (const r of DISCO.registros.values()) if (r.v === window.PierriDisco.VERSION_REGLAS) nuevas++;
-    const firma = firmaBaseDisco() + ':' + nuevas;
-    if (EMPLAZADOS.firma !== firma) Object.assign(EMPLAZADOS, { firma, lista: window.PierriDisco.emplazadosDe([...DISCO.registros.values()]) });
+    // Si lo mirado cambió mientras se contaba, se cuenta de nuevo (con el recuerdo, solo lo nuevo).
+    for (let k = 0; k < 3 && EMPLAZADOS.firma !== firmaEmplazados(); k++) {
+      if (!EMPLAZADOS.calculando) EMPLAZADOS.calculando = calcularEmplazados().finally(() => { EMPLAZADOS.calculando = null; });
+      await EMPLAZADOS.calculando;
+    }
     return structuredClone(EMPLAZADOS.lista);
+  }
+  /**
+   * Para la ficha del Tablero: de cada expediente de lo mirado, el dominio de su resolución leída entera por texto
+   * (disco-8; PierriDisco.dominiosDe, de lo guardado: no vuelve a mirar el disco): las matrículas, las cuentas, el titular
+   * registral y la afectación, con la página. [] sin nada; null sin la llave del disco. Lleva el titular registral: el
+   * Tablero lo tiene solo en la memoria de la página (nunca en el respaldo).
+   */
+  const DOMINIOS = { firma: null, lista: null };
+  async function dominiosDe() {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) return null;
+    const firma = firmaBaseDisco() + ':' + cuantosConDominio();
+    if (DOMINIOS.firma !== firma) Object.assign(DOMINIOS, { firma, lista: window.PierriDisco.dominiosDe([...DISCO.registros.values()]) });
+    return structuredClone(DOMINIOS.lista);
+  }
+  /** Cuántos registros tienen el dominio leído (disco-8, o completado después): cambia el punto 18 y lo que ve la ficha. */
+  function cuantosConDominio() {
+    let n = 0;
+    for (const r of DISCO.registros.values()) if (r.resolucion && r.resolucion.dominio !== undefined) n++;
+    return n;
   }
   /** «Ver la página» desde la ficha: la página n (desde 0) del registro del disco con esa ruta. */
   async function paginaDocumento(ruta, n, o) {
@@ -3781,7 +3933,9 @@
       // Los indicios por requisito de cada página (sin decidir nada), uno por renglón de página.
       const porPagina = new Map();
       for (const y of L.indicios || []) { if (!porPagina.has(y.pagina)) porPagina.set(y.pagina, []); porPagina.get(y.pagina).push(y); }
-      for (const [pagina, ys] of porPagina) out.push({ clase: x.clase, pagina, indicio: true,
+      // indicios: lo mismo, como dato (la pestaña Requisitos); compara: la lectura de Sonnet, que es solo para comparar.
+      for (const [pagina, ys] of porPagina) out.push({ clase: x.clase, pagina, indicio: true, compara: !!x.compara,
+        indicios: ys.map(y => Object.assign({ requisito: y.requisito, sentido: y.sentido }, y.fecha ? { fecha: y.fecha } : {})),
         texto: `Indicios${de}: ` + ys.map(y => `${(PP.REQUISITO[y.requisito] || {}).nombre || y.requisito} (${PP.SENTIDOS[y.sentido] || y.sentido}${y.fecha ? ', ' + String(y.fecha).split('-').reverse().join('/') : ''})`).join(' · ') });
       if (!x.util) continue;
       if (x.clase === 'res' || x.clase === 'control') out.push({ clase: x.clase, pagina: L.pagina != null ? L.pagina : primera, texto: `Resolución${de}: posesión desde ${L.mostrar}` });
@@ -3859,12 +4013,13 @@
   }
   /** Lo que cambia el resumen: lo mirado, lo listado, el listado de SIPO y la planilla. Si cambió, el guardado es de antes. */
   function firmaBaseDisco() {
-    let ok = 0;
-    for (const r of DISCO.registros.values()) if (r.estado === 'ok') ok++;
+    const ok = memoDisco('registrosOk', () => { let n = 0; for (const r of DISCO.registros.values()) if (r.estado === 'ok') n++; return n; });
     const a = DISCO.ajustes, plan = CACHE && CACHE.sia && CACHE.sia.filas ? CACHE.sia.filas.length : 0;
     const docs = documentosAlDia().length;
+    const dom = cuantosConDominio();
     return [DISCO.registros.size, ok, a.archivos ? a.archivos.length : 0, a.carpetas ? a.carpetas.unidades.length : 0, a.listado ? a.listado.filas.length : 0, plan].join(':')
-      + (docs ? ':d' + docs : '');   // sin documentos leídos, la firma es la de antes (un resumen ya armado no queda «de antes»)
+      + (docs ? ':d' + docs : '')   // sin documentos leídos, la firma es la de antes (un resumen ya armado no queda «de antes»)
+      + (dom ? ':m' + dom : '');    // lo mismo con el dominio de la resolución (disco-8, el punto 18)
   }
   /** La firma, más las respuestas de la revisión a ojo si hay alguna (cambian el punto 14 del resumen). */
   function firmaDisco() {
@@ -3873,8 +4028,10 @@
   }
   /** Los registros que van al resumen y a la revisión a ojo: los de lo listado (o todos, si no hay nada listado). */
   function registrosDelDisco() {
-    const unidades = unidadesListadas() || [];
-    return unidades.length ? unidades.map(x => DISCO.registros.get(x.ruta)).filter(Boolean) : [...DISCO.registros.values()];
+    return memoDisco('registrosDelDisco', () => {
+      const unidades = unidadesListadas() || [];
+      return unidades.length ? unidades.map(x => DISCO.registros.get(x.ruta)).filter(Boolean) : [...DISCO.registros.values()];
+    });
   }
   /** El resumen, con el candado ya tomado (el botón, el fin de una corrida). */
   async function armarResumen(s) {
@@ -3906,7 +4063,8 @@
     let texto;
     try { texto = (await enProcesoDisco({ tipo: 'resumen', registros: regs, extra })).texto; }
     finally { DISCO.avance = null; }
-    const control = window.PierriDisco.controlResumen(texto);
+    // El control frena también cualquier titular registral guardado (disco-8), escrito de cualquier manera.
+    const control = window.PierriDisco.controlResumen(texto, window.PierriDisco.titularesDe(regs));
     const base = { en: ahora(), modo: extra.modo, conMuestra: !!muestra, archivos: regs.length, conPlanilla: !!planilla, conListado: !!extra.listado, firma: firmaDisco() };
     // Del problema queda «renglón N: qué»: el renglón, aun con los dígitos tapados, no se muestra.
     const resumen = control.ok ? Object.assign({ ok: true, texto }, base) : Object.assign({ ok: false, problemas: control.problemas.map(p => String(p).replace(/\s*\(.*$/, '')) }, base);
@@ -4718,7 +4876,7 @@
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
     revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision, planilla: planillaContraDisco,
-    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento, emplazados: emplazadosDe,
+    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento, emplazados: emplazadosDe, dominios: dominiosDe,
     pilotoPlan: planPiloto, pilotoCorrer: unaPorVez(correrPiloto), pilotoPausar: pausarPiloto,
     pilotoMuestra: async () => structuredClone((await muestraPilotoAhora(exigir('administrar'))).items) };
 

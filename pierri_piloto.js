@@ -189,6 +189,41 @@
     }
     return out;
   }
+  const REQUISITO_DE_TIPO = {
+    BOLETO_COMPRAVENTA: 'CAUSA_LICITA',
+    CESION_POSESORIA: 'CAUSA_LICITA',
+    DOC_SUCESORIO: 'CAUSA_LICITA',
+    TITULO_ANTECEDENTE: 'CAUSA_LICITA',
+    BOLETA_TRIBUTO: 'CASA_HABITACION',
+    SERVICIO: 'CASA_HABITACION',
+    RECIBO: 'CASA_HABITACION',
+    DNI_DOMICILIO: 'CASA_HABITACION',
+    OTRO_CON_DOMICILIO: 'CASA_HABITACION',
+    OPOSICION_MEDIACION: 'PUBLICA_PACIFICA_CONTINUA',
+    PLANO_CROQUIS: 'CARACTERISTICAS_INMUEBLE',
+    INFORME_CATASTRO: 'CARACTERISTICAS_INMUEBLE',
+  };
+  function indicioDeDocumento(doc) {
+    const requisito = doc && REQUISITO_DE_TIPO[doc.t];
+    if (!requisito) return null;
+    const i = doc.i || {}, persona = doc.p === 's' ? 's' : doc.p === 'n' ? 'n' : '?';
+    const inmueble = ['c', 'm', 'd'].some(k => i[k] === 's') ? 's' : ['c', 'm'].some(k => i[k] === 'n') ? 'n' : '?';
+    let sentido = 'neutro';
+    if (doc.t === 'OPOSICION_MEDIACION') sentido = 'en_contra';
+    else if (requisito === 'CAUSA_LICITA') sentido = persona === 's' ? 'a_favor' : 'neutro';
+    else if (requisito === 'CASA_HABITACION') sentido = persona === 's' && inmueble === 's' ? 'a_favor' : 'neutro';
+    return { requisito, sentido, persona, inmueble };
+  }
+  function requisitosDe(indicios) {
+    const todos = (indicios || []).filter(y => y && REQUISITO[y.requisito] && SENTIDOS[y.sentido]);
+    return REQUISITOS.map(r => {
+      const ys = todos.filter(y => y.requisito === r.k);
+      const estado = ys.some(y => y.sentido === 'en_contra') ? 'a_revisar' : ys.some(y => y.sentido === 'a_favor') ? 'a_favor' : 'sin_dato';
+      return { k: r.k, nombre: r.nombre, estado, indicios: ys };
+    });
+  }
+  const ESTADOS_REQUISITO = { a_favor: 'A favor', a_revisar: 'A revisar', sin_dato: 'Sin dato' };
+
   const RE_DOCUMENTO = /(?<![\d.])(?:\d{1,2}\.\d{3}\.\d{3}|\d{7,8}|\d{2}-?\d{8}-?\d)(?![\d.])/;
   function traeDatoPersonal(v) {
     if (v == null) return false;
@@ -398,13 +433,15 @@
   const fallasTexto = f => { const o = Object.entries(f).filter(([, n]) => n).map(([k, n]) => `${FALLAS[k] || 'otra falla'}: ${milesI(n)}`); return o.length ? ' · ' + o.join(' · ') : ''; };
 
   return { muestraPiloto, ventanaFinal, estimarPiloto, costoMaximo, costoDeUso, escalaImagen, tokensImagen, interpretar, casosJ, informePiloto, lineasInforme,
-    precioDe, fechaDeIA, pensamientoDe, indiciosDe, traeDatoPersonal, pedidosDe,
+    precioDe, fechaDeIA, pensamientoDe, indiciosDe, traeDatoPersonal, pedidosDe, indicioDeDocumento, requisitosDe,
     MODELO_COMPARA,
     SUFIJO_COMPARA,
     REQUISITOS,
     REQUISITO,
     SENTIDOS,
     PEDIDO_INDICIOS,
+    REQUISITO_DE_TIPO,
+    ESTADOS_REQUISITO,
     MODELO_PILOTO,
     ESFUERZO_PILOTO,
     VERSION_PILOTO,

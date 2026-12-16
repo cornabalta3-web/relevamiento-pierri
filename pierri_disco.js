@@ -4,13 +4,24 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_REGLAS = 'disco-7';
+  const VERSION_REGLAS = 'disco-8';
   const SIGUEN_VALIENDO = Object.freeze({
+    'disco-7': () => true,
     'disco-6': reg => !puedeSerEmplazado(reg) && !(reg.resolucion && !reg.resolucion.ordena),
     'disco-5': reg => !reg.resolucion && !puedeSerEmplazado(reg),
     'disco-4': reg => !reg.resolucion && !puedeSerEmplazado(reg),
   });
-  const vigente = reg => !!reg && (reg.v === VERSION_REGLAS || (Object.prototype.hasOwnProperty.call(SIGUEN_VALIENDO, reg.v) && SIGUEN_VALIENDO[reg.v](reg)));
+  const VIGENTE = typeof WeakMap === 'function' ? new WeakMap() : null;
+  const vigente = reg => {
+    if (!reg) return false;
+    if (reg.v === VERSION_REGLAS) return true;
+    if (!Object.prototype.hasOwnProperty.call(SIGUEN_VALIENDO, reg.v)) return false;
+    const x = VIGENTE && typeof reg === 'object' ? VIGENTE.get(reg) : null;
+    if (x && x.v === reg.v && x.pp === reg.pp && x.res === reg.resolucion && x.estado === reg.estado) return x.ok;
+    const ok = !!SIGUEN_VALIENDO[reg.v](reg);
+    if (VIGENTE && typeof reg === 'object') VIGENTE.set(reg, { v: reg.v, pp: reg.pp, res: reg.resolucion, estado: reg.estado, ok });
+    return ok;
+  };
   const EN_BLANCO_PROPORCION = 0.3;      // una página sin texto útil cuya imagen pesa menos que esto × la mediana del archivo
   const EN_BLANCO_MIN_PAGINAS = 4;       // con menos páginas con imagen, la mediana no dice nada
   const CON_TEXTO_PROPORCION = 0.9;      // CON_TEXTO: el 90 % o más de las páginas no vacías con texto útil
@@ -561,6 +572,7 @@
         lectura: lect.suficiente && !(expLeido && reg.expediente && expLeido !== reg.expediente) ? 'completa' : 'incompleta',
         tipo: tipoCorto(lect.extraido.tipo_documento), con_fecha: fechaLeida(lect.extraido.posesion) };
       if (hEvaluable(r)) r.posesion = posesionLeida(lect.extraido.posesion, pags, u.desde, u.hasta, X);
+      if (r.lectura === 'completa') r.dominio = dominioLeido(lect.extraido.dominio, pags, u.desde, u.hasta);
       if (expLeido && reg.expediente && expLeido !== reg.expediente) r.exp_distinto = true;
       if (corte.unidades.length > 1) r.candidatas = corte.unidades.length;
       if (u.dudosa) r.dudosa = true;
@@ -588,6 +600,106 @@
     const o = datosPosesion(pos), clave = clavePosesion(o);
     for (let i = hasta; i >= desde; i--) if (clavePosesion(datosPosesion(X.extraerDeTexto(pags[i], null).extraido.posesion)) === clave) { o.pagina = i; break; }
     return o;
+  }
+  const unicos = a => Array.from(new Set(a));
+  const cuentaLinda = c => { const d = String(c || '').replace(/\D/g, ''); return d.length === 12 ? `${d.slice(0, 2)}-${d.slice(2, 4)}-${d.slice(4, 11)}/${d.slice(11)}` : d || null; };
+  const AFECTACIONES = ['total', 'parcial'];
+  function dominioLeido(dom, pags, desde, hasta) {
+    const af = ((dom && dom.afectados) || []).filter(a => a && (a.matricula || a.cuenta));
+    const matriculas = unicos(af.map(a => String(a.matricula || '').replace(/\D/g, '')).filter(Boolean));
+    const cuentas = unicos(af.map(a => cuentaLinda(a.cuenta)).filter(Boolean));
+    const titulares = unicos(af.map(a => String(a.titular_registral || '').replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean));
+    const afectacion = af.length && AFECTACIONES.includes(af[0].afectacion) ? af[0].afectacion : null;
+    if (!matriculas.length && !cuentas.length && !titulares.length && !afectacion) return null;
+    const buscar = matriculas.length ? new RegExp(`(?<!\\d)${matriculas[0]}(?!\\d)`) : null, cta = !buscar && cuentas.length ? cuentas[0].replace(/\D/g, '') : null;
+    let pagina = null;
+    for (let i = desde; i <= hasta && pagina == null; i++) {
+      const t = String(pags[i] || '');
+      if (buscar ? buscar.test(t) : cta && t.replace(/\D/g, '').includes(cta)) pagina = i;
+    }
+    return { matriculas, cuentas, titulares, afectacion, pagina };
+  }
+  const faltaDominio = reg => !!(reg && reg.estado === 'ok' && reg.v !== VERSION_REGLAS && vigente(reg) && reg.resolucion
+    && reg.resolucion.lectura === 'completa' && (reg.resolucion.dominio === undefined || (reg.resolucion.dominio === null && reg.resolucion.dominio_falla === 'lectura')));
+  function planDominio(reg) {
+    const r = reg && reg.resolucion, paginas = paginasDe(reg);
+    if (!r) return { necesarias: [], archivos: [], todos: false };
+    const necesarias = [];
+    for (let i = r.desde; i <= r.hasta && i < paginas.length; i++) necesarias.push(i);
+    if (!reg.carpeta) return { necesarias, archivos: necesarias.length ? [{ k: 0, desde: 0, locales: necesarias }] : [], todos: false };
+    const primeras = paginas.map((p, i) => (p.primera ? i : -1)).filter(i => i >= 0);
+    if (!necesarias.length) return { necesarias, archivos: [], todos: false };
+    if (reg.archivos_mal || primeras.length !== reg.archivos || primeras[0] !== 0) return { necesarias, archivos: null, todos: true };
+    const archivos = [];
+    for (let k = 0; k < primeras.length; k++) {
+      const desde = primeras[k], hasta = k + 1 < primeras.length ? primeras[k + 1] : paginas.length;
+      const locales = necesarias.filter(i => i >= desde && i < hasta).map(i => i - desde);
+      if (locales.length) archivos.push({ k, desde, locales });
+    }
+    return { necesarias, archivos, todos: false };
+  }
+  async function completarDominio(e, deps) {
+    const reg = e.registro, r = reg.resolucion, t0 = ahora(), X = deps.X;
+    const plan = e.plan || planDominio(reg), necesarias = new Set(plan.necesarias), textos = [];
+    let falla = null, offset = 0;
+    for (const a of e.archivos || []) {
+      const l = await a.leer();
+      let doc = null;
+      try {
+        const bytes = l.bytes instanceof Uint8Array ? l.bytes : new Uint8Array(l.bytes);
+        if (bytes.length) doc = await deps.pdfjsLib.getDocument(Object.assign({ data: bytes, isEvalSupported: false, verbosity: 0, stopAtErrors: false }, deps.opcionesPdfjs || {})).promise;
+      } catch (err) { doc = null; if (!plan.todos) falla = 'abrir'; }
+      try {
+        const leer = async (k, i) => { try { const pg = await doc.getPage(k + 1); try { textos[i] = deps.T.textoDeItems((await pg.getTextContent()).items); } finally { pg.cleanup(); } } catch (x) { textos[i] = ''; } };
+        if (plan.todos) { const np = doc ? doc.numPages : 0; for (let k = 0; k < np; k++) if (necesarias.has(offset + k)) await leer(k, offset + k); offset += np; }
+        else if (doc) for (const k of a.locales || []) await leer(k, a.desde + k);
+      } finally { if (doc) { try { await doc.destroy(); } catch (x) { /* ya cerrado */ } } }
+    }
+    if (!falla && plan.todos && offset !== (reg.paginas || 0)) falla = 'distinto';
+    let dominio = null;
+    if (!falla) {
+      const texto = textos.slice(r.desde, r.hasta + 1).join(' ');
+      const lect = X.extraerDeTexto(texto, null), exp = lect.extraido.expediente && deps.S ? deps.S.canonExpediente(lect.extraido.expediente) : null;
+      if (!lect.suficiente || (exp && reg.expediente && exp !== reg.expediente)) falla = 'distinto';
+      else dominio = dominioLeido(lect.extraido.dominio, textos, r.desde, r.hasta);
+    }
+    textos.length = 0;   // el texto no sale de acá
+    const res = Object.assign({}, r, { dominio });
+    if (falla) res.dominio_falla = falla; else delete res.dominio_falla;
+    return Object.assign({}, reg, { resolucion: res, ms: Object.assign({}, reg.ms, { dominio: Math.round(ahora() - t0) }) });
+  }
+  const sinDominio = (reg, falla) => Object.assign({}, reg, { resolucion: Object.assign({}, reg.resolucion, { dominio: null, dominio_falla: falla }) });
+  function dominiosDe(registros) {
+    const mapa = new Map();
+    for (const r of registros || []) {
+      if (!r || r.estado !== 'ok' || !r.expediente) continue;
+      if (!mapa.has(r.expediente)) mapa.set(r.expediente, []);
+      mapa.get(r.expediente).push(r);
+    }
+    const out = [];
+    for (const [expediente, lista] of mapa) {
+      const ok = lista.slice().sort((a, b) => compararRutas(a.ruta, b.ruta)), i = elegirResolucion(ok);
+      const res = i >= 0 ? ok[i].resolucion : null, dom = res && res.dominio;
+      if (!dom) continue;
+      const antes = ok.slice(0, i).reduce((s, r) => s + (r.paginas || 0), 0);
+      out.push({ expediente, ruta: ok[i].ruta, matriculas: dom.matriculas || [], cuentas: dom.cuentas || [], titulares: dom.titulares || [],
+        afectacion: dom.afectacion || null, pagina: dom.pagina != null ? dom.pagina : null, global: dom.pagina != null ? antes + dom.pagina : null,
+        desde: antes + res.desde, hasta: antes + res.hasta });
+    }
+    return out;
+  }
+  function lineasDominio(grupos) {
+    const leidas = grupos.filter(g => g.resolucion && g.resolucion.lectura === 'completa');
+    const con = leidas.filter(g => g.resolucion.dominio !== undefined && !(g.resolucion.dominio === null && g.resolucion.dominio_falla));
+    const doms = con.map(g => g.resolucion.dominio).filter(Boolean), cuantas = f => doms.filter(f).length;
+    const falta = leidas.filter(g => g.resolucion.dominio === undefined).length, fallas = leidas.filter(g => g.resolucion.dominio === null && g.resolucion.dominio_falla).length;
+    const out = [`- Resoluciones leídas enteras por texto: ${miles(leidas.length)} · con el dominio leído: ${miles(con.length)}`
+      + (falta ? ` · todavía sin leer (miradas con las reglas anteriores: «Seguir» vuelve a abrir solo las páginas de la resolución): ${miles(falta)}` : '')
+      + (fallas ? ` · no se pudieron volver a abrir: ${miles(fallas)}` : '')];
+    out.push(`- Con matrícula: ${miles(cuantas(d => d.matriculas.length))} (con más de una: ${miles(cuantas(d => d.matriculas.length > 1))}) · con cuenta: ${miles(cuantas(d => d.cuentas.length))}`
+      + ` · con titular registral: ${miles(cuantas(d => d.titulares.length))} · sin ninguno de los tres: ${miles(con.length - doms.length)}`);
+    out.push(`- Afectación: total ${miles(cuantas(d => d.afectacion === 'total'))} · parcial ${miles(cuantas(d => d.afectacion === 'parcial'))} · sin decir ${miles(con.length - cuantas(d => !!d.afectacion))}`);
+    return out;
   }
   const sinCeros = f => { const p = partesFecha(f); return p ? `${p[2]}-${p[1]}-${p[0]}` : null; };
 
@@ -660,10 +772,17 @@
     for (let i = pags.length - 1; i >= 0; i--) if (conContenido(pags[i])) return pags[i].calidad === 2 && !pags[i].error;
     return false;
   }
+  function conEmplaza(reg) {
+    if (!reg || !reg.pp || /^disco-[123]$/.test(String(reg.v))) return false;   // hasta disco-3, 20 bytes: sin la marca
+    const u8 = deBase64(reg.pp);
+    for (let o = 20; o < u8.length; o += BYTES_POR_PAGINA) if (u8[o] & 8) return true;
+    return false;
+  }
   function emplazadoEn(registros) {
     const lista = (registros || []).slice().sort((a, b) => compararRutas(a.ruta, b.ruta));
     if (!lista.length || lista.some(r => r.estado !== 'ok' || r.archivos_mal)) return null;
     if (lista.some(r => r.resolucion && r.resolucion.ordena)) return null;
+    if (!lista.some(conEmplaza)) return null;
     const todas = [];
     lista.forEach((r, k) => paginasDe(r).forEach((p, i) => todas.push({ k, i, p })));
     let ultima = -1, e = -1;
@@ -678,18 +797,21 @@
     const x = todas[e];
     return { ruta: lista[x.k].ruta, archivo: x.k, pagina: x.i, global: e };
   }
-  function emplazadosDe(registros) {
+  function emplazadosDe(registros, recuerdo) {
     const mapa = new Map();
     for (const r of registros || []) {
       if (!r || !r.expediente) continue;
       if (!mapa.has(r.expediente)) mapa.set(r.expediente, []);
       mapa.get(r.expediente).push(r);
     }
-    const out = [];
+    const out = [], nuevo = recuerdo ? new Map() : null;   // (los expedientes que ya no están quedan en el recuerdo: no cambian nada)
     for (const [expediente, lista] of mapa) {
-      const e = emplazadoEn(lista);
+      const c = recuerdo && recuerdo.get(expediente);
+      const e = c && c.lista.length === lista.length && c.lista.every((r, i) => r === lista[i]) ? c.e : emplazadoEn(lista);
+      if (nuevo) nuevo.set(expediente, { lista, e });
       if (e) out.push({ expediente, ruta: e.ruta, pagina: e.pagina, global: e.global });
     }
+    if (recuerdo) for (const [k, v] of nuevo) recuerdo.set(k, v);   // se suma: quien lo llama de a partes no pierde lo de las otras
     return out.sort((a, b) => compararRutas(a.expediente, b.expediente));
   }
   function situacion(g) {
@@ -1217,6 +1339,11 @@
       titulo('17. Lectura con IA: el piloto (autorizado; sin controlar; no cambia ningún resultado)');
       for (const l of E.lineasPiloto) linea(String(l));
     }
+
+    if (grupos.some(g => g.resolucion && g.resolucion.lectura === 'completa')) {
+      titulo('18. Dominio en la resolución leída por texto (matrícula, cuenta, titular registral y afectación; sin controlar; no cambia ningún resultado)');
+      for (const l of lineasDominio(grupos)) linea(l);
+    }
     return L.join('\n');
   }
   function lineasContraPlanilla(x, pl) {
@@ -1479,8 +1606,12 @@
   const CONTROLES_REVISION = [
     [/\bp(?:[áa]g(?:ina)?s?)?\.?\s*(?:n[°º.]*\s*)?\d/gi, 'la página de un caso'],
   ];
-  function controlResumen(texto) {
+  const RE_APELLIDO_NOMBRE = /(?<![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])[A-ZÁÉÍÓÚÜÑ]{2,}(?:\s+[A-ZÁÉÍÓÚÜÑ]{2,})*\s*,\s*[A-ZÁÉÍÓÚÜÑ]{2,}(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/;
+  const normalNombre = t => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+  function controlResumen(texto, nombres) {
     const problemas = [], lineas = String(texto == null ? '' : texto).split('\n');
+    const buscados = [];
+    for (const n of nombres || []) { const k = normalNombre(n); if (k.length >= 5 && k.split(' ').filter(w => w.length >= 2).length >= 2) buscados.push(' ' + k + ' '); }
     let enRevision = false;
     lineas.forEach((l, i) => {
       if (/^\d+\.\s/.test(l)) enRevision = /^\d+\.\s+Revisión a ojo/i.test(l);
@@ -1488,8 +1619,15 @@
         re.lastIndex = 0;
         if (re.test(l)) problemas.push(`renglón ${i + 1}: ${que} (${l.slice(0, 80).replace(/\d/g, '#')})`);
       }
+      if (RE_APELLIDO_NOMBRE.test(l)) problemas.push(`renglón ${i + 1}: algo con forma de apellido y nombre`);
+      if (buscados.length) { const ln = ' ' + normalNombre(l) + ' '; if (buscados.some(k => ln.includes(k))) problemas.push(`renglón ${i + 1}: un nombre de lo leído (un titular registral)`); }
     });
     return { ok: problemas.length === 0, problemas };
+  }
+  function titularesDe(registros) {
+    const out = new Set();
+    for (const r of registros || []) { const d = r && r.resolucion && r.resolucion.dominio; if (d && Array.isArray(d.titulares)) for (const t of d.titulares) out.add(t); }
+    return [...out];
   }
 
   return { perfilarPdf, diagnosticarPdf, diagnosticarCarpeta, paginasDe, unidadesDe, infoPaginas, ordenarPaginas, compararPaginas,
@@ -1499,6 +1637,7 @@
     muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento, preguntaFecha, respuestaDe,
     ddjjDe, paginaDdjj, fechaPosesion, fechaDeLectura, fechaDeRegistro, posesionesLeidas, lineasContraPlanilla, elegirResolucion,
     emplazadoEn, emplazadosDe, puedeSerEmplazado,
+    faltaDominio, planDominio, completarDominio, sinDominio, dominiosDe, dominioLeido, lineasDominio, titularesDe,
     fechaEnTexto, miles, dec, huellaDe, yaMirado, vigente, hEvaluable,
     VERSION_REGLAS,
     EN_BLANCO_PROPORCION,

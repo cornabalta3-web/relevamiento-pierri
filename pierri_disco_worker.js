@@ -28,8 +28,15 @@
  *        carpeta en el orden de las páginas. Cada archivo avisa { tipo: 'leido', id } al leerlo; al final,
  *        { tipo: 'documentos', id, registro } (sin el texto) o { tipo: 'lectura', id, error }. conocido: lo que se sabe del
  *        expediente (la planilla, la resolución leída), solo para comparar: no vuelve ni se guarda
+ *   { tipo: 'dominio', id, ruta, registro, plan, archivos: [{ nombre, archivo, k?, desde?, locales? }] }
+ *        el dominio de la resolución (disco-8) de un expediente mirado con reglas anteriores: se abren solo los archivos con
+ *        las páginas de la resolución (plan de planDominio) y de cada uno solo esas páginas. Cada archivo avisa
+ *        { tipo: 'leido', id }; al final, { tipo: 'registro', id, registro } (el mismo, con resolucion.dominio) o
+ *        { tipo: 'lectura', id, error }
  *   { tipo: 'listado', id, bytes }       → { tipo: 'listado', id, listado }       el listado de SIPO, leído acá y no en la
  *                                                                                  página (como las planillas de Excel)
+ *   { tipo: 'parte', id, campo, lista }  una parte de una lista larga (campo: 'registros' o 'documentos') del pedido id que
+ *        sigue, que llega con partes: [campo, …] y esa lista en null: se juntan en el orden en que llegan
  *   { tipo: 'resumen', id, registros, extra } → { tipo: 'resumen', id, texto }
  *   { tipo: 'revision', id, registros, extra, respuestas } → { tipo: 'revision', id, muestra }   la muestra de la revisión
  *                                                        a ojo (muestraRevision): los casos, con las rutas y las páginas
@@ -41,7 +48,7 @@
 // solo canonExpediente y enMuestra, que no lo necesitan.
 self.PierriCore = self.PierriCore || {};
 // armar_web.js les agrega la huella de su versión (?v=...): el navegador no puede mezclar un proceso nuevo con reglas viejas.
-const MODULOS_DISCO = ["pierri_texto.js?v=mjghcmbdacbk","pierri_tomos.js?v=idclamojpiae","pierri_sia.js?v=kahkljnndmbb","pierri_disco.js?v=fabbcofbaool","pierri_documentos.js?v=lnbfakdpjpoi"];
+const MODULOS_DISCO = ["pierri_texto.js?v=mjghcmbdacbk","pierri_tomos.js?v=idclamojpiae","pierri_sia.js?v=kahkljnndmbb","pierri_disco.js?v=cdecjmpgjmla","pierri_documentos.js?v=lnbfakdpjpoi"];
 importScripts('vendor/pdflib/pdf-lib.min.js', ...MODULOS_DISCO);
 
 let PDFJS = null, PLANILLA = null, LISTADO = null, LIMITE = null;
@@ -115,9 +122,45 @@ async function leerDocumentos(m) {
   responder({ tipo: 'documentos', id: m.id, registro });
 }
 
+/**
+ * El dominio de la resolución de un expediente ya mirado (disco-8): se vuelven a abrir solo las páginas de la resolución. El
+ * texto se usa acá y se tira: vuelve el mismo registro con la matrícula, la cuenta, el titular registral y la afectación.
+ */
+async function leerDominio(m) {
+  const deps = { pdfjsLib: await pdfjs(), T: self.PierriTomos, X: self.PierriTexto, S: self.PierriSIA };
+  const archivos = (m.archivos || []).map(a => Object.assign({}, a, { archivo: undefined, async leer() {
+    const bytes = new Uint8Array(await a.archivo.arrayBuffer());
+    responder({ tipo: 'leido', id: m.id });
+    return { bytes };
+  } }));
+  let registro;
+  // Un error al leer un archivo es del disco (desconectado, sin permiso), no del PDF: la página decide qué hacer.
+  try { registro = await self.PierriDisco.completarDominio({ registro: m.registro, archivos, plan: m.plan }, deps); }
+  catch (e) { return responder({ tipo: 'lectura', id: m.id, error: nombreError(e) }); }
+  responder({ tipo: 'registro', id: m.id, registro });
+}
+
+// Las listas largas (registros, documentos) llegan de a partes antes del pedido: se juntan acá, en el orden en que llegan.
+const PARTES = new Map();
+function juntarPartes(m) {
+  if (!Array.isArray(m.partes)) return;
+  const p = PARTES.get(m.id) || {};
+  PARTES.delete(m.id);
+  if (m.partes.includes('registros')) m.registros = p.registros || [];
+  if (m.partes.includes('documentos')) m.extra = Object.assign({}, m.extra, { documentos: p.documentos || [] });
+}
+
 self.addEventListener('message', async e => {
   const m = e.data;
   if (!m || m.de !== 'pagina') return;
+  if (m.tipo === 'parte') {
+    const p = PARTES.get(m.id) || {};
+    if (!PARTES.has(m.id)) PARTES.set(m.id, p);
+    const l = p[m.campo] || (p[m.campo] = []);
+    for (const x of m.lista || []) l.push(x);
+    return;
+  }
+  juntarPartes(m);
   try {
     if (m.tipo === 'preparar') {
       PLANILLA = m.planilla instanceof Map ? m.planilla : null;
@@ -131,6 +174,7 @@ self.addEventListener('message', async e => {
     } else if (m.tipo === 'archivo') await diagnosticar(m);
     else if (m.tipo === 'carpeta') await diagnosticarCarpeta(m);
     else if (m.tipo === 'documentos') await leerDocumentos(m);
+    else if (m.tipo === 'dominio') await leerDominio(m);
     else if (m.tipo === 'listado') {
       if (!self.XLSX) importScripts('vendor/xlsx/xlsx.full.min.js');
       responder({ tipo: 'listado', id: m.id, listado: self.PierriDisco.leerListadoSipo(m.bytes, self.XLSX) });
