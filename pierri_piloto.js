@@ -218,11 +218,11 @@
     const todos = (indicios || []).filter(y => y && REQUISITO[y.requisito] && SENTIDOS[y.sentido]);
     return REQUISITOS.map(r => {
       const ys = todos.filter(y => y.requisito === r.k);
-      const estado = ys.some(y => y.sentido === 'en_contra') ? 'a_revisar' : ys.some(y => y.sentido === 'a_favor') ? 'a_favor' : 'sin_dato';
+      const estado = ys.some(y => y.sentido === 'en_contra') ? 'a_revisar' : ys.some(y => y.sentido === 'a_favor') ? 'a_favor' : ys.length ? 'con_datos' : 'sin_dato';
       return { k: r.k, nombre: r.nombre, estado, indicios: ys };
     });
   }
-  const ESTADOS_REQUISITO = { a_favor: 'A favor', a_revisar: 'A revisar', sin_dato: 'Sin dato' };
+  const ESTADOS_REQUISITO = { a_favor: 'A favor', a_revisar: 'A revisar', con_datos: 'Con datos', sin_dato: 'Sin dato' };
 
   const RE_DOCUMENTO = /(?<![\d.])(?:\d{1,2}\.\d{3}\.\d{3}|\d{7,8}|\d{2}-?\d{8}-?\d)(?![\d.])/;
   function traeDatoPersonal(v) {

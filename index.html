@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-J6pcVGDTIutJSJqLMFM34RL6GARggz7hF34iAdvOEPs=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-T47XaCXjRWy9EmRBVRGdLOZd6s9hFP3PAmwCDr3XWq0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-J6pcVGDTIutJSJqLMFM34RL6GARggz7hF34iAdvOEPs=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-5Cp3kvoww7IPXHR4iA0VX1x9z4LqsshZdhIt5EbU6C8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1511,6 +1511,7 @@ svg.ico.s{width:14px;height:14px;vertical-align:-2px}
 #filas .ficha-req .rq-pill,#filas .ficha-req .rq-est{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;white-space:nowrap}
 #filas .ficha-req .rq-a_favor{background:var(--eleg-tinte);color:var(--eleg-texto)}
 #filas .ficha-req .rq-a_revisar{background:var(--borde-tinte);color:var(--borde-texto)}
+#filas .ficha-req .rq-con_datos{background:transparent;color:var(--texto2);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--texto2) 45%,transparent)}
 #filas .ficha-req .rq-sin_dato{background:color-mix(in srgb,var(--texto2) 14%,transparent);color:var(--texto2)}
 #filas .ficha-req .rq-aviso{margin:0 0 10px;font-size:12.5px;line-height:1.5;color:var(--texto2)}
 #filas .ficha-req .rq-uest,#filas .ficha-req .rq-tit{display:flex;align-items:center;gap:6px;margin:0 0 10px}
@@ -3087,7 +3088,7 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_sia.js?v=kahkljnndmbb"></script>
 <script src="pierri_disco.js?v=cdecjmpgjmla"></script>
 <script src="pierri_documentos.js?v=lnbfakdpjpoi"></script>
-<script src="pierri_piloto.js?v=knaakjldfign"></script>
+<script src="pierri_piloto.js?v=eelpligdkijb"></script>
 <script src="pierri_web.js?v=cfjcbbcccgfc"></script>
 <script>
 (function(){
@@ -7273,8 +7274,8 @@ function indiciosRequisitos(r, x){
     for(const { v, t, ys } of grupos.values()){
       const fs = ys.map(y => D.fechaPropia(y)).filter(Boolean).sort((a, b) => a[0] < b[0] ? -1 : 1), a = ys[0].d, b = ys[ys.length - 1].h;
       const cuando = !fs.length ? '' : ys.length === 1 ? ', ' + fechaDoc(fs[0][0], fs[0][1]) : fs[0][0].slice(0, 4) === fs[fs.length - 1][0].slice(0, 4) ? ', de ' + fs[0][0].slice(0, 4) : `, de ${fs[0][0].slice(0, 4)} a ${fs[fs.length - 1][0].slice(0, 4)}`;
-      const que = v.requisito === 'CARACTERISTICAS_INMUEBLE' ? 'sin juzgar si alcanza: lo fija la reglamentación' : v.requisito === 'PUBLICA_PACIFICA_CONTINUA' ? 'hay que leerla' : vinculoReq(v);
-      poner(v.requisito, v.sentido, `${D.nombreTipo(t)}${ys.length > 1 ? ': ' + miles(ys.length) : ''}${cuando} · ${que}`, `${ys.length > 1 ? 'documentos leídos por texto' : DOC}, ${pag(a, ys.length > 1 ? b : a)}`, 'pagina', [a, ys.length > 1 ? a : b]);
+      const que = v.requisito === 'CARACTERISTICAS_INMUEBLE' ? '' : v.requisito === 'PUBLICA_PACIFICA_CONTINUA' ? 'hay que leerla' : vinculoReq(v);
+      poner(v.requisito, v.sentido, `${D.nombreTipo(t)}${ys.length > 1 ? ': ' + miles(ys.length) : ''}${cuando}${que ? ' · ' + que : ''}`, `${ys.length > 1 ? 'documentos leídos por texto' : DOC}, ${pag(a, ys.length > 1 ? b : a)}`, 'pagina', [a, ys.length > 1 ? a : b]);
     }
   }
   // 3. Lo que ya está en Datos: Catastro (edificada o baldía, la superficie), la resolución (urbano o rural, la superficie)
@@ -7284,8 +7285,8 @@ function indiciosRequisitos(r, x){
   if(!est && inm.tipo === 'rural') poner('URBANO_EDIFICADO', 'en_contra', 'La resolución lo describe como rural', fuenteResolucion(r).t, 'resol');
   if(ed === 'edificada') poner('URBANO_EDIFICADO', 'a_favor', 'Parcela edificada' + (Number(c.sup_mejoras) > 0 ? ` (${miles(c.sup_mejoras)} m² construidos)` : ''), 'Catastro', 'catastro');
   if(ed === 'baldía') poner('URBANO_EDIFICADO', 'en_contra', 'Parcela baldía', 'Catastro', 'catastro');
-  if(!est && inm.superficie_texto) poner('CARACTERISTICAS_INMUEBLE', 'neutro', `Superficie ${inm.superficie_texto}: sin juzgar si alcanza, lo fija la reglamentación`, fuenteResolucion(r).t, 'resol');
-  if(c.encontrada && Number(c.sup_tierra) > 0) poner('CARACTERISTICAS_INMUEBLE', 'neutro', `${miles(c.sup_tierra)} m² de tierra: sin juzgar si alcanza, lo fija la reglamentación`, 'Catastro', 'catastro');
+  if(!est && inm.superficie_texto) poner('CARACTERISTICAS_INMUEBLE', 'neutro', `Superficie ${inm.superficie_texto}`, fuenteResolucion(r).t, 'resol');
+  if(c.encontrada && Number(c.sup_tierra) > 0) poner('CARACTERISTICAS_INMUEBLE', 'neutro', `${miles(c.sup_tierra)} m² de tierra`, 'Catastro', 'catastro');
   // La afectación del inmueble inscripto, de la resolución leída (cargada o del disco): un dato, sin juzgar.
   { const af = afectacionDe(r), pg = af && af.dd && af.dd.global != null && x && x.mirado ? af.dd.global : null;
     if(af) poner('CARACTERISTICAS_INMUEBLE', 'neutro', `Afectación ${af.valor} del inmueble inscripto`, af.fuente.t, 'resol', pg != null ? [pg, pg] : null); }
@@ -7306,7 +7307,7 @@ function htmlRequisitos(r, x, err){
   const PP = window.PierriPiloto, d = r.derivado, est = deLaPlanilla(r), cfg = config();
   const reqs = PP.requisitosDe(indiciosRequisitos(r, x)), n = k => reqs.filter(q => q.estado === k).length;
   const pill = (k, ic, t) => `<span class="rq-pill rq-${k}">${ico(ic, 's')}${t}</span>`;
-  const cnt = `<div class="rq-cnt">${pill('a_favor', 'listo', `${miles(n('a_favor'))} a favor`)}${pill('a_revisar', 'revisar', `${miles(n('a_revisar'))} a revisar`)}${pill('sin_dato', 'nada', `${miles(n('sin_dato'))} sin dato`)}</div>`;
+  const cnt = `<div class="rq-cnt">${pill('a_favor', 'listo', `${miles(n('a_favor'))} a favor`)}${pill('a_revisar', 'revisar', `${miles(n('a_revisar'))} a revisar`)}${n('con_datos') ? pill('con_datos', 'datos', `${miles(n('con_datos'))} con datos`) : ''}${pill('sin_dato', 'nada', `${miles(n('sin_dato'))} sin dato`)}</div>`;
   const aviso = `<p class="rq-aviso">Indicios para quien revisa: no deciden nada. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}; los demás requisitos se verifican en el trámite. Ley 24.374, arts. 1 y 4 (texto a cotejar con el oficial).</p>`;
   // El estado en la UEST, como contexto (el emplazado va como indicio de la antigüedad).
   const eu = estadoUEST(d), uest = eu && eu !== 'EMPLAZADO' ? `<p class="mini rq-uest">${ico(UEST_ICO[eu] || 'tramite')}En la UEST: ${esc(UEST_NOMBRE[eu])} (contexto) · ${esc(fuentesTexto(fuenteUEST(r)))}</p>` : '';
@@ -7315,7 +7316,7 @@ function htmlRequisitos(r, x, err){
   const nota = err ? `<p class="mini fd-estado">No se pudo abrir lo leído del disco: ${esc(err)}</p>` : !x ? '<p class="mini fd-estado">Todavía no se miró el disco de SIPO: solo lo que está en Datos.</p>'
     : !x.mirado ? '<p class="mini fd-estado">No está entre lo mirado del disco: solo lo que está en Datos.</p>'
     : !x.partes.some(p => p.docs) ? '<p class="mini fd-estado">Sus documentos todavía no se leyeron por texto.</p>' : !x.conDisco ? '<p class="mini fd-estado">Para ver las páginas hace falta el disco en esta computadora.</p>' : '';
-  const sub = k => k === 'ANTIGUEDAD' ? `<p class="rq-sub">Según el criterio configurado: ${cfg.regla === 'CORTE_FIJO' ? 'posesión anterior al ' + esc(isoATexto(cfg.fechaCorte)) : 'plazo móvil de diez años'}.</p>` : '';
+  const sub = k => k === 'CARACTERISTICAS_INMUEBLE' ? '<p class="rq-sub">Sin juzgar si alcanzan: lo fija la reglamentación.</p>' : k === 'ANTIGUEDAD' ? `<p class="rq-sub">Según el criterio configurado: ${cfg.regla === 'CORTE_FIJO' ? 'posesión anterior al ' + esc(isoATexto(cfg.fechaCorte)) : 'plazo móvil de diez años'}.</p>` : '';
   const ev = y => { const [ic, t] = SENTIDO_REQ[y.sentido];
     return `<li class="rq-ev rq-ev-${y.sentido}">${ico(ic, 'rq-s', t)}<span class="rq-t">${esc(y.texto)}</span><span class="rq-src">${ico(y.ico, 's')}${esc(y.fuente)}${y.ver ? botonVerPagina(x, y.ver[0], y.ver[1], 'Ver la página', true) : ''}</span></li>`; };
   const fila = q => `<li class="rq" data-req="${q.k}" data-estado="${q.estado}"><span class="rq-ic" aria-hidden="true">${ico(ICO_REQ[q.k])}</span><div class="rq-c"><h4>${esc(q.nombre)}</h4>${sub(q.k)}`
