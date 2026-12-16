@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-J6pcVGDTIutJSJqLMFM34RL6GARggz7hF34iAdvOEPs=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-k2Ige5d9N5mbGGHdxx/HGnr9YxyVqBNkAs1I+vAwFxo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-J6pcVGDTIutJSJqLMFM34RL6GARggz7hF34iAdvOEPs=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-7Hsw0CS629Yjinyg6cXMhAxbUDQcwObDcSTmEBKOUwY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1031,6 +1031,10 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
   @starting-style{#filas .ficha{height:0}}
   @keyframes fichaEntra{from{opacity:0;transform:translateY(6px)}}
   #filas .fi-panel{animation:fichaEntra .2s ease-out}
+  /* Volver a dibujar la ficha que ya estaba abierta (llegan datos nuevos, el disco avisa) o volver a ella con «atrás» no la
+     abre de nuevo desde cero: si no, cada aviso la achicaba y, con avisos seguidos, quedaba cortada. */
+  #filas tr.det.quieta .ficha,#filas tr.det.quieta .fi-panel,#filas tr.det-cerrando .ficha{animation:none}
+  #filas tr.det.quieta .ficha{transition:none}
   #filas .plg{height:auto;transition:height .26s ease,visibility 0s}
   #filas .plg:not(.abierto){display:block;height:0;visibility:hidden;transition:height .26s ease,visibility 0s .26s}
   #filas .plg-flecha{transition:transform .22s ease}
@@ -6837,7 +6841,7 @@ function abrirFicha(tr, op){
   const arriba0 = tr.getBoundingClientRect().top;
   document.querySelectorAll('#filas tr.det, #filas tr.det-cerrando').forEach(x => x.remove());
   if(!op.quieto){ const d = tr.getBoundingClientRect().top - arriba0; if(Math.abs(d) >= 1) window.scrollBy(0, d); }
-  tr.insertAdjacentHTML('afterend', `<tr class="det" data-hash="${esc(r.hash)}"><td colspan="3" class="detalle">${fichaHTML(r, op.pest)}</td></tr>`);
+  tr.insertAdjacentHTML('afterend', `<tr class="det${op.quieto || op.ya ? ' quieta' : ''}" data-hash="${esc(r.hash)}"><td colspan="3" class="detalle">${fichaHTML(r, op.pest)}</td></tr>`);
   const det = tr.nextElementSibling, caja = det.querySelector('.revision'); if(caja) avisoControl(caja);
   pintarDocsFicha(det);
   pintarBarraControl();
