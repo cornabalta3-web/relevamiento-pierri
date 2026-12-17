@@ -997,6 +997,15 @@
     // La planilla suma sus estimaciones a lo leído: también se ubican, se cruzan con el inventario y con el Padrón.
     const sia = c.sia && window.PierriSIA ? planillaEnVista(todos, c.sia, cfg, T, cat, loc, c.discoRes, revs) : null;
     const conPlanilla = sia ? todos.concat(sia.registros) : todos;
+    // «Otro inmueble», cargado a mano (informe de titularidad registral): va en revisiones.enc con la clave 'inmueble:<expediente
+    // canónico>', y vale para todo registro de ese expediente (el leído, la estimación de la planilla o el del disco).
+    if (Object.keys(revs).some(k => k.startsWith('inmueble:'))) {
+      const canon = window.PierriSIA && window.PierriSIA.canonExpediente;
+      if (canon) for (const r of conPlanilla) {
+        const e = r.derivado && canon(r.derivado.expediente), x = e && revs['inmueble:' + e];
+        if (x && (x.estado === 'si' || x.estado === 'no')) r.derivado.otro_inmueble = { estado: x.estado, nota: x.nota || null, por: x.por || null, en: x.en || null };
+      }
+    }
     if (sia && indiceInv) B.anexarInventario(sia.registros, indiceInv);
     // El Padrón. Lo leído se cruza solo, igual que en el kit: la planilla no le cambia el resultado ni los conteos. La
     // planilla se cruza junto con lo leído (si su iniciador también tiene una resolución leída de otro expediente, queda
@@ -1674,6 +1683,31 @@
     }, 'Actualización del relevamiento'));
     alGuardar(s, escrito.dek, { revisiones: escrito.revisiones });
     return { ok: true, revision: rev, clasificacion: null };   // la clasificación nueva la trae el próximo /api/datos
+  }
+
+  /**
+   * «Otro inmueble» de un expediente, cargado a mano según el informe de titularidad registral: 'si', 'no' o '' (sin dato:
+   * borra lo cargado), con una nota corta. Se guarda en revisiones.enc con la clave 'inmueble:<expediente canónico>', con
+   * quién y cuándo, y queda en la auditoría. Es un dato con su fuente: no concluye nada.
+   */
+  async function otroInmueble(c) {
+    const s = exigir('revisar'); exigirToken();
+    const canon = window.PierriSIA && window.PierriSIA.canonExpediente, exp = canon ? canon(c.expediente) : null;
+    if (!exp) throw new Error('El número de expediente no es válido.');
+    const estado = c.estado === 'si' || c.estado === 'no' ? c.estado : '';
+    const nota = String(c.nota || '').trim().slice(0, 300) || null;
+    const x = estado ? { estado, nota, por: String(s.nombre || s.usuario || '').trim().slice(0, 80) || null, en: ahora() } : null;
+    let escrito = null;
+    await ocupado(() => transaccion(async estadoGH => {
+      const ab = await abrirEstado(estadoGH, s);
+      const revs = (await abrirJSON(ab.dek, await estadoGH.leer(RUTAS.revisiones))) || {};
+      if (x) revs['inmueble:' + exp] = x; else delete revs['inmueble:' + exp];
+      anotar(ab.boveda, s, 'otro_inmueble', [exp, estado === 'si' ? 'tiene otro inmueble' : estado === 'no' ? 'no tiene otro inmueble' : 'sin dato (borrado)', estado ? 'informe de titularidad registral (a mano)' : '', nota ? 'nota: ' + nota : ''].filter(Boolean).join(' · '));
+      escrito = { dek: ab.dek, revisiones: limpiar(revs) };
+      return { [RUTAS.revisiones]: await sellarDatos(ab.dek, revs), [RUTAS.admin]: await sellarBovedaDe(ab, s) };
+    }, 'Actualización del relevamiento'));
+    alGuardar(s, escrito.dek, { revisiones: escrito.revisiones });
+    return { ok: true, expediente: exp, otro_inmueble: x };
   }
 
   // ───────────── Padrón, inventario y Catastro ─────────────
@@ -5090,6 +5124,7 @@
       case '/api/auditoria': return auditoria();
       case '/api/pdf': return recibirPDF(o.body, url.searchParams.get('nombre'));
       case '/api/revision': return revisar(cuerpoJSON());
+      case '/api/inmueble': return otroInmueble(cuerpoJSON());
       case '/api/padron': return cargarPadron(o.body, url.searchParams.get('nombre'));
       case '/api/inventario': return cargarInventario(o.body, url.searchParams.get('nombre'));
       case '/api/inventario/ubicar': return ubicarInventario(url.searchParams.get('maximo'));
