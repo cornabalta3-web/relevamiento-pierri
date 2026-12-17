@@ -3542,6 +3542,79 @@
     return out;
   }
   /**
+   * Para la lista del Tablero (los siete cuadraditos de Requisitos y su filtro): de cada expediente pedido, lo del disco
+   * que usa la pestaña Requisitos para decidir el estado de cada requisito, sin volver a mirar nada ni armar el índice:
+   * { mirado, partes: [{ desde, docs }], ia }. Sale de lo mismo que documentosDe (los registros bien, en el orden de las
+   * rutas, los documentos al día y lo leído con IA en el piloto): la pestaña y la lista no pueden decir cosas distintas.
+   * Es el mismo objeto mientras lo del expediente no cambie (el Tablero recuerda los estados por ese objeto), así que la
+   * segunda vez con 35.007 expedientes solo se compara. null si no está entre lo mirado; {} sin llave del disco.
+   */
+  const REQ = { indice: null, k: -1, t: 0, r: null, porExp: new Map() };
+  function indiceRequisitos() {
+    // Uno por cambio de lo mirado; durante una corrida (cada expediente guardado es un cambio), vale el de hace menos de 2 s.
+    if (REQ.indice && REQ.r === DISCO.registros && (REQ.k === DISCO.cambios || (DISCO.corrida && performance.now() - REQ.t < 2000))) return REQ.indice;
+    const m = new Map();
+    for (const r of DISCO.registros.values()) if (r && r.estado === 'ok' && r.expediente) { const l = m.get(r.expediente); if (l) l.push(r); else m.set(r.expediente, [r]); }
+    for (const l of m.values()) if (l.length > 1) l.sort((a, b) => ordenRutas(a.ruta, b.ruta));
+    Object.assign(REQ, { indice: m, k: DISCO.cambios, t: performance.now(), r: DISCO.registros });
+    return m;
+  }
+  async function requisitosDe(expedientes) {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) return {};
+    const ind = indiceRequisitos(), D = window.PierriDocumentos, out = {};
+    // Lo respondido en el piloto, por expediente (son decenas de pedidos): cambia la firma, se vuelve a armar.
+    const iaF = new Map();
+    for (const [id, x] of Object.entries(pedidosPiloto())) if (x && x.expediente && x.estado === 'respondido') iaF.set(x.expediente, (iaF.get(x.expediente) || '') + id + ';');
+    // Con muchos que cambiaron (lo vuelto a mirar con «Seguir»), una pausa cada tanto: la página no se traba.
+    let t = performance.now();
+    for (const e of expedientes || []) {
+      if (performance.now() - t > 15) { await new Promise(ok => setTimeout(ok, 0)); t = performance.now(); }
+      const canon = window.PierriSIA.canonExpediente(e);
+      const regs = (canon && ind.get(canon)) || [], fi = (canon && iaF.get(canon)) || '';
+      if (!regs.length && !fi) { out[e] = null; continue; }
+      const docs = regs.map(r => DISCO.docs.get(r.ruta) || null), m = REQ.porExp.get(canon);
+      if (m && m.fi === fi && m.regs.length === regs.length && m.regs.every((r, i) => r === regs[i] && m.docs[i] === docs[i])) { out[e] = m.x; continue; }
+      const partes = [];
+      let desde = 0;
+      for (let i = 0; i < regs.length; i++) {
+        const r = regs[i], d = docs[i], al = !!(d && D.yaLeido(d, r));
+        partes.push({ desde, docs: al && d.estado === 'ok' ? d.docs : null });
+        desde += r.paginas || 0;
+      }
+      const x = { mirado: regs.length > 0, partes, ia: fi ? iaDeExpediente(canon) : [] };
+      REQ.porExp.set(canon, { regs, docs, fi, x });
+      out[e] = x;
+    }
+    return out;
+  }
+  /**
+   * Para el Tablero («Lo que sigue» de la ficha y «Pedir los PDF» de la Planilla): los expedientes que están en el disco de
+   * SIPO, por lo listado o por lo mirado, sin volver a mirar nada. canon → { mirado, res }: res, la página de la resolución
+   * encontrada en el expediente entero (desde 1; la primera, en el orden de las rutas), o null. Se arma una vez por cambio
+   * de lo mirado o de lo listado. null sin la llave del disco.
+   */
+  async function enDiscoDe() {
+    const s = exigir('administrar');
+    if (!(await asegurarBaseDisco(s, false))) return null;
+    return memoDisco('enDisco', () => {
+      const S = window.PierriSIA, PD = window.PierriDisco, out = new Map(), porExp = new Map();
+      for (const u of unidadesListadas() || []) {
+        const ruta = String(u.ruta || '').replace(/\\/g, '/');
+        const e = u.carpeta ? PD.expedienteDeRuta(S, ruta + '/x') : (PD.expedienteDeNombre(S, ruta.split('/').pop()) || PD.expedienteDeRuta(S, ruta));
+        if (e && !out.has(e)) out.set(e, { mirado: false, res: null });
+      }
+      for (const r of DISCO.registros.values()) if (r && r.estado === 'ok' && r.expediente) { const l = porExp.get(r.expediente); if (l) l.push(r); else porExp.set(r.expediente, [r]); }
+      for (const [e, regs] of porExp) {
+        regs.sort((a, b) => ordenRutas(a.ruta, b.ruta));
+        let desde = 0, res = null;
+        for (const r of regs) { if (res == null && r.resolucion && Number.isInteger(r.resolucion.desde)) res = desde + r.resolucion.desde + 1; desde += r.paginas || 0; }
+        out.set(e, { mirado: true, res });
+      }
+      return out;
+    });
+  }
+  /**
    * Para el Tablero: los expedientes de lo mirado cuyo último acto con contenido es un emplazamiento bajo apercibimiento de
    * archivo, sin nada después (PierriDisco.emplazadosDe, de lo guardado: no vuelve a mirar el disco). [{ expediente, ruta,
    * pagina, global }]; [] sin nada mirado; null sin la llave del disco. La cuenta se guarda mientras lo mirado no cambie.
@@ -4876,7 +4949,7 @@
     preferir: preferirDisco, correr: unaPorVez(correrDisco), pausar: pausarDisco, cargarListado: unaPorVez(cargarListadoDisco),
     armarResumen: unaPorVez(armarResumenDisco), borrar: unaPorVez(borrarDisco), trabajando: discoTrabajando, procesosRapido,
     revision: revisionDisco, responder: responderRevision, pagina: paginaRevision, fecha: fechaRevision, planilla: planillaContraDisco,
-    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, paginaDocumento, emplazados: emplazadosDe, dominios: dominiosDe,
+    correrDocumentos: unaPorVez(correrDocumentos), documentos: documentosDe, tienen: tienenDe, requisitos: requisitosDe, enDisco: enDiscoDe, paginaDocumento, emplazados: emplazadosDe, dominios: dominiosDe,
     pilotoPlan: planPiloto, pilotoCorrer: unaPorVez(correrPiloto), pilotoPausar: pausarPiloto,
     pilotoMuestra: async () => structuredClone((await muestraPilotoAhora(exigir('administrar'))).items) };
 
