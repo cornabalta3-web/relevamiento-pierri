@@ -766,6 +766,26 @@
     }
     return { lecturas, sinGuardar };
   }
+  function resultadosLeidos(registros, P) {
+    const mapa = new Map();
+    for (const r of registros || []) {
+      if (!r || r.estado !== 'ok' || !r.expediente) continue;
+      if (!mapa.has(r.expediente)) mapa.set(r.expediente, []);
+      mapa.get(r.expediente).push(r);
+    }
+    const out = [];
+    for (const [expediente, lista] of mapa) {
+      const ok = lista.length > 1 ? lista.slice().sort((a, b) => compararRutas(a.ruta, b.ruta)) : lista, i = elegirResolucion(ok);
+      const res = i >= 0 ? ok[i].resolucion : null;
+      if (!hEvaluable(res) || !res.posesion) continue;
+      const f = fechaDeLectura(res.posesion, P); if (!f) continue;
+      let antes = 0; for (let k = 0; k < i; k++) antes += ok[k].paginas || 0;
+      const pagina = Number.isInteger(res.posesion.pagina) ? res.posesion.pagina : null;
+      out.push({ expediente, fecha: f.fecha, precision: f.precision, origen: f.origen, tipo: res.tipo || null, global: pagina != null ? antes + pagina : null,
+        desde: Number.isInteger(res.desde) ? antes + res.desde : null, hasta: Number.isInteger(res.hasta) ? antes + res.hasta : null, v: ok[i].v || null, ruta: ok[i].ruta, pagina });
+    }
+    return out;
+  }
   function puedeSerEmplazado(reg) {
     if (!reg || reg.estado !== 'ok' || (reg.resolucion && reg.resolucion.ordena)) return false;
     const pags = paginasDe(reg);
@@ -1635,7 +1655,7 @@
     resumenDiagnostico, controlResumen, leerListadoSipo, buscadorListado, elegirMuestra, mascaraNombre, fnv1a, familiaDe,
     modoResumen, modoDelResumen, intentado, tiempoPorArchivo, lecturasDisco, expedienteDeNombre, expedienteDeRuta, cruzarAlArmar,
     muestraRevision, muestraDeGrupos, recuentoRevision, lineasRevision, gruposDeRevision, preguntaDocumento, preguntaFecha, respuestaDe,
-    ddjjDe, paginaDdjj, fechaPosesion, fechaDeLectura, fechaDeRegistro, posesionesLeidas, lineasContraPlanilla, elegirResolucion,
+    ddjjDe, paginaDdjj, fechaPosesion, fechaDeLectura, fechaDeRegistro, posesionesLeidas, resultadosLeidos, lineasContraPlanilla, elegirResolucion,
     emplazadoEn, emplazadosDe, puedeSerEmplazado,
     faltaDominio, planDominio, completarDominio, sinDominio, dominiosDe, dominioLeido, lineasDominio, titularesDe,
     fechaEnTexto, miles, dec, huellaDe, yaMirado, vigente, hEvaluable,

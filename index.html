@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-J6pcVGDTIutJSJqLMFM34RL6GARggz7hF34iAdvOEPs=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-XRdXK3lOLiTSl7ytnQf7h5toiazDWtA018nAkRozJ7A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-J6pcVGDTIutJSJqLMFM34RL6GARggz7hF34iAdvOEPs=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-gWSUjPgzaMpP7lueEvf3gbHExFwYg9IhFKeQbCcoyzg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -851,6 +851,7 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 #filas .fila-lugar .ver-mapa{font-weight:600}
 #filas td.res .tag{white-space:normal}
 #filas .fila-desde{margin-top:5px;color:var(--texto2);font-size:12.5px}
+#filas .fila-desde>.ico-r{margin-right:5px;color:var(--texto2)}
 .anio-aprox{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--texto3)}
 #filas .fila-reg{margin-top:3px;color:var(--texto2);font-size:12px}
 /* El estado en la UEST: contexto, en gris y chico debajo del resultado (como el Registro); nunca en rojo. */
@@ -878,6 +879,7 @@ a.rs-dep:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
 }
 #v-lista .pag{flex-wrap:wrap;gap:10px 16px;padding:12px 18px}
 #v-lista .pag .leyenda-cert{margin:0;flex:1 1 320px;gap:6px 16px;font-size:12px}
+#v-lista .pag .ley-fuente{display:inline-flex;align-items:center;gap:5px}
 #pagInfo{white-space:nowrap}
 #pagNums{gap:4px}
 #pagNums .pag-n{min-width:34px;height:34px;padding:0 9px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
@@ -1562,6 +1564,9 @@ svg.ico.s{width:14px;height:14px;vertical-align:-2px}
 #filas .ficha-req .rq-uest,#filas .ficha-req .rq-tit{display:flex;align-items:center;gap:6px;margin:0 0 10px}
 #filas .ficha-req .fd-estado{margin:0 0 10px}
 #filas .ficha-req .fd-visor{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+#filas .ficha-ctl .fd-visor{margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+#filas .ficha-ctl .fd-visor.oculto{display:none}
+#filas .ficha-ctl .fd-visor .ojo-hoja{max-height:70vh}
 #filas .ficha-req .fd-visor.oculto{display:none}
 #filas .ficha-req .fd-visor .ojo-hoja{max-height:70vh}
 #filas .ficha-req ul.rq-lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
@@ -1833,6 +1838,7 @@ details.con-cuidado .acciones{margin-top:12px}
         </div>
         <p class="mini" id="discoAyuda"></p>
         <p class="disco-sis oculto" id="discoSistema" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span id="discoSistemaT"></span></p>
+        <p class="disco-sis oculto" id="discoResultado" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="discoResultadoT"></span></p>
       </div>
       <div class="disco-prob oculto" id="discoProbLinea"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span><b id="discoProbN"></b> · <a href="#" id="discoVer" aria-controls="discoProblemas" aria-expanded="false">ver</a></span></div>
       <div class="oculto" id="discoProblemas"><div class="tabla-scroll" style="max-height:300px;overflow:auto"><table><thead><tr><th>Expediente o archivo (la ruta se ve solo acá)</th><th>Qué pasa</th></tr></thead><tbody id="discoProblemasLista"></tbody></table></div><p class="mini" id="discoProblemasMas" style="margin:6px 0 0"></p></div>
@@ -2095,7 +2101,7 @@ details.con-cuidado .acciones{margin-top:12px}
           </table>
         </div>
         <div class="vacio oculto" id="vacio">Nada coincide con ese filtro.</div>
-        <div class="pag"><span class="leyenda leyenda-cert"><span><i class="marca m-est"></i>estimado con la planilla</span><span class="ley-sinleer oculto"><i class="marca m-sinleer"></i>PDF sin leer</span><span><i class="marca m-lei"></i>leído</span><span><i class="marca m-ctrl">✓</i>controlado</span></span><span id="pagInfo"></span><span class="acciones" id="pagNums"></span></div>
+        <div class="pag"><span class="leyenda leyenda-cert"><span><i class="marca m-est"></i>estimado con la planilla</span><span class="ley-sinleer oculto"><i class="marca m-sinleer"></i>PDF sin leer</span><span><i class="marca m-lei"></i>leído</span><span><i class="marca m-ctrl">✓</i>controlado</span><span class="ley-fuente"><svg class="ico s" aria-hidden="true"><use href="#ic-planilla"></use></svg>planilla</span><span class="ley-fuente"><svg class="ico s" aria-hidden="true"><use href="#ic-resol"></use></svg>resolución leída</span></span><span id="pagInfo"></span><span class="acciones" id="pagNums"></span></div>
       </div>
     </div>
 
@@ -3132,11 +3138,11 @@ details.con-cuidado .acciones{margin-top:12px}
 <script src="pierri_texto.js?v=mjghcmbdacbk"></script>
 <script src="pierri_tomos.js?v=idclamojpiae"></script>
 <script src="pierri_base.js?v=nobdipgbbahl"></script>
-<script src="pierri_sia.js?v=kahkljnndmbb"></script>
-<script src="pierri_disco.js?v=cdecjmpgjmla"></script>
+<script src="pierri_sia.js?v=nnpkofceahih"></script>
+<script src="pierri_disco.js?v=ehfplcjcepgi"></script>
 <script src="pierri_documentos.js?v=lnbfakdpjpoi"></script>
 <script src="pierri_piloto.js?v=eelpligdkijb"></script>
-<script src="pierri_web.js?v=pphgfgkbehdh"></script>
+<script src="pierri_web.js?v=aghecbmefdbf"></script>
 <script>
 (function(){
 'use strict';
@@ -3512,6 +3518,8 @@ async function cargarDesdeServidor(volverATraer, fresca){
   pintarTodo();
   if(antes) reponerFicha(antes);
   pedirEmplazados();
+  // La línea del resultado del disco cuenta lo que ve el Tablero: con los datos nuevos, de nuevo.
+  if(ultimaFotoDisco && puedeDisco()) pintarSistemaDisco(ultimaFotoDisco);
 }
 /** Lo que hay en la ficha abierta: de qué expediente es, lo escrito en el control y dónde estaba el foco. */
 function estadoFicha(){
@@ -3575,7 +3583,7 @@ async function subirPDFsAhora(lista){
   $('progresoSub').textContent = `procesando ${plural(lista.length, 'archivo', 'archivos')}…`;
   let n = 0;
   const B = { yaEstaban: 0, nuevos: 0, sinResolucion: 0, errores: 0, resoluciones: 0 };
-  const leidasAhora = () => registros.filter(r => !deLaPlanilla(r)).length;   // la planilla se achica cuando llega la lectura
+  const leidasAhora = () => registros.filter(cargada).length;   // la planilla (y lo del disco) se achica cuando llega la lectura
   const visiblesAntes = leidasAhora(), repetidasAntes = (resumenSrv && resumenSrv.repetidas) || 0;
   for(const f of lista){
     const fila = document.createElement('div'); fila.className = 'fila-carga';
@@ -3695,7 +3703,7 @@ async function guardarPendienteWeb(){
 async function importarWeb(f){
   if(!f) return;
   // La copia de respaldo de la versión instalada reemplaza entera a la que se había cargado: una más vieja la pisaría sin aviso.
-  const delKit = registros.filter(r => !deLaPlanilla(r) && r.origen !== 'web').length, cuando = resumenSrv.cargado_web, cual = resumenSrv.cargado_web_archivo;
+  const delKit = registros.filter(r => cargada(r) && r.origen !== 'web').length, cuando = resumenSrv.cargado_web, cual = resumenSrv.cargado_web_archivo;
   if(delKit && !confirm(`Ya hay una copia de respaldo de la versión instalada cargada${cuando ? ' el ' + fechaHora(cuando) : ''} con ${plural(delKit, 'resolución', 'resoluciones')}${cual ? ` (${cual})` : ''}. La nueva (${f.name}) la reemplaza entera; lo leído en la web no se toca. ¿Seguir?`)) return;
   avisar('Cifrando y guardando en el repositorio…');
   try{ const r = await api('/api/web/importar?nombre=' + encodeURIComponent(f.name), { method: 'POST', body: f }); avisar(`Listo: ${plural(r.resoluciones, 'resolución guardada', 'resoluciones guardadas')}. Los demás lo ven al tocar "Volver a traer los datos" (abajo en el menú) o al volver a ingresar; GitHub puede tardar unos minutos en publicarlo.`); await cargarDesdeServidor(); ir('resumen'); }
@@ -4079,7 +4087,35 @@ function pintarSistemaDisco(f){
   p.classList.toggle('ds-mal', !!(l && l.mal));
   $('discoSistemaT').textContent = l ? l.t : '';
   if(l && l.title) p.title = 'GitHub: ' + l.title; else p.removeAttribute('title');
+  const lr = f && f.estado !== 'otra_llave' ? lineaResultadoDisco(f) : null, q = $('discoResultado');
+  q.classList.toggle('oculto', !lr); q.classList.toggle('ds-mal', !!(lr && lr.mal));
+  $('discoResultadoT').textContent = lr ? lr.t : '';
+  if(lr && lr.title) q.title = 'GitHub: ' + lr.title; else q.removeAttribute('title');
 }
+/**
+ * El resultado del disco, para todos (Balta, 17/12/2026): la resolución leída en el disco da el resultado en lugar de la
+ * estimación. La computadora del disco lo publica cifrado (datos/disco_resultados.enc) y todos lo leen al traer los datos.
+ * La línea dice, de lo que ve el Tablero, cuántos pasaron de estimado a leído y cuántos cambiaron de lado del corte (lo
+ * mismo que cuenta el punto 16, ahora en las cifras), y cuándo se publicó.
+ */
+function lineaResultadoDisco(f){
+  const x = f.resultados; if(!x) return null;
+  let n = 0, cambian = 0; for(const r of registros) if(delDisco(r)){ n++; if(chocaConPlanilla(r)) cambian++; }
+  if(x.estado === 'publicando') return { t: 'Publicando el resultado del disco para todos…' };
+  if(x.estado === 'error') return { mal: true, t: 'No se pudo publicar el resultado del disco para todos: se reintenta solo.', title: x.error };
+  if(!x.n && !n) return x.alDia === false ? { t: 'El resultado del disco todavía no está publicado para todos.' } : null;
+  const t = `Resultado del disco, para todos: ${miles(n)} ${n === 1 ? 'pasó' : 'pasaron'} de estimado a leído · ${miles(cambian)} ${cambian === 1 ? 'cambió' : 'cambiaron'} de lado del corte`
+    + (x.en ? ` · publicado ${haceCuanto(x.en)}` : '');
+  if(x.alDia === false) return { mal: !x.conToken, t: t + (x.conToken ? ' · falta publicar lo último' : ' · falta publicar lo último: cargá el permiso de GitHub en Configuración') };
+  return { t: t + '.' };
+}
+// Publicado un resultado nuevo del disco (en esta computadora): se vuelven a pedir los datos, sin perder la ficha abierta.
+window.addEventListener('pierri-resultados-disco', () => {
+  if(RES_RECARGA.espera) return;
+  RES_RECARGA.espera = setTimeout(async function otra(){ if(cargando){ RES_RECARGA.espera = setTimeout(otra, 2000); return; }
+    RES_RECARGA.espera = null; try{ await cargarDesdeServidor(); }catch(e){ /* se ve al volver a traer los datos */ } }, 300);
+});
+var RES_RECARGA = { espera: null };
 /**
  * El recuadro de los documentos leídos por texto: cuántos expedientes de la muestra (o de todo lo mirado) tienen sus
  * documentos leídos, cuántos documentos, «Leer los documentos» / «Seguir» / «Pausar» y qué leer. Se ve con algo mirado.
@@ -4860,7 +4896,8 @@ const fuenteResRef = x => { const a = x && x.desde != null ? x.desde + 1 : 0, b 
 /** De dónde sale el estado en la UEST: la planilla SIA, la resolución (con su página) o el disco de SIPO (la página del emplazamiento). */
 function fuenteUEST(r){
   const d = r.derivado, e = estadoUEST(d); if(!e) return null;
-  if(d.tramite_cerrado === e) return fuenteTag('planilla SIA', 'estado del trámite' + (r.planilla && r.planilla.estado ? ': ' + r.planilla.estado : ''));
+  const pe = r.planilla || r.en_planilla;
+  if(d.tramite_cerrado === e) return fuenteTag('planilla SIA', 'estado del trámite' + (pe && pe.estado ? ': ' + pe.estado : ''));
   if(P.UEST_DE_TIPO[d.tipo_documento] === e) return fuenteResolucion(r);
   if(P.UEST_DE_TIPO[d.uest_tipo] === e) return fuenteResRef(d.uest_res);
   return fuenteTag('disco de SIPO', pagEmplazamiento(d) ? 'pág. ' + miles(pagEmplazamiento(d)) : '');
@@ -4888,6 +4925,18 @@ const noFija = d => P.TIPOS_NO_EVALUABLES.includes(d.tipo_documento);
 /** Lo que ordena la inscripción o la estima la planilla de la UEST: entra en los desplegables de Lugar (con lo que cuenta el Resumen). */
 const evaluable = d => d.tipo_documento === 'RESOLUCION_INSCRIPCION' || d.tipo_documento === 'PLANILLA_UEST';
 const deLaPlanilla = r => r.fuente === 'planilla';
+/**
+ * El resultado que sale de la resolución leída en el disco de SIPO (Balta, 17/12/2026): leída entera por texto, sin
+ * controlar, en lugar de la estimación de la planilla. Lo publica la computadora del disco cifrado para todos
+ * (datos/disco_resultados.enc), así todos los perfiles ven las mismas cifras. Los datos del trámite (el iniciador, la
+ * cuenta, el lugar) siguen siendo de la planilla: datosDePlanilla.
+ */
+const delDisco = r => r.fuente === 'disco';
+const datosDePlanilla = r => deLaPlanilla(r) || delDisco(r);
+/** Una resolución cargada como PDF (o del kit): ni la estimación ni lo leído en el disco. */
+const cargada = r => !datosDePlanilla(r);
+/** La página de la fecha (o la primera de la resolución) en el expediente del disco, desde 0; null si no la guardó. */
+const pagDisco = r => { const x = r.disco || {}; return Number.isInteger(x.global) ? x.global : Number.isInteger(x.desde) ? x.desde : null; };
 /** ¿Se dibuja en el mapa? Solo lo que tiene parcela de Catastro (o coordenadas de la lectura): lo ubicado solo por la localidad no se apila en el centro. */
 /** ¿Tiene coordenadas? Ni vacías ni un texto que no es un número (en una copia vieja pueden venir como texto). */
 const tieneCoord = g => !!g && g.lat != null && g.lon != null && g.lat !== '' && g.lon !== '' && isFinite(Number(g.lat)) && isFinite(Number(g.lon));
@@ -4906,7 +4955,8 @@ const estadoInsc = d => { const i = d.inscripcion; if(!i) return 'SIN'; if(sinRe
  * ¿Cuánto se sabe del resultado de este expediente? Una sola marca en todo el sistema:
  *   'estimado'    con la planilla de trámites (fecha de ingreso menos la antigüedad declarada): la resolución no se leyó.
  *                 Nunca se presenta como firme.
- *   'leido'       la resolución se leyó (por texto o con IA) y todavía no se controló.
+ *   'leido'       la resolución se leyó (por texto o con IA) y todavía no se controló. También la leída entera por texto
+ *                 en el disco de SIPO (delDisco): da el resultado en lugar de la estimación, y su fuente lo dice.
  *   'controlado'  además se controló contra el documento: a mano (revision.revisado) o con IA, cuando la segunda
  *                 lectura coincide con la primera (r.control_ia.coincide, lo deja "Controlar con IA").
  * @returns {'estimado'|'leido'|'controlado'}
@@ -5250,7 +5300,7 @@ function pasa(r, ignorarLoc, ignorarPaso, fv, ignorarRes){
   if(F.origen === 'ESTIMADA' && !est) return false;
   // Leídas cuyo expediente está en la planilla y que reemplazan a la estimación (las mismas que cuenta con_lectura).
   if(F.origen === 'LEIDA_PLANILLA' && (est || !(r.en_planilla || r.planilla_estimaba) || d.sigue_estimada)) return false;
-  if(F.lect === 'POR_TEXTO' && r.fuente !== 'texto') return false;
+  if(F.lect === 'POR_TEXTO' && r.fuente !== 'texto' && !delDisco(r)) return false;
   if(F.lect === 'CON_IA' && r.fuente !== 'modelo') return false;
   if(F.lect === 'SIN_LEER' && r.fuente !== 'texto_incompleto') return false;
   if(F.ctrl && est) return false;   // el control a mano es de lo leído
@@ -5412,7 +5462,7 @@ function detalleAud(t){
     .replace(/· revisada\b/, '· controlada a mano').replace(/· sin tilde\b/, '· sin controlar').replace(/· fecha (\d)/, '· posesión desde $1')
     .replace(/(\d+) ([a-záéíóúñ]+)\((e?s)\)/gi, (m, n, p, x) => `${n} ${n === '1' ? p : p.replace(/ón$/, 'on') + x}`);
 }
-const CRITERIOS = { PLANILLA_UEST: 'estimada con la planilla de trámites: fecha de ingreso menos la antigüedad declarada al iniciar el trámite', DECLARADA_ROGANTE: 'declarada por el rogante', SURGE_DOCUMENTAL: 'surge de la documental', SURGE_EXPEDIENTE: 'surge del expediente', CORREGIDA_A_MANO: 'corregida a mano', OTRO: 'otro criterio' };
+const CRITERIOS = { PLANILLA_UEST: 'estimada con la planilla de trámites: fecha de ingreso menos la antigüedad declarada al iniciar el trámite', DISCO_SIPO: 'leída por texto en la resolución del disco de SIPO', DECLARADA_ROGANTE: 'declarada por el rogante', SURGE_DOCUMENTAL: 'surge de la documental', SURGE_EXPEDIENTE: 'surge del expediente', CORREGIDA_A_MANO: 'corregida a mano', OTRO: 'otro criterio' };
 /** Las señales del sistema en palabras, para la lista, la ficha y el Excel. */
 const SENALES = { NOMBRE_SEGUN_OCR: 'nombre tomado del texto del PDF: falta confirmarlo contra la resolución', SIN_PARCELA_CATASTRO: 'Catastro no encontró la parcela',
   PARCELA_BALDIA: 'Catastro la da como baldía', RURAL: 'inmueble rural', MULTIPLES_MATRICULAS: 'afecta más de una matrícula',
@@ -5460,7 +5510,7 @@ function motivoEnPalabras(m, porTexto){
   return fechasDMA(campo && !/\s/.test(campo) ? `${campo.replace(/_/g, ' ')}: ${det}` : t);
 }
 function motivosEnPalabras(r){
-  const porTexto = r.fuente === 'texto' || r.fuente === 'texto_incompleto', ms = (r.derivado && r.derivado.motivos_revision) || [];
+  const porTexto = r.fuente === 'texto' || r.fuente === 'texto_incompleto' || delDisco(r), ms = (r.derivado && r.derivado.motivos_revision) || [];
   const noAlcanzo = ms.some(m => /^el texto del PDF no alcanzó/.test(m)), out = [];
   for(const m of ms){ if(noAlcanzo && /^campos dudosos:/.test(m)) continue; const t = motivoEnPalabras(m, porTexto); if(t && !out.includes(t)) out.push(t); }
   return out;
@@ -5530,6 +5580,12 @@ function icoFuente(t){
 }
 /** «resolución, pág. 3» o «resolución, págs. 3 a 5» (las del tomo); «(IA)» si la leyó la IA. El archivo, en el detalle. */
 function fuenteResolucion(r, mas){
+  // La leída en el disco de SIPO: «disco de SIPO, resolución, pág. 12», leída por texto y sin controlar (o controlada a mano).
+  if(delDisco(r)){
+    const x = r.disco || {}, a = x.desde, b = x.hasta;
+    const pg = Number.isInteger(x.global) ? 'pág. ' + miles(x.global + 1) : Number.isInteger(a) ? (a === b || !Number.isInteger(b) ? 'pág. ' + miles(a + 1) : `págs. ${miles(a + 1)} a ${miles(b + 1)}`) : '';
+    return fuenteTag('disco de SIPO, resolución' + (pg ? ', ' + pg : ''), [certeza(r) === 'controlado' ? 'leída por texto, controlada a mano' : 'leída por texto, sin controlar', mas].filter(Boolean).join(' · '));
+  }
   const t = r.tomo, a = t ? (Number(t.desde) || 0) + 1 : 0, b = t ? (Number(t.hasta) || 0) + 1 : 0;
   return fuenteTag('resolución' + (t ? (a === b ? ', pág. ' + a : `, págs. ${a} a ${b}`) : '') + (r.fuente === 'modelo' ? ' (IA)' : ''), [t ? t.archivo : r.archivo, mas].filter(Boolean).join(' · '));
 }
@@ -5589,7 +5645,7 @@ function afectacionDe(r){
 }
 /** El titular registral: de la resolución leída cargada o, en lo estimado, del disco de SIPO. { titulares, matriculas, fuente, dd } o null. */
 function titularDe(r){
-  const d = r.derivado, est = deLaPlanilla(r);
+  const d = r.derivado, est = datosDePlanilla(r);
   if(!est && d.titulares_registrales) return { titulares: d.titulares_registrales, matriculas: (d.matriculas || []).join(', '), fuente: fuenteResolucion(r), dd: null };
   const dd = est ? d.dominio_disco : null;
   return dd && dd.titulares.length ? { titulares: dd.titulares.join(' | '), matriculas: dd.matriculas.join(', '), fuente: fuenteDominioDisco(dd), dd } : null;
@@ -5601,7 +5657,7 @@ function titularDe(r){
  * «Más datos»: el trámite en la planilla, el inventario, los rogantes con su DNI y el control con IA.
  */
 function datosFicha(r){
-  const d = r.derivado, g = d.geo || {}, c = g.catastro || {}, est = deLaPlanilla(r), p = r.planilla || {}, ex = r.extraido || {}, rev = d.revision || {};
+  const d = r.derivado, g = d.geo || {}, c = g.catastro || {}, est = deLaPlanilla(r), dp = datosDePlanilla(r), p = r.planilla || {}, ex = r.extraido || {}, rev = d.revision || {};
   const fila = (t, v, src, cls, extra) => { const q = datoP(v, src), n = ICO_DATO[t];
     return `<dt>${n ? ico(n) : ''}${t}</dt><dd${cls ? ` class="${cls}"` : ''}>${q.b}${extra || ''}${q.i}${q.c}</dd>`; }, trozos = a => a.filter(Boolean).join(' · ');
   const sinDato = t => fila(t, 'sin dato', null, 'no-hay');
@@ -5616,6 +5672,10 @@ function datosFicha(r){
     if(nro) filas.push(fila('Resolución', esc(nro + ' · sin leer'), PL, '', v && rojo(v.resolucion_coincide) ? noCoincide('el inventario') : ''));
     else if(contraInv) filas.push(fila('Resolución', `<b>${esc(v.nro_resolucion ? 'N° ' + v.nro_resolucion : 'una')}${escaneada(r) ? ' escaneada' : ''}</b> · sin leer`, INV, '', noCoincide('la planilla')));
     else filas.push(fila('Resolución', 'todavía no hay', PL, 'no-hay'));
+  } else if(delDisco(r)){
+    // La leída en el disco de SIPO: el tipo y dónde está, con su fuente; el número y la fecha, los que registra la planilla.
+    const nro = [d.resolucion_numero && 'N° ' + d.resolucion_numero, d.resolucion_fecha && 'del ' + isoATexto(d.resolucion_fecha)].filter(Boolean).join(' ');
+    filas.push(fila('Resolución', esc(trozos([nro, TIPO_NOMBRE[d.tipo_documento], 'leída en el disco de SIPO', rev.revisado && 'controlada a mano'])), [RES, nro && PL], '', v && rojo(v.resolucion_coincide) ? noCoincide('el inventario') : ''));
   } else {
     const nro = d.resolucion_numero ? 'N° ' + d.resolucion_numero + (d.resolucion_fecha ? ' del ' + isoATexto(d.resolucion_fecha) : '') : 'sin número legible';
     filas.push(fila('Resolución', esc(trozos([nro, TIPO_NOMBRE[d.tipo_documento] || (d.tipo_documento ? '' : 'sin tipo'), r.fuente === 'texto_incompleto' && 'el texto del PDF no alcanzó', rev.revisado && 'controlada a mano'])), RES, '',
@@ -5632,16 +5692,16 @@ function datosFicha(r){
   { const todos = !est ? (ex.rogantes || []).filter(Boolean) : [], ros = todos.some(x => x.dni || x.cuil || x.estado_civil) ? todos : [];
     const uno = x => trozos([x.dni && 'DNI ' + dniLindo(x.dni), x.cuil && 'CUIL/CUIT ' + x.cuil, x.estado_civil]) || 'sin DNI ni CUIL';
     if(ros.length) filas.push(fila(ros.length > 1 ? 'Iniciadores' : 'Iniciador', esc(ros.length > 1 ? ros.map(x => `${x.apellido_nombre || 'sin nombre legible'}: ${uno(x)}`).join(' · ') : uno(ros[0])), RES));
-    else if(d.dni_principal) filas.push(fila('Iniciador', esc('DNI ' + dniLindo(d.dni_principal)), est ? PL : RES)); }
+    else if(d.dni_principal) filas.push(fila('Iniciador', esc('DNI ' + dniLindo(d.dni_principal)), dp ? PL : RES)); }
   // El inmueble: el domicilio de la parcela (planilla o resolución), la manzana y el lote (si no los trae, de Catastro), la
   // localidad y el departamento.
   const pd = partesDonde(d), deCat = (!g.manzana && pd.manzana) || (!g.lote && pd.lote) || pd.designacion, donde = dondeTexto(d, true), sup = ex.inmueble && ex.inmueble.superficie_texto;
   const depto = g.dep_nombre ? 'Departamento ' + depLindo(g.dep_nombre) : '', inm = trozos([donde, sup, depto]);
-  filas.push(inm ? fila('Inmueble', esc(inm), [(pd.domicilio || pd.barrio || pd.localidad) && (est ? PL : RES), deCat && CAT]) : sinDato('Inmueble'));
+  filas.push(inm ? fila('Inmueble', esc(inm), [(pd.domicilio || pd.barrio || pd.localidad) && (dp ? PL : RES), deCat && CAT]) : sinDato('Inmueble'));
   // La cuenta: la de la planilla o la de la resolución.
   // Lo estimado: si el disco de SIPO tiene la resolución leída entera, su dominio (la cuenta, si la planilla no la trae).
-  const dd = est ? d.dominio_disco : null, DD = dd ? fuenteDominioDisco(dd) : null;
-  filas.push(g.cuenta_normalizada ? fila('Cuenta', esc(g.cuenta_normalizada), est ? PL : RES, '', v && rojo(v.cuenta_coincide) ? noCoincide('el inventario') : '')
+  const dd = dp ? d.dominio_disco : null, DD = dd ? fuenteDominioDisco(dd) : null;
+  filas.push(g.cuenta_normalizada ? fila('Cuenta', esc(g.cuenta_normalizada), dp ? PL : RES, '', v && rojo(v.cuenta_coincide) ? noCoincide('el inventario') : '')
     : dd && dd.cuentas.length ? fila('Cuenta', esc(dd.cuentas.join(', ')), DD) : sinDato('Cuenta'));
   filas.push((d.matriculas || []).length || d.titulares_registrales ? fila('Matrícula', esc(trozos([(d.matriculas || []).join(', '), d.titulares_registrales && 'titular ' + d.titulares_registrales])), RES)
     : dd && (dd.matriculas.length || dd.titulares.length) ? fila('Matrícula', esc(trozos([dd.matriculas.join(', '), dd.titulares.length && 'titular ' + dd.titulares.join(' | ')])), DD) : sinDato('Matrícula'));
@@ -6743,10 +6803,10 @@ function pintarEscenario(RL, DP, N, vacio){
 /** "Último: archivo · fecha" de cada caja de "Cargar y cruzar". */
 const ultimoArchivo = (archivo, en, mas) => archivo || en ? `Último: <b>${esc(archivo || 'sin nombre')}</b>${en ? ' · ' + esc(fechaHora(en)) : ''}${mas ? ' · ' + mas : ''}` : 'Todavía no se cargó ninguno.';
 function pintarUltimos(){
-  let u = null; for(const r of registros){ if(deLaPlanilla(r) || !r.cargado_en) continue; if(!u || String(r.cargado_en) > String(u.cargado_en)) u = r; }
+  let u = null; for(const r of registros){ if(!cargada(r) || !r.cargado_en) continue; if(!u || String(r.cargado_en) > String(u.cargado_en)) u = r; }
   $('ultPdf').innerHTML = ultimoArchivo(u && (u.tomo ? u.tomo.archivo : u.archivo), u && u.cargado_en);
   // La cifra de la tarjeta: las resoluciones leídas, sin las que quedaron sin leer ni las cédulas (cierra con el Resumen).
-  const leidas = registros.filter(r => !deLaPlanilla(r) && r.fuente !== 'texto_incompleto' && r.derivado.tipo_documento !== 'CEDULA_NOTIFICACION').length;
+  const leidas = registros.filter(r => cargada(r) && r.fuente !== 'texto_incompleto' && r.derivado.tipo_documento !== 'CEDULA_NOTIFICACION').length;
   $('cifraPdf').innerHTML = `<b>${miles(leidas)}</b> <span>${leidas === 1 ? 'resolución leída' : 'resoluciones leídas'}</span>`;
   const p = resumenSrv.padron || {}; $('ultPadron').innerHTML = ultimoArchivo(p.archivo, p.cargado_en, p.filas ? plural(p.filas, 'fila', 'filas') : '');
   const i = resumenSrv.inventario || {}; $('ultInv').innerHTML = i.cargado ? ultimoArchivo(i.archivo || 'inventario', i.cargado_en, i.total ? plural(i.total, 'expediente', 'expedientes') : '') : ultimoArchivo();
@@ -6757,11 +6817,12 @@ function pintarUltimos(){
  * hueco = PDF cargado, sin leer del todo; lleno = leído; lleno con tilde = controlado (a mano o con IA). Una sola etiqueta: "Elegible, en el borde" va en dorado.
  * El estado en la UEST no va acá: va en su línea aparte, debajo (tagUEST).
  */
-function tagDe(c, est, ctrl, d, sinLeer){
+function tagDe(c, est, ctrl, d, sinLeer, disco){
   // Celeste elegible · rojo no elegible · gris sin fecha · dorado en el borde · gris claro hueco lo que va con su estimación.
   const [col, texto] = c === 'ELEGIBLE' ? ['r-eleg', 'Elegible'] : c === 'ELEGIBLE_BORDE' ? ['r-borde', 'Elegible, en el borde'] : c === 'NO_ELEGIBLE_BORDE' ? ['r-borde', 'No elegible, en el borde']
     : c === 'NO_ELEGIBLE' ? ['r-no', 'No elegible'] : c === 'NO_APLICA' ? ['r-fuera', 'Va con la estimación'] : ['r-sin', 'Sin fecha'];
-  const titulo = est ? 'estimado con la planilla de trámites: no se leyó la resolución' : ctrl ? 'con la resolución leída y controlada contra el documento' : sinLeer ? 'PDF cargado, sin leer del todo' : 'con la resolución leída, todavía sin controlar';
+  const titulo = est ? 'estimado con la planilla de trámites: no se leyó la resolución' : ctrl ? 'con la resolución leída y controlada contra el documento' : sinLeer ? 'PDF cargado, sin leer del todo'
+    : disco ? 'con la resolución leída por texto en el disco de SIPO, todavía sin controlar' : 'con la resolución leída, todavía sin controlar';
   return `<span class="tag ${col}${est ? ' tag-est' : ctrl ? ' tag-ctrl' : sinLeer ? ' tag-sinleer' : ''}" title="${titulo}">${ctrl ? `<span class="tilde-c">${ico('listo')}</span>` : ''}${conEstimado(texto, est)}</span>`;
 }
 /**
@@ -6869,14 +6930,30 @@ function pintarTabla(){
     // (el cartel lo explica).
     const pd = d.posee_desde, aprox = est || d.posee_desde_precision === 'anio';
     const desde = !pd || noFija(d) ? '' : 'Posee desde ' + (aprox ? pd.slice(0, 4) + ', año aprox.' : d.posee_desde_precision === 'mes' ? pd.slice(5, 7) + '/' + pd.slice(0, 4) : pd.slice(8, 10) + '/' + pd.slice(5, 7) + '/' + pd.slice(0, 4));
+    const fu = fuenteFila(r);   // de dónde sale el resultado, a la vista: la planilla o la resolución leída (con su página)
     return `<tr class="fila ${d.revision && d.revision.revisado ? 'rev' : ''}" data-i="${registros.indexOf(r)}">
       <td class="exp"><div class="fila-nombre${d.rogante_principal ? '' : ' sin-nom'}">${d.rogante_principal ? nombreHTML(d.rogante_principal) : 'Sin nombre'}${d.cantidad_rogantes > 1 ? ` <span class="mini">+${d.cantidad_rogantes - 1}</span>` : ''}</div><button type="button" class="nro" aria-label="Abrir la ficha del expediente ${esc(d.expediente || 'sin número')}">${esc(d.expediente || '—')}</button><div class="fila-tiene" data-tiene="${esc(d.expediente || '')}">${tieneHTML(r, null)}</div>${marcas ? `<div class="mini">${esc(marcas)}</div>` : ''}<div class="mini fila-lugar">${lugar ? `<span>${lugar}</span>` : ''}${donde ? `<span class="donde">${esc(donde)}</span>` : ''}<span>${verMapa}</span></div></td>
-      <td class="res">${tagDe(c, est, certeza(r) === 'controlado', d, marcaDe(r) === 'sinLeer')}${conDudas(r) ? ' <span class="tag p-r">Con dudas</span>' : ''}${desde ? `<div class="mini fila-desde">${aprox ? `${esc(desde.replace(/, año aprox\.$/, ''))}, <span class="anio-aprox" title="${esc(AÑO_APROX[est ? 'est' : 'lei'])}">año aprox.</span>` : esc(desde)}</div>` : ''}${tagInsc(d)}${tagUEST(r)}${!est && chocaConPlanilla(r) ? `<span class="nota-roja">la planilla estimaba ${esc(nombreClase(pe.clasificacion))}${pe.posee_desde ? ' (' + esc(pe.posee_desde.slice(0, 4)) + ')' : ''}</span>` : ''}</td>${conReq ? `
+      <td class="res">${tagDe(c, est, certeza(r) === 'controlado', d, marcaDe(r) === 'sinLeer', delDisco(r))}${conDudas(r) ? ' <span class="tag p-r">Con dudas</span>' : ''}<div class="mini fila-desde">${fu.ico}${desde ? (aprox ? `${esc(desde.replace(/, año aprox\.$/, ''))}, <span class="anio-aprox" title="${esc(AÑO_APROX[est ? 'est' : 'lei'])}">año aprox.</span>` : esc(desde)) + fu.pag : esc(mayus1(porQueSinFecha(r)))}</div>${tagInsc(d)}${tagUEST(r)}${!est && chocaConPlanilla(r) ? `<span class="nota-roja">la planilla estimaba ${esc(nombreClase(pe.clasificacion))}${pe.posee_desde ? ' (' + esc(pe.posee_desde.slice(0, 4)) + ')' : ''}</span>` : ''}</td>${conReq ? `
       <td class="req"><div class="fila-req" data-req-exp="${esc(d.expediente || '')}">${reqHTML(reqDe(r))}</div></td>` : ''}
     </tr>`;
   }).join('');
   navRevisar();   // la ficha que estaba abierta ya no está: su «atrás» se saca
   pintarTiene(); pintarReqFilas();
+}
+/**
+ * De dónde sale el resultado, a la vista en cada fila de la lista (Balta, 17/12/2026: «que se diferencie entre lo que surge
+ * de la planilla y lo que surge de la lectura de los expedientes»): al principio de la línea «Posee desde …» (o de la que
+ * dice por qué no hay fecha), el ícono de la planilla si es la estimación, o el de la resolución si sale de la leída
+ * (cargada como PDF o del disco de SIPO), con la fuente en el cartel y para el lector; de lo leído, « · pág. N» si se sabe
+ * la página. Sale de la certeza y la fuente: lo mismo para todos los perfiles.
+ * @returns {{ ico: string, pag: string }}
+ */
+function fuenteFila(r){
+  const est = deLaPlanilla(r), rev = r.derivado.revision || {};
+  const t = est ? 'Fuente: planilla de trámites (estimado)' : 'Fuente: ' + fuentePosesion(r).t;
+  let pg = null;
+  if(!est && !rev.posee_desde && !noFija(r.derivado)){ if(delDisco(r)){ const g = pagDisco(r); pg = g == null ? null : g + 1; } else if(r.tomo) pg = (Number(r.tomo.desde) || 0) + 1; }
+  return { ico: ico(est ? 'planilla' : 'resol', 's', t), pag: pg ? ` · pág. ${miles(pg)}` : '' };
 }
 /**
  * Lo que tiene el expediente, en la lista: chico, debajo del número. Para todos, la resolución si está leída (no hace falta
@@ -7366,7 +7443,7 @@ function htmlDocsFicha(r, x){
   // Lo leído con IA en el piloto (solo el administrador; no cambia el resultado): rotulado, con su página.
   const ia = (x.ia || []).length ? `<div class="ix-ia"><b>IA (piloto), sin controlar</b>${x.ia.some(e => e.indicio) ? ' <span class="mini">· indicios por requisito de la Ley 24.374, arts. 1 y 4 (texto a cotejar con el oficial): no deciden si se cumplen</span>' : ''}<ul>${x.ia.map(e => `<li>${esc(e.texto)} · ${corta(e.pagina, e.pagina)}${ver(e.pagina, e.pagina, 'Ver la página')}</li>`).join('')}</ul></div>` : '';
   return (saltos ? `<div class="ix-saltos" aria-label="Ir a">${saltos}</div>` : '') + nota + ia + '<div class="fd-visor oculto"></div>'
-    + `<p class="fd-aviso"><b>Propuesta para revisar</b>, sin IA. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}.</p>`
+    + `<p class="fd-aviso"><b>Propuesta para revisar</b>, sin IA. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : delDisco(r) ? 'la resolución leída en el disco de SIPO' : 'la resolución'}.</p>`
     + (li.length ? `<ul class="fd-ind">${li.map(t => `<li>${t}</li>`).join('')}</ul>` : '')
     + (leidos ? '' : `<p class="mini fd-estado">Sus documentos ${x.partes.some(p => p.estado && p.estado !== 'viejo') ? 'no se pudieron leer' : 'todavía no se leyeron'} por texto: el índice tiene lo del diagnóstico.</p>`)
     + `<div class="tabla-scroll ix-tabla"><table><thead><tr><th>Páginas</th><th>Qué es</th><th>Fechas (qué fecha es)</th><th>Menciona</th><th></th></tr></thead><tbody>${tramos.map(fila).join('')}</tbody></table></div>`
@@ -7401,8 +7478,9 @@ function indiciosRequisitos(r, x){
   if(['e', 'n', 'b'].includes(fam) && d.posee_desde){
     const desde = est || d.posee_desde_precision === 'anio' ? String(d.posee_desde).slice(0, 4) : fechaCorta(d);
     const rel = fam === 'b' ? 'cerca' : fam === 'e' ? 'antes' : 'después';
-    const src = est ? 'planilla SIA (estimado)' : fuentePosesion(r).t;
-    poner('ANTIGUEDAD', fam === 'e' ? 'a_favor' : 'en_contra', `${conEstimado(texto, est)}: posee desde ${desde}, ${rel} ${del}`, src, icoFuente(src));
+    const src = est ? 'planilla SIA (estimado)' : fuentePosesion(r).t, g = delDisco(r) && !(d.revision && d.revision.posee_desde) ? pagDisco(r) : null;
+    // La leída en el disco de SIPO: «disco de SIPO, resolución, pág. N», con el ojo a esa página.
+    poner('ANTIGUEDAD', fam === 'e' ? 'a_favor' : 'en_contra', `${conEstimado(texto, est)}: posee desde ${desde}, ${rel} ${del}`, src, icoFuente(src), g != null ? [g, g] : null);
   }
   // El estado en la UEST: el emplazamiento sin respuesta es un indicio para la antigüedad, a revisar (indicioUEST).
   const iu = indicioUEST(d);
@@ -7480,7 +7558,7 @@ function htmlRequisitos(r, x, err){
   const PP = window.PierriPiloto, d = r.derivado, est = deLaPlanilla(r), cfg = config();
   const reqs = PP.requisitosDe(indiciosRequisitos(r, x)), n = k => reqs.filter(q => q.estado === k).length;
   const chips = `<div class="rq-chips" role="group" aria-label="Ir a un requisito">${reqs.map(q => `<button type="button" class="rq-chip rq-${q.estado}" data-ir-req="${q.k}" aria-label="${esc(q.nombre)}: ${esc(PP.ESTADOS_REQUISITO[q.estado].toLowerCase())}" title="${esc(q.nombre)}: ${esc(PP.ESTADOS_REQUISITO[q.estado].toLowerCase())}">${ico(ICO_REQ[q.k])}<span>${esc(CORTO_REQ[q.k])}</span></button>`).join('')}</div>`;
-  const aviso = `<p class="rq-aviso">Indicios para quien revisa: no deciden nada. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : 'la resolución'}; los demás requisitos se verifican en el trámite. Ley 24.374, arts. 1 y 4 (texto a cotejar con el oficial).</p>`;
+  const aviso = `<p class="rq-aviso">Indicios para quien revisa: no deciden nada. El resultado sigue siendo el de ${est ? 'la estimación de la planilla' : delDisco(r) ? 'la resolución leída en el disco de SIPO' : 'la resolución'}; los demás requisitos se verifican en el trámite. Ley 24.374, arts. 1 y 4 (texto a cotejar con el oficial).</p>`;
   // El estado en la UEST, como contexto (el emplazado va como indicio de la antigüedad).
   const eu = estadoUEST(d), uest = eu && eu !== 'EMPLAZADO' ? `<p class="mini rq-uest">${ico(UEST_ICO[eu] || 'tramite')}En la UEST: ${esc(UEST_NOMBRE[eu])} (contexto) · ${esc(fuentesTexto(fuenteUEST(r)))}</p>` : '';
   // El titular registral, como contexto: de la resolución leída (o, en lo estimado, del disco de SIPO), con su fuente.
@@ -7563,10 +7641,10 @@ async function verPaginaDoc(visor, b, n){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.ficha-docs [data-doc-ver], .ficha-req [data-doc-ver]');
-  const nav = e.target.closest && e.target.closest('.ficha-docs [data-docv], .ficha-req [data-docv]');
+  const nav = e.target.closest && e.target.closest('.ficha-docs [data-docv], .ficha-req [data-docv], .ficha-ctl [data-docv]');
   if(!b && !nav) return;
   e.preventDefault();
-  const sec = (b || nav).closest('.ficha-docs, .ficha-req'), visor = sec.querySelector('.fd-visor');
+  const sec = (b || nav).closest('.ficha-docs, .ficha-req, .ficha-ctl'), visor = sec.querySelector('.fd-visor');
   // El visor va arriba, debajo de los saltos: desde un renglón del índice, la página sube hasta él.
   if(b){ visor.classList.remove('oculto'); VISOR_DOC.boton = b; verPaginaDoc(visor, b, Number(b.dataset.n));
     if(!b.closest('.ix-saltos')) try{ visor.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }catch(x){}
@@ -7653,7 +7731,7 @@ function lineaTiempo(r){
   const anio = f => String(f).slice(0, 4), PL = fuenteTag('planilla SIA');
   const evento = (f, cls, fecha, txt, src) => ev.push({ f, cls, fecha, txt, src });
   if(d.posee_desde && !noFija(d)){
-    const origen = est ? 'estimado con la planilla' : rev.posee_desde && rev.vale === 'ia' ? 'IA' : rev.posee_desde ? 'a mano' : 'según la resolución' + (r.fuente === 'modelo' ? ' (IA)' : '');
+    const origen = est ? 'estimado con la planilla' : rev.posee_desde && rev.vale === 'ia' ? 'IA' : rev.posee_desde ? 'a mano' : delDisco(r) ? 'según la resolución del disco de SIPO' : 'según la resolución' + (r.fuente === 'modelo' ? ' (IA)' : '');
     const aprox = est || d.posee_desde_precision === 'anio', exacta = aprox ? '' : fechaCorta(d) + ' · ';
     evento(d.posee_desde, 'ev-pos' + (est ? ' ev-est' : ''), anio(d.posee_desde), `<b>Empieza la posesión</b> <span class="ev-w">· ${esc(exacta + origen)}${aprox && !est ? `, <span class="anio-aprox" title="${esc(AÑO_APROX.lei)}">año aprox.</span>` : ''}</span>`, fuentePosesion(r));
   }
@@ -7667,7 +7745,7 @@ function lineaTiempo(r){
   const fr = d.resolucion_fecha || (d.resolucion_anio ? String(d.resolucion_anio) : '');
   if(fr && !(est && r.leida_aparte)){
     const que = est ? 'sin leer' : TIPO_NOMBRE[d.tipo_documento] || '';
-    evento(fr, 'ev-res', anio(fr), `Resolución${d.resolucion_numero ? ' N° ' + esc(d.resolucion_numero) : ''}${que ? ` <span class="ev-w">· ${esc(que)}</span>` : ''}`, est ? PL : fuenteResolucion(r));
+    evento(fr, 'ev-res', anio(fr), `Resolución${d.resolucion_numero ? ' N° ' + esc(d.resolucion_numero) : ''}${que ? ` <span class="ev-w">· ${esc(que)}</span>` : ''}`, est ? PL : delDisco(r) ? [PL, fuenteResolucion(r)] : fuenteResolucion(r));
   }
   // La inscripción, si el Padrón la da con su año (sin resolución no hay nada que inscribir: puede ser un homónimo).
   const i = d.inscripcion, e = i && i.estado;
@@ -7720,7 +7798,7 @@ function fechaQueManda(r){
 /** El botón para ver el PDF de lo leído, o por qué no está (en la web, si todavía no se guardó). sec: con borde. */
 function botonPdf(r, sec){
   const d = r.derivado, cls = 'boton-ver' + (sec ? ' sec' : '');
-  if(deLaPlanilla(r)) return { btn: '', nota: '' };
+  if(datosDePlanilla(r)) return { btn: '', nota: '' };   // (la del disco de SIPO se ve con «Ver la página»: botonPaginaDisco)
   if(SERVIDOR && !WEB) return { btn: `<a class="${cls}" href="/api/documento?id=${encodeURIComponent(r.hash)}" target="_blank" rel="noopener" title="se abre en otra pestaña">Ver la resolución original</a>`, nota: '' };
   if(WEB && r.pdf_web) return { btn: `<button class="${cls}" data-verpdf="${esc(r.pdf_web)}" data-desde="${r.tomo ? Number(r.tomo.desde) || 0 : ''}" data-hasta="${r.tomo ? Number(r.tomo.hasta) || 0 : ''}" data-nombre="${esc(r.archivo || '')}" data-exp="${esc(d.expediente || '')}" data-reg="${esc(r.hash)}">Ver la resolución original</button>`, nota: '' };
   if(WEB) return { btn: '', nota: `El PDF no está guardado en la web${puedeCargar() ? ': subilo en «Cargar y cruzar» (no se vuelve a leer).' : '.'}` };
@@ -7757,6 +7835,12 @@ function loQueSigue(r, controla){
     t = hace ? 'Lo que sigue: leer la resolución' : 'Falta leer la resolución';
     if(est){ nota = 'El PDF cargado no se pudo leer' + (hace ? ': con IA, en Configuración.' : '.'); boton = r.leida_aparte && r.leida_aparte.hash ? `<a href="#" class="boton-ver sec" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>` : ''; }
     else { nota = r.fuente === 'texto_incompleto' ? (hace ? 'Con IA (Configuración) o con «Corregir la fecha».' : '') : 'La resolución leída no dice desde cuándo posee.'; boton = pdf.btn; }
+  } else if(p === 'CONTROLAR' && delDisco(r)){
+    // La resolución leída en el disco de SIPO: se controla contra su página, con «Ver la página» del disco (en esta computadora).
+    const g = pagDisco(r);
+    t = controla ? 'Lo que sigue: controlarla contra la página del disco' : 'Falta controlarla contra el documento';
+    nota = [chocaConPlanilla(r) && 'No coincide con lo que estimaba la planilla.', g != null && !puedeDocsFicha() ? `La resolución está en el disco de SIPO, pág. ${miles(g + 1)}.` : ''].filter(Boolean).join(' ');
+    boton = botonPaginaDisco(r);
   } else if(p === 'CONTROLAR'){
     t = dudaIA(r) ? (controla ? 'Lo que sigue: elegir cuál lectura vale' : 'Falta elegir cuál lectura vale') : controla ? 'Lo que sigue: controlarla contra el PDF' : 'Falta controlarla contra el documento';
     nota = dudaIA(r) ? 'La IA leyó otra cosa que el texto.' : chocaConPlanilla(r) ? 'No coincide con lo que estimaba la planilla.' : '';
@@ -7766,11 +7850,34 @@ function loQueSigue(r, controla){
   } else if(p === 'SIN_RES'){ t = 'Nada por ahora: todavía no hay resolución'; cls = 'ls-nada'; }
   else if(p === 'NADA' && est){ t = 'Nada por ahora: queda la estimación'; nota = r.leida_aparte ? `La resolución cargada ${queEsAparte(r.leida_aparte.tipo)}.` : ''; cls = 'ls-nada';
     boton = r.leida_aparte && r.leida_aparte.hash ? `<a href="#" class="boton-ver sec" data-abrir="${esc(r.leida_aparte.hash)}">Ver ese documento</a>` : ''; }
-  else if(p === 'NADA'){ t = 'Sin pendientes'; nota = noFija(d) ? 'La resolución leída no fija la posesión.' : ''; cls = 'ls-nada'; boton = pdf.btn; }
+  else if(p === 'NADA'){ t = 'Sin pendientes'; nota = noFija(d) ? 'La resolución leída no fija la posesión.' : ''; cls = 'ls-nada'; boton = delDisco(r) ? botonPaginaDisco(r) : pdf.btn; }
   else { t = 'Va con la estimación de su expediente'; nota = 'Este PDF no dice desde cuándo posee.'; cls = 'ls-nada'; boton = pdf.btn; }
   if(!boton && pdf.nota && !est && p !== 'SIN_RES') nota = (nota ? nota + ' ' : '') + pdf.nota;
-  return `<div class="lo-que-sigue ${cls}"><div class="ls-txt"><b>${esc(t)}</b>${nota ? `<span class="mini">${esc(nota)}</span>` : ''}</div>${boton ? `<div class="acciones ficha-pdf">${boton}</div>` : ''}</div>`;
+  return `<div class="lo-que-sigue ${cls}"><div class="ls-txt"><b>${esc(t)}</b>${nota ? `<span class="mini">${esc(nota)}</span>` : ''}</div>${boton ? `<div class="acciones ficha-pdf">${boton}</div>` : ''}</div>`
+    + (delDisco(r) && boton ? '<div class="ficha-ctl"><div class="fd-visor oculto"></div></div>' : '');
 }
+/**
+ * «Ver la página» de la resolución leída en el disco de SIPO (el administrador en la web): la página de la fecha, dibujada
+ * en la ficha debajo de «Lo que sigue», para controlarla. Sin el disco en esta computadora lo dice al tocarlo.
+ */
+function botonPaginaDisco(r){
+  const g = pagDisco(r), dw = discoWeb(); if(g == null || !puedeDocsFicha() || !dw || !dw.documentos) return '';
+  return `<button type="button" class="boton-ver sec" data-ver-disco="${g}">Ver la página ${miles(g + 1)} del disco</button>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-ver-disco]'); if(!b) return;
+  e.preventDefault();
+  const det = b.closest('[data-hash]'), r = det && regDeHash(det.dataset.hash), visor = det && det.querySelector('.ficha-ctl .fd-visor'); if(!r || !visor) return;
+  visor.classList.remove('oculto'); visor.innerHTML = '<p class="mini">Abriendo la página del disco…</p>';
+  let x = null;
+  try{ x = await discoWeb().documentos(r.derivado.expediente); }catch(err){ visor.innerHTML = `<p class="mini">${esc(err.message)}</p>`; return; }
+  const g = Number(b.dataset.verDisco), p = x && (x.partes || []).find(q => g >= q.desde && g < q.desde + q.paginas), y = r.disco || {};
+  if(!p){ visor.innerHTML = '<p class="mini">No está entre lo mirado del disco en esta computadora.</p>'; return; }
+  if(!x.conDisco){ visor.innerHTML = `<p class="mini">La resolución está en el disco de SIPO, pág. ${miles(g + 1)}: para verla hace falta el disco en esta computadora.</p>`; return; }
+  const a = Number.isInteger(y.desde) ? y.desde : g, h = Number.isInteger(y.hasta) ? y.hasta : g, f = document.createElement('button');
+  Object.assign(f.dataset, { ruta: p.ruta, n: g - p.desde, desde: Math.max(0, a - p.desde), hasta: Math.min(p.paginas - 1, h - p.desde), total: p.paginas, dif: p.desde, pag: g + 1 });
+  VISOR_DOC.boton = f; verPaginaDoc(visor, f, g - p.desde);
+});
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ir-ficha]'); if(!b) return; e.preventDefault(); irPaso(b.dataset.irFicha); });
 /**
  * El control contra el documento, al pie de la ficha: Coincide · Corregir la fecha (dd/mm/aaaa, con el tipo) · Con
@@ -7969,7 +8076,8 @@ function pintarPlanilla(){
     const html = `<span class="sp-pn"><i class="sp-mu ${cls}" aria-hidden="true"></i>${miles(x)}</span><span class="sp-pt">${nombre(x, uno, varios)}</span>${bajada ? `<span class="sp-px">${bajada}</span>` : ''}`;
     return x ? `<a href="#" class="sp-parte" data-lista="${lista}" title="${larga ? larga + ' ' : ''}${ver}.">${html}</a>` : `<div class="sp-parte"${larga ? ` title="${larga}"` : ''}>${html}</div>`;
   }).join('');
-  const ap = [leidas ? `<a href="#" class="sp-ap" data-lista="LEIDA_PLANILLA" title="${ver}"><i class="sp-mu sp-lei" aria-hidden="true"></i><span><b>${miles(leidas)}</b> con la resolución leída: manda la lectura</span></a>` : ''].filter(Boolean);
+  const nDisco = Number(pl.con_disco) || 0;
+  const ap = [leidas ? `<a href="#" class="sp-ap" data-lista="LEIDA_PLANILLA" title="${ver}"><i class="sp-mu sp-lei" aria-hidden="true"></i><span><b>${miles(leidas)}</b> con la resolución leída: manda la lectura${nDisco ? ` (${miles(nDisco)} en el disco de SIPO)` : ''}</span></a>` : ''].filter(Boolean);
   $('siaAparte').innerHTML = ap.length ? '<span class="sp-ap-rot">Aparte</span>' + ap.join('') : '';
   $('siaAparte').classList.toggle('oculto', !ap.length);
   $('siaAclara').innerHTML = (borde ? `<a href="#" data-lista="BORDE+ESTIMADA" title="${ver}">${miles(borde)} en el borde</a>, ${fraseBorde()}: la resolución puede cambiar el resultado. ` : '') + queEsElegible();
@@ -8001,7 +8109,7 @@ function pintarPlanilla(){
   $('btnSIALista').querySelector('span').textContent = `Bajar la lista (${miles(total)})`; if(!total) $('btnSIALista').disabled = true;
   // Los que están en el disco de SIPO no se piden: una línea dice cuántos.
   $('siaPedirDisco').classList.toggle('oculto', !g.enDisco);
-  $('siaPedirDisco').textContent = g.enDisco ? `No van ${g.enDisco === 1 ? 'el que está' : 'los ' + miles(g.enDisco) + ' que están'} en el disco de SIPO: el PDF está ahí.` : '';
+  $('siaPedirDisco').textContent = g.enDisco ? `${g.enDisco === 1 ? 'No va el que está' : 'No van los ' + miles(g.enDisco) + ' que están'} en el disco de SIPO: el PDF está ahí.` : '';
   // UBICACIÓN: lo de la parcela se dibuja en el mapa; lo ubicado por la localidad, no (se cuenta en "Por lugar"). Las
   // tres cifras suman lo que no tiene la resolución leída.
   const parcela = n.conLat - n.aprox, sinUbicar = n.total - n.conLat;
@@ -8166,6 +8274,7 @@ function certezaExcel(r){
   if(c === 'controlado') return rev.revisado ? 'Controlado a mano' : 'Controlado con IA';
   if(dudaIA(r)) return 'Leído automáticamente, con dudas: la IA leyó otra cosa';
   if(r.fuente === 'texto_incompleto') return 'Sin leer del todo: el texto del PDF no alcanzó';
+  if(delDisco(r)) return 'Leído por texto en el disco de SIPO' + (rev.dudas ? ', con dudas (marcada al controlarla)' : ', sin controlar');
   return (r.fuente === 'modelo' ? 'Leído con IA' : 'Leído automáticamente') + (rev.dudas ? ', con dudas (marcada al controlarla)' : ', sin controlar');
 }
 function planillaExcel(lista){
@@ -8188,7 +8297,7 @@ function planillaExcel(lista){
       // La afectación (total o parcial) con su fuente: la resolución leída, cargada o del disco de SIPO.
       afectacion: (a => a ? mayus1(a.valor) + ' (' + a.fuente.t + ')' : '')(afectacionDe(r)),
       // Con o sin resolución, y de dónde sale: la resolución leída o lo que registra la planilla de trámites.
-      con_resolucion: !est ? (r.fuente === 'texto_incompleto' ? 'Con resolución (el PDF está cargado, sin leer del todo)' : 'Con resolución (leída)') : planillaContraInventario(r) ? 'Con resolución (la registra el inventario, no la planilla)' : conResolucion(r) ? 'Con resolución (según la planilla)' : 'Sin resolución (según la planilla)',
+      con_resolucion: !est ? (r.fuente === 'texto_incompleto' ? 'Con resolución (el PDF está cargado, sin leer del todo)' : delDisco(r) ? 'Con resolución (leída en el disco de SIPO)' : 'Con resolución (leída)') : planillaContraInventario(r) ? 'Con resolución (la registra el inventario, no la planilla)' : conResolucion(r) ? 'Con resolución (según la planilla)' : 'Sin resolución (según la planilla)',
       posee_desde: fechaExcel(d.posee_desde, d.posee_desde_precision),
       precision: !d.posee_desde ? '' : ({ anio: 'año aproximado', mes: 'mes', fecha: 'día' })[d.posee_desde_precision] || '',
       criterio: d.posesion_criterio ? CRITERIOS[d.posesion_criterio] || String(d.posesion_criterio).replace(/_/g, ' ').toLowerCase() : '',
@@ -8711,7 +8820,7 @@ function puntosDelMapa(){
 /** Lo que falta en una frase corta, para el globo y el cartel de los mapas (sin códigos: el próximo paso en palabras). */
 function faltaTexto(r){
   const p = proximoPaso(r), d = r.derivado;
-  return p === 'PDF' ? 'Falta: conseguir el PDF' : p === 'LEER' ? 'Falta: leer la resolución' : p === 'CONTROLAR' ? (dudaIA(r) ? 'Falta: elegir cuál lectura vale' : 'Falta: controlarla contra el PDF')
+  return p === 'PDF' ? 'Falta: conseguir el PDF' : p === 'LEER' ? 'Falta: leer la resolución' : p === 'CONTROLAR' ? (dudaIA(r) ? 'Falta: elegir cuál lectura vale' : delDisco(r) ? 'Falta: controlarla contra la página del disco' : 'Falta: controlarla contra el PDF')
     : p === 'PADRON' ? 'Falta: confirmar en el Padrón' : p === 'SIN_RES' ? 'Todavía sin resolución, según la planilla'
     : p === 'NADA' ? 'Sin pendientes' : 'Va con la estimación de su expediente';
 }
@@ -8720,7 +8829,7 @@ function resultadoMarca(r){
   const d = r.derivado, c = cl(d), k = marcaDe(r), x = c === 'NO_APLICA';
   return [x ? 'x' : c.endsWith('_BORDE') ? 'b' : c.startsWith('ELEGIBLE') ? 'e' : c.startsWith('NO_ELEGIBLE') ? 'n' : 's', k,
     c === 'REVISAR' ? 'Sin fecha' : VEREDICTOS[c] || 'Sin fecha',
-    { estimado: 'estimado', sinLeer: 'PDF sin leer', leido: 'leído', controlado: 'controlado' }[k]];
+    k === 'leido' && delDisco(r) ? 'leído en el disco, sin controlar' : { estimado: 'estimado', sinLeer: 'PDF sin leer', leido: 'leído', controlado: 'controlado' }[k]];
 }
 /**
  * El globo de una parcela: por cada expediente, el resultado con su marca, el nombre, el expediente, dónde queda (el
@@ -9074,7 +9183,7 @@ $('expKml').addEventListener('click', () => {
   const x = s => String(s == null ? '' : s).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
   const CERT_KML = { estimado: 'estimado con la planilla', sinLeer: 'PDF sin leer', leido: 'leído', controlado: 'controlado' };
   const marcas = Array.from(grupos.entries()).map(([k, rs]) => { const [lat, lon] = k.split(','), ds = rs.map(r => r.derivado);
-    const desc = rs.map(r => { const d = r.derivado, c = marcaDe(r); return `${d.expediente} — ${d.rogante_principal || ''} — ${mayus1(nombreClase(cl(d)))}${c === 'estimado' ? ' (estimado con la planilla de trámites, sin la resolución leída)' : c === 'controlado' ? ' (resolución leída y controlada)' : c === 'sinLeer' ? ' (PDF sin leer)' : ' (resolución leída)'} — posee desde ${fechaExcel(d.posee_desde, d.posee_desde_precision) || '?'}${estadoUEST(d) ? ` — Estado en la UEST: ${palabraUEST(d)} (${fuentesTexto(fuenteUEST(r))})` : ''}${(a => a ? ` — Afectación: ${a.valor} (${a.fuente.t})` : '')(afectacionDe(r))}`; }).join('\n');
+    const desc = rs.map(r => { const d = r.derivado, c = marcaDe(r); return `${d.expediente} — ${d.rogante_principal || ''} — ${mayus1(nombreClase(cl(d)))}${c === 'estimado' ? ' (estimado con la planilla de trámites, sin la resolución leída)' : c === 'controlado' ? ' (resolución leída y controlada)' : c === 'sinLeer' ? ' (PDF sin leer)' : delDisco(r) ? ' (resolución leída por texto en el disco de SIPO, sin controlar)' : ' (resolución leída)'} — posee desde ${fechaExcel(d.posee_desde, d.posee_desde_precision) || '?'}${estadoUEST(d) ? ` — Estado en la UEST: ${palabraUEST(d)} (${fuentesTexto(fuenteUEST(r))})` : ''}${(a => a ? ` — Afectación: ${a.valor} (${a.fuente.t})` : '')(afectacionDe(r))}`; }).join('\n');
     const cert = certezaPunto(rs), nEst = rs.filter(deLaPlanilla).length, cual = nEst && nEst < rs.length ? 'incluye estimados' : CERT_KML[cert];
     return `<Placemark><name>${x([loc(ds[0]), mz(ds[0])].filter(Boolean).join(' ') + ' (' + ds.length + ') · ' + cual)}</name><description>${x(desc)}</description><styleUrl>#${colorDe(ds.map(cl))}${cert === 'estimado' || cert === 'sinLeer' ? '-est' : cert === 'controlado' ? '-ctrl' : ''}</styleUrl><Point><coordinates>${lon},${lat},0</coordinates></Point></Placemark>`; }).join('\n');
   // Los colores del mapa, en el orden de KML (aabbggrr): leído el color, controlado el oscuro y lo que incluye estimados, translúcido.

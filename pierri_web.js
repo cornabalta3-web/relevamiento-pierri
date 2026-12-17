@@ -65,7 +65,7 @@
   const RUTAS = { usuarios: 'datos/usuarios.json', datos: 'datos/relevamiento.enc', admin: 'datos/admin.enc', indice: 'datos/indice.json',
     revisiones: 'datos/revisiones.enc', padron: 'datos/padron.enc', inventario: 'datos/inventario.enc', catastro: 'datos/catastro.enc',
     instrucciones: 'datos/modelo.enc', completadas: 'datos/completadas.enc', sia: 'datos/sia.enc', criterio: 'datos/criterio.enc',
-    controles: 'datos/controles.enc' };
+    controles: 'datos/controles.enc', discoRes: 'datos/disco_resultados.enc' };
   const CLAVE_TOKEN = 'pierri_web_token';
   // La clave de API de Anthropic, como el token: solo en esta computadora y cifrada con la contraseña del administrador.
   const CLAVE_API = 'pierri_web_clave_api', CLAVE_MODELO = 'pierri_web_modelo';
@@ -539,7 +539,7 @@
   /** Todo lo que está cifrado con la DEK en un commit: lo que hay que volver a cifrar al cambiarla. */
   async function rutasCifradas(estado) {
     return [RUTAS.datos, RUTAS.revisiones, RUTAS.padron, RUTAS.inventario, RUTAS.catastro, RUTAS.instrucciones, RUTAS.completadas, RUTAS.sia, RUTAS.criterio,
-      RUTAS.controles].concat(leerIndice(await estado.leer(RUTAS.indice)).lecturas);
+      RUTAS.controles, RUTAS.discoRes].concat(leerIndice(await estado.leer(RUTAS.indice)).lecturas);
   }
   function anotar(boveda, s, accion, detalle) {
     boveda.cambios = boveda.cambios || [];
@@ -756,17 +756,17 @@
     const dek = desb64(s.dek);
     try {
       const [txtKit, txtIndice, ...extras] = await Promise.all([RUTAS.datos, RUTAS.indice, RUTAS.revisiones, RUTAS.padron, RUTAS.inventario, RUTAS.catastro,
-        RUTAS.instrucciones, RUTAS.completadas, RUTAS.sia, RUTAS.criterio, RUTAS.controles].map(leer));
+        RUTAS.instrucciones, RUTAS.completadas, RUTAS.sia, RUTAS.criterio, RUTAS.controles, RUTAS.discoRes].map(leer));
       const indice = leerIndice(txtIndice);
       const textos = await Promise.all(indice.lecturas.map(leer));
       pasoCarga('Descifrando los datos en esta computadora…');
       const lecturas = {};
       for (let i = 0; i < textos.length; i++) if (textos[i]) lecturas[indice.lecturas[i]] = limpiar(await abrirJSON(dek, textos[i]));
-      const [revisiones, padron, inventario, catastro, instrucciones, completadas, sia, criterio, controles] = await Promise.all(extras.map(t => abrirJSON(dek, t)));
+      const [revisiones, padron, inventario, catastro, instrucciones, completadas, sia, criterio, controles, discoRes] = await Promise.all(extras.map(t => abrirJSON(dek, t)));
       // Las instrucciones del modelo van al modelo tal cual (no se muestran): no se les cambia nada.
       return { dek: s.dek, kit: limpiar(await abrirDatosTexto(dek, txtKit)), indice, lecturas, revisiones: limpiar(revisiones), padron: limpiar(padron),
         inventario: limpiar(inventario), catastro: limpiar(catastro), instrucciones, completadas: limpiar(completadas), sia: limpiar(sia), criterio: limpiar(criterio),
-        controles: limpiar(controles), aviso };
+        controles: limpiar(controles), discoRes: limpiar(discoRes), aviso };
     } catch (e) {
       if (e.name !== 'OperationError') throw e;
       // El administrador cambió la llave de los datos: hay que volver a ingresar para recibir la nueva.
@@ -792,7 +792,7 @@
       if (cambios.indice.lecturas.some(r => r !== cambios.ruta && !CACHE.lecturas[r])) { CACHE = null; return; }
       CACHE.indice = cambios.indice; CACHE.lecturas[cambios.ruta] = cambios.contenido;
     }
-    for (const k of ['kit', 'revisiones', 'padron', 'inventario', 'catastro', 'instrucciones', 'completadas', 'sia', 'criterio', 'controles']) if (k in cambios) CACHE[k] = cambios[k];
+    for (const k of ['kit', 'revisiones', 'padron', 'inventario', 'catastro', 'instrucciones', 'completadas', 'sia', 'criterio', 'controles', 'discoRes']) if (k in cambios) CACHE[k] = cambios[k];
   }
   /** Lo leído en la web: los archivos (con dónde está cada PDF) y los registros, sin repetir. */
   function lecturasWeb(c) {
@@ -885,11 +885,18 @@
    * Los expedientes de la planilla de trámites que todavía no tienen una resolución leída, con su posesión estimada,
    * ubicados por la parcela (si ya se consultó en Catastro) o por la localidad. Los que sí tienen la resolución leída no
    * se repiten: manda la lectura, y la planilla sirve para medir cuánto acierta.
+   * El resultado del disco de SIPO (Balta, 17/12/2026): si el disco tiene la resolución del expediente leída entera por
+   * texto, que fija la posesión, con la fecha guardada (lo publicado en disco_resultados.enc, igual para todos los
+   * perfiles y todas las computadoras), el resultado sale de ahí y no de la estimación (PierriSIA.registroDelDisco): leído,
+   * sin controlar, con su página. Qué manda: la resolución cargada como PDF (y lo controlado) > la del disco > la
+   * estimación > sin fecha. El control a mano de esa lectura va en revisiones.enc, con la clave 'disco:<expediente>', y
+   * vale mientras el disco diga la misma fecha (rev.base).
    */
-  function planillaEnVista(todos, sia, cfg, T, cat, loc) {
-    const P = window.PierriCore, SIA = window.PierriSIA;
+  function planillaEnVista(todos, sia, cfg, T, cat, loc, discoRes, revs) {
+    const P = window.PierriCore, SIA = window.PierriSIA, B = window.PierriBase;
     const filas = sia.filas || [], meta = { archivo: sia.archivo || null, cargado_en: sia.cargado_en || null };
     const porExp = new Map(filas.map(f => [f.expediente, f]));
+    const delDisco = (discoRes && discoRes.exp && typeof discoRes.exp === 'object') ? discoRes.exp : {};
     const leidas = new Set(), aparte = new Map(), uest = new Map();
     for (const r of todos) {
       if (!r.derivado || r.repetido_de || r.error) continue;
@@ -908,19 +915,32 @@
       }
     }
     for (const r of todos) if (r.derivado && r.derivado.sigue_estimada && leidas.has(SIA.canonExpediente(r.derivado.expediente))) delete r.derivado.sigue_estimada;
-    const validacion = SIA.compararConLeidas(todos, porExp, cfg, T);
-    const registros = [];
+    const registros = [], disco = [];
     for (const f of filas) {
       if (leidas.has(f.expediente)) continue;
-      const r = SIA.registroDePlanilla(f, cfg, T, meta), g = r.derivado.geo, cta = g.cuenta_normalizada ? g.cuenta_normalizada.replace(/\D/g, '') : '';
+      const x = Object.prototype.hasOwnProperty.call(delDisco, f.expediente) ? delDisco[f.expediente] : null;
+      const rd = x ? SIA.registroDelDisco(f, x, cfg, T, meta) : null;
+      const r = rd || SIA.registroDePlanilla(f, cfg, T, meta), g = r.derivado.geo, cta = g.cuenta_normalizada ? g.cuenta_normalizada.replace(/\D/g, '') : '';
       if (aparte.has(f.expediente)) r.leida_aparte = aparte.get(f.expediente);
       const u = uest.get(f.expediente); if (u) { r.derivado.uest_tipo = u.derivado.tipo_documento; r.derivado.uest_res = P.refResolucion(u); }
+      if (rd) {
+        // Como una lectura: el borde se mira contra el documento, y el control a mano (si el disco sigue diciendo esa fecha).
+        const d = rd.derivado;
+        if (d.elegibilidad.borde) { d.motivos_revision.push(`caso borde (posee desde ${d.posee_desde}, límite ${d.elegibilidad.fechaLimite})`); d.revisar = true; }
+        const rw = revs && revs[rd.hash];
+        if (rw && (!rw.base || rw.base === d.posee_desde)) { rd.revision = rw; B.aplicarRevision(rd, cfg); }
+        disco.push(rd);
+      }
       if (cta && cat[cta]) P.enriquecerConCatastro(r.derivado, cat[cta].p || null, T);
-      if (loc && g.lat == null) ubicarPorLocalidadRapido(r.derivado, loc);
+      if (loc && r.derivado.geo.lat == null) ubicarPorLocalidadRapido(r.derivado, loc);
       registros.push(r);
     }
-    return { registros, resumen: { cargada: true, archivo: meta.archivo, cargado_en: meta.cargado_en, expedientes: filas.length, con_lectura: leidas.size,
-      estimadas: registros.length, validacion } };
+    // El acierto de la planilla: contra las resoluciones cargadas y las leídas en el disco (deja planilla_estimaba en cada una).
+    const validacion = SIA.compararConLeidas(todos.concat(disco), porExp, cfg, T);
+    const conDisco = disco.length;
+    return { registros, disco, resumen: { cargada: true, archivo: meta.archivo, cargado_en: meta.cargado_en, expedientes: filas.length, con_lectura: leidas.size + conDisco,
+      con_disco: conDisco, estimadas: registros.length - conDisco, validacion,
+      disco_publicado: discoRes && discoRes.en ? { en: discoRes.en, expedientes: Object.keys(delDisco).length } : null } };
   }
   /**
    * Lo que ve el Tablero, calculado en el momento sobre una copia: lo del kit más lo leído en la web (si un PDF está en
@@ -975,7 +995,7 @@
     let indiceInv = null;
     if (c.inventario) { indiceInv = B.indicePorExpediente(c.inventario.filas || []); B.anexarInventario(todos, indiceInv); }
     // La planilla suma sus estimaciones a lo leído: también se ubican, se cruzan con el inventario y con el Padrón.
-    const sia = c.sia && window.PierriSIA ? planillaEnVista(todos, c.sia, cfg, T, cat, loc) : null;
+    const sia = c.sia && window.PierriSIA ? planillaEnVista(todos, c.sia, cfg, T, cat, loc, c.discoRes, revs) : null;
     const conPlanilla = sia ? todos.concat(sia.registros) : todos;
     if (sia && indiceInv) B.anexarInventario(sia.registros, indiceInv);
     // El Padrón. Lo leído se cruza solo, igual que en el kit: la planilla no le cambia el resultado ni los conteos. La
@@ -1024,7 +1044,7 @@
       // De las que difieren, las que todavía nadie eligió en su ficha cuál lectura vale.
       falta_elegir: hechos.filter(r => !r.control_ia.coincide && !(r.derivado && r.derivado.revision && r.derivado.revision.revisado)).length };
     resumen.aviso_datos = c.aviso || null;
-    VISTA = { todos, archivos: web.archivos, cruce, planilla: sia, controles: ctrls };
+    VISTA = { todos, disco: sia ? sia.disco : [], archivos: web.archivos, cruce, planilla: sia, controles: ctrls };
     const clave = s.claveApi || '';
     const fijado = c.criterio && c.criterio.en ? { en: c.criterio.en, por: c.criterio.por || null } : null;
     return { config: Object.assign({}, cfg, { key: clave ? '••••' + clave.slice(-4) : '', modelo: modeloElegido(), fijado }), resumen, registros: conPlanilla.filter(r => r.derivado) };
@@ -1046,7 +1066,8 @@
     try { d = JSON.parse(texto.replace(/^﻿/, '')); } catch (e) { throw new Error('el archivo está dañado o no es una copia de respaldo del relevamiento (.json).'); }
     if (!d || !Array.isArray(d.resultados)) throw new Error('ese archivo no es una copia de respaldo del relevamiento: no trae resoluciones.');
     // Un JSON bajado de la web trae también las estimaciones de la planilla: no son lecturas y la planilla ya está guardada aparte.
-    d.resultados = d.resultados.filter(r => !r || r.fuente !== 'planilla');
+    // (Lo mismo el resultado del disco de SIPO: se publica aparte, en disco_resultados.enc.)
+    d.resultados = d.resultados.filter(r => !r || (r.fuente !== 'planilla' && r.fuente !== 'disco'));
     const validas = d.resultados.filter(r => r && r.derivado && !r.repetido_de).length;
     const contenido = limpiar({ fecha: ahora(), origen: nombre || 'relevamiento', fecha_kit: d.fecha || null, resumen: d.resumen || {}, config: d.config || {}, resultados: d.resultados });
     let dekUsada = null;
@@ -1622,6 +1643,8 @@
   }
 
   // ───────────── Correcciones ─────────────
+  /** La fecha que leyó el disco (sin la corrección a mano): lo publicado de ese expediente. */
+  const leidaDelDisco = reg => { const x = CACHE && CACHE.discoRes && CACHE.discoRes.exp && CACHE.discoRes.exp[String(reg.hash).slice(6)]; return (x && x.f) || reg.derivado.posee_desde; };
   async function revisar(c) {
     const s = exigir('revisar'); exigirToken();
     const id = String(c.id || '');
@@ -1636,8 +1659,10 @@
     // La resolución se busca en lo último que se calculó (VISTA): volver a calcular todo solo para encontrarla trababa la
     // página. El Tablero vuelve a traer los datos después de guardar, y ahí se calcula una sola vez.
     if (!VISTA) await datos();
-    const reg = VISTA.todos.find(r => r.hash === id && r.derivado);
+    const reg = VISTA.todos.find(r => r.hash === id && r.derivado) || (VISTA.disco || []).find(r => r.hash === id);
     if (!reg) throw new Error('No encuentro esa resolución.');
+    // La resolución leída en el disco de SIPO: el control vale para la fecha que se controló (si el disco lee otra, ya no).
+    if (reg.fuente === 'disco') rev.base = leidaDelDisco(reg);
     let escrito = null;
     await ocupado(() => transaccion(async estado => {
       const ab = await abrirEstado(estado, s);
@@ -1860,6 +1885,8 @@
     if (repo.permissions && repo.permissions.push === false) throw new Error('Con ese permiso (token) no se puede escribir en este repositorio: al crearlo, dale «Contents: Read and write».');
     await guardarToken(s, t);
     CACHE = null;
+    // Con lo del disco abierto y sin el permiso hasta ahora: lo pendiente se sube y lo del sistema se trae ya.
+    if (DISCO.db && !discoTrabajando()) sincronizar();
     return { ok: true, token: true };
   }
 
@@ -1886,7 +1913,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=miboikdnmjno';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=knkobabohafc';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -2100,6 +2127,8 @@
       // Lo mirado vino del sistema y la carpeta no se eligió en esta computadora: el disco está en otra.
       sinDiscoAca: !DISCO.fuente && !DISCO.handle && !!(a.carpeta && a.carpeta.tipo === 'carpeta'),
       sistema: fotoSistema(),
+      // El resultado del disco, publicado para todos (datos/disco_resultados.enc).
+      resultados: fotoResultados(),
       // La corrida en marcha: el diagnóstico o la lectura de los documentos (las dos usan el mismo candado y los mismos procesos).
       que: c ? (c.docs ? 'docs' : 'diag') : null,
       documentos: fotoDocs(),
@@ -4666,6 +4695,9 @@
       if (hayParaSubir() || debeJuntar() || debeJuntarDocs()) await subirAlSistema();
       else if (idx && sistemaPosible()) { sisLocal().ok = ahora(); await guardarSisLocal(); }   // al día con el sistema
       SISTEMA.intento = 0; SISTEMA.error = ''; SISTEMA.estado = 'listo';
+      // Al día con el sistema y sin corrida: el resultado del disco, para todos (si cambió). Si falla, se dice en su línea
+      // y se reintenta con la próxima sincronización: no es una falla del guardado en el sistema.
+      try { await publicarResultados(); } catch (e) { RES.estado = 'error'; RES.error = (e && e.message) || 'no se pudo'; }
     } catch (e) {
       SISTEMA.avance = null;
       if (e && e.message === BORRADO) {
@@ -4927,6 +4959,77 @@
     // Lo más nuevo de allá (las respuestas de otra computadora, un resumen) se trae ya; las partes, en el próximo traer.
     if (await aplicarAjustes(hecho.idx)) { try { await nuevoSello(); } catch (e) { /* las otras pestañas lo leen igual al traer */ } }
     if (!discoTrabajando() && (hecho.idx.partes.some(p => !sl.traidas.includes(p.nombre)) || hecho.idx.docs.some(p => !sl.traidasDocs.includes(p.nombre)))) SISTEMA.otraVez = true;
+  }
+  // ── El resultado del disco, para todos (Balta, 17/12/2026) ──
+  /*
+   * La resolución leída del disco de SIPO da el resultado en lugar de la estimación de la planilla (planillaEnVista). Para
+   * que todos vean las mismas cifras (Consulta, otra computadora sin el disco, cualquier perfil), una computadora de
+   * administración con lo mirado al día con el sistema escribe datos/disco_resultados.enc, cifrado con la DEK como el resto
+   * de datos/: de cada expediente, la fecha de posesión que leyeron las reglas, su precisión y su origen, el tipo corto, la
+   * página de la fecha y las de la resolución, y las reglas con que se miró. Nunca un nombre, una ruta ni texto. Todos lo
+   * leen al traer los datos (cargarTodo).
+   * Se escribe solo cuando cambia, al terminar una sincronización con el sistema sin corrida en marcha, sin nada por
+   * subir y con todas las partes del sistema traídas (después de una corrida, al abrir la caja, al traer lo de otra
+   * computadora). Nunca pisa uno armado con lo del sistema más nuevo (sistema: la fecha del índice de la rama «disco» que
+   * se usó). Después de escribirlo, el Tablero vuelve a pedir los datos (evento «pierri-resultados-disco»).
+   */
+  const RES = { estado: null, error: '', firmaPub: null, dePub: undefined, calc: null };
+  function resultadosParaPublicar() {
+    return memoDisco('resultadosDisco', () => {
+      const S = window.PierriSIA, exp = {};
+      for (const x of window.PierriDisco.resultadosLeidos([...DISCO.registros.values()], window.PierriCore)) {
+        const e = S.canonExpediente(x.expediente); if (!e || exp[e]) continue;
+        const o = { f: x.fecha, p: x.precision, o: x.origen };
+        if (x.tipo) o.t = x.tipo; if (x.global != null) o.g = x.global; if (x.desde != null) o.d = x.desde; if (x.hasta != null) o.h = x.hasta; if (x.v) o.v = x.v;
+        exp[e] = o;
+      }
+      return { exp, firma: firmaResultados(exp), n: Object.keys(exp).length };
+    });
+  }
+  function firmaResultados(exp) {
+    let h = 0x811c9dc5, n = 0;
+    const f = window.PierriDisco.fnv1a;
+    for (const k of Object.keys(exp || {}).sort()) { h = (h ^ f(k + JSON.stringify(exp[k]))) >>> 0; h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0; n++; }
+    return n + ':' + h.toString(16);
+  }
+  /** La firma de lo publicado que tiene esta pestaña (lo trae cargarTodo o lo deja guardarUno). */
+  function firmaPublicada() {
+    const pub = CACHE && CACHE.discoRes;
+    if (RES.dePub !== pub) { RES.dePub = pub; RES.firmaPub = pub ? firmaResultados(pub.exp) : null; }
+    return RES.firmaPub;
+  }
+  const MAS_NUEVO = 'hay uno más nuevo';
+  async function publicarResultados() {
+    const s = SESION;
+    if (!s || !puede(s, 'administrar') || !tokenGuardado() || !CACHE || CACHE.dek !== s.dek) return;
+    if (DISCO.estado !== 'listo' || discoTrabajando() || hayParaSubir()) return;
+    const idx = ULTIMO_INDICE, traidas = new Set(sisLocal().traidas);
+    if (!idx || !Array.isArray(idx.partes) || !idx.partes.every(p => traidas.has(p.nombre))) return;
+    const x = resultadosParaPublicar(), pub = CACHE.discoRes;
+    if (firmaPublicada() === x.firma) { RES.estado = 'listo'; RES.error = ''; return; }
+    if (pub && pub.sistema && idx.en && String(pub.sistema) > String(idx.en)) return;   // otra computadora publicó con lo más nuevo
+    if (!pub && !x.n) { RES.estado = 'listo'; return; }   // nada que publicar
+    RES.estado = 'publicando'; RES.error = ''; avisarDisco(true);
+    try {
+      await guardarUno(s, 'discoRes', viejo => {
+        if (viejo && viejo.sistema && idx.en && String(viejo.sistema) > String(idx.en)) throw new Error(MAS_NUEVO);
+        return { v: 1, en: ahora(), por: s.usuario, sistema: idx.en || null, reglas: window.PierriDisco.VERSION_REGLAS, n: x.n, exp: x.exp };
+      }, 'resultados_disco', `el resultado de lo leído en el disco: ${miles(x.n)} ${x.n === 1 ? 'expediente' : 'expedientes'}`);
+      RES.estado = 'listo';
+      try { window.dispatchEvent(new CustomEvent('pierri-resultados-disco', { detail: { n: x.n } })); } catch (e) { /* sin pantalla */ }
+    } catch (e) {
+      // Otra computadora publicó con lo más nuevo del sistema: se vuelve a traer todo (y el Tablero, los datos).
+      if (e && e.message === MAS_NUEVO) { RES.estado = 'listo'; CACHE = null; try { window.dispatchEvent(new CustomEvent('pierri-resultados-disco', { detail: {} })); } catch (x) { /* sin pantalla */ } return; }
+      RES.estado = 'error'; RES.error = (e && e.message) || 'no se pudo';
+      programarSistema(SUBIDA.reintentosMs[0], true);
+    } finally { avisarDisco(true); }
+  }
+  /** Para el panel: lo publicado (cuántos, cuándo) y si lo de esta computadora ya está publicado. */
+  function fotoResultados() {
+    const pub = CACHE && CACHE.discoRes;
+    let alDia = null;
+    try { if (DISCO.db && DISCO.estado === 'listo' && !discoTrabajando()) alDia = firmaPublicada() === resultadosParaPublicar().firma; } catch (e) { alDia = null; }
+    return { estado: RES.estado, error: RES.error, en: pub ? pub.en || null : null, n: pub ? Number(pub.n) || Object.keys(pub.exp || {}).length : 0, alDia, conToken: !!tokenGuardado() };
   }
   /** Para el panel: cómo está el guardado en el sistema. */
   function fotoSistema() {
