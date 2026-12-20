@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-rJfQrtLDHFCpulzXqGaedvS32bhSspQI7WIV5sP7qOA=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-Jda7g7Mgp6OLpT7b0VsJSMaMvr+y0/+9GuVgkiHUFPc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CEGAUI8GgVBwU9CQgkSpUF4IyGwf8qlaC45aD46WToQ=' 'sha256-rJfQrtLDHFCpulzXqGaedvS32bhSspQI7WIV5sP7qOA=' 'sha256-Y+tq/ufUiwzrtpvX02Ihsfy+gdpTMOEIFGuJVHDpSIY=' 'sha256-zRy330b7cTEMJzh6KQjI2dvstNe2pg58ekp/i5Xn6t0=' 'sha256-LNXseN/hC5en95flRcssuS4Wp96IQ9TFowmXaEFTmmQ=' 'sha256-gB6vLvfAAq4Xbh6XXewDId59393NEm/MioODLwjbKAI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://wms.ign.gob.ar https://server.arcgisonline.com https://idecor-ws.mapascordoba.gob.ar; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://idecor-ws.mapascordoba.gob.ar https://api.anthropic.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1724,7 +1724,8 @@ svg.ico.s{width:14px;height:14px;vertical-align:-2px}
 #filas .ficha-req .ix-ver:disabled{color:var(--texto3)}
 @media (max-width:600px){
   #filas .fi-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  #filas .fi-tabs [role="tab"]{padding:9px 8px 8px;gap:5px;font-size:14px;white-space:nowrap}
+  #filas .fi-tabs [role="tab"]{padding:9px 6px 8px;gap:4px;font-size:13.5px;white-space:nowrap}
+  #filas .fi-tabs .ix-pags{display:none}
   #filas .ficha-req li.rq{grid-template-columns:30px minmax(0,1fr)}
   #filas .ficha-req li.rq>.rq-est{grid-column:2;grid-row:1;justify-self:start}
   #filas .ficha-req li.rq>.rq-c{grid-column:1/-1;grid-row:2}
@@ -7806,7 +7807,7 @@ function fichaHTML(r, pest){
   const tab = (k, n, t, tit) => `<button type="button" role="tab" id="${id}-t${n}" aria-controls="${id}-p${n}" aria-selected="${sel === k}" tabindex="${sel === k ? 0 : -1}" data-pest="${k}"${tit ? ` title="${tit}"` : ''}>${t}</button>`;
   const oculto = k => sel === k ? '' : ' hidden';
   return `<div class="ficha">${cabFicha(r)}
-    <div class="fi-tabs" role="tablist" aria-label="La ficha">${tab('datos', 1, ico('datos') + 'Datos')}${tab('requisitos', 2, ico('requisitos') + 'Requisitos', 'Los requisitos de la ley, con sus indicios')}${tab('indice', 3, ico('indice') + 'Índice', 'Índice del expediente: qué hay en cada página')}</div>
+    <div class="fi-tabs" role="tablist" aria-label="La ficha">${tab('datos', 1, ico('datos') + 'Datos')}${tab('requisitos', 2, ico('requisitos') + 'Requisitos', 'Los requisitos de la ley, con sus indicios')}${tab('indice', 3, ico('indice') + 'Documentos', 'Los documentos del expediente: qué hay en cada página')}</div>
     <div class="fi-panel fi-datos" role="tabpanel" id="${id}-p1" aria-labelledby="${id}-t1"${oculto('datos')}>${datos}</div>
     <div class="fi-panel ficha-req" role="tabpanel" id="${id}-p2" aria-labelledby="${id}-t2" tabindex="0"${oculto('requisitos')}><div class="rq-cuerpo"><p class="mini fd-estado">Buscando…</p></div></div>
     <div class="fi-panel ficha-docs" role="tabpanel" id="${id}-p3" aria-labelledby="${id}-t3" tabindex="0" data-docs-exp="${esc(r.derivado.expediente)}"${oculto('indice')}><div class="fd-cuerpo"><p class="mini fd-estado">Buscando…</p></div></div>
@@ -8158,7 +8159,7 @@ async function pintarDocsFicha(det){
   pintarRequisitos(det, r, x);
   // La pestaña dice cuántas páginas tiene el expediente; sin mirar, solo «Índice del expediente» (adentro, una línea dice por qué).
   const n = x && x.mirado ? x.total : 0, t = det.querySelector('[data-pest="indice"]');
-  if(t){ t.innerHTML = ico('indice') + (n ? `Índice<span class="ix-pags"> · ${miles(n)} ${n === 1 ? 'pág.' : 'págs.'}</span>` : 'Índice'); t.dataset.n = n; }
+  if(t){ t.innerHTML = ico('indice') + (n ? `Documentos<span class="ix-pags"> · ${miles(n)} ${n === 1 ? 'pág.' : 'págs.'}</span>` : 'Documentos'); t.dataset.n = n; }
 }
 // «Ver la página» de un documento: la página del disco, dibujada con pdf.js debajo de la tabla; «Anterior» y «Siguiente».
 const VISOR_DOC = { tarea: 0, doc: null, clave: null };
