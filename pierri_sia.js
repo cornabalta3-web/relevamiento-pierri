@@ -121,6 +121,16 @@
     return /^ANULAD/.test(s) ? 'ANULADO' : /^ARCHIVAD/.test(s) ? 'ARCHIVADO' : /^SUSPEND/.test(s) ? 'SUSPENDIDO' : null;
   }
 
+  function tipoContraEstado(tipo, estado) {
+    const e = P.normalizarTexto(estado), t = String(tipo || '').replace(/^RESOLUCION_/, '');
+    if (!e || !t) return null;
+    if (t === 'DESESTIMA' && /^(INSCRIPT|INSCRIPCION|EN CURSO|EN TRAMITE|CURSO|TRAMITE)/.test(e))
+      return `tipo_vs_planilla: la resolución leída desestima, pero la planilla dice «${String(estado).trim()}»`;
+    if (t === 'INSCRIPCION' && /^(DESESTIM|RECHAZ|SUSPEND)/.test(e))
+      return `tipo_vs_planilla: la resolución leída ordena la inscripción, pero la planilla dice «${String(estado).trim()}»`;
+    return null;
+  }
+
   function registroDePlanilla(f, cfg, tabla, meta) {
     const m = meta || {}, est = estimacion(f, cfg);
     const fRes = P.parseFecha(f.resolucion_fecha);
@@ -149,10 +159,19 @@
   function registroDelDisco(f, x, cfg, tabla, meta) {
     const pd = x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.f)) ? P.parseFecha(x.f) : null;
     if (!pd || (x.t && !TIPOS_DISCO.includes(x.t))) return null;
+    const hoy = new Date(), hoyU = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate());
+    if (pd.getUTCFullYear() < 1900 || pd.getTime() > hoyU) return null;
     const r = registroDePlanilla(f, cfg, tabla, meta), d = r.derivado, pl = r.planilla, ent = n => (Number.isInteger(n) && n >= 0 ? n : null);
     Object.assign(d, { tipo_documento: 'RESOLUCION_' + (x.t || 'INSCRIPCION'), posee_desde: P.fmtFecha(pd), posee_desde_precision: ['fecha', 'mes', 'anio'].includes(x.p) ? x.p : 'fecha',
       posee_desde_origen: x.o === 'antiguedad_y_referencia' ? x.o : 'fecha_inicio_declarada', posesion_criterio: 'DISCO_SIPO', elegibilidad: P.evaluarElegibilidad(pd, cfg) });
     delete d.sin_estimar;
+    const fi = P.parseFecha(f.fecha_ingreso), fr = P.parseFecha(f.resolucion_fecha);
+    d.motivos_revision = d.motivos_revision || [];
+    if (fi && pd > fi) d.motivos_revision.push(`posesion_vs_ingreso: posee desde ${P.fmtFecha(pd)} pero el trámite ingresó el ${P.fmtFecha(fi)} (planilla)`);
+    if (fr && pd > fr) d.motivos_revision.push(`posesion_vs_resolucion: posee desde ${P.fmtFecha(pd)} pero la resolución es del ${P.fmtFecha(fr)} (planilla)`);
+    { const tc = tipoContraEstado(x.t || 'INSCRIPCION', f.estado); if (tc) d.motivos_revision.push(tc); }
+    if (x.r) d.motivos_revision.push('fecha_referencia_vs_resolucion: la antigüedad se cuenta a una fecha posterior a la de la resolución (disco)');
+    if (d.motivos_revision.length) d.revisar = true;
     return { hash: 'disco:' + f.expediente, archivo: null, fuente: 'disco', extraido: null, derivado: d,
       disco: { global: ent(x.g), desde: ent(x.d), hasta: ent(x.h), v: x.v || null },
       en_planilla: { fecha_ingreso: pl.fecha_ingreso || null, antiguedad: pl.antiguedad, estado: pl.estado, etapa: pl.etapa, con_resolucion: pl.con_resolucion } };
@@ -245,5 +264,5 @@
     }
   }
 
-  return { TIPO, canonExpediente, CAMPOS, filasSIA, registroDePlanilla, registroDelDisco, tramiteCerrado, compararConLeidas, compararConDisco, TRAMOS_DIFERENCIA, controlarCruce, enMuestra, MUESTRA_CADA };
+  return { TIPO, canonExpediente, CAMPOS, filasSIA, registroDePlanilla, registroDelDisco, tramiteCerrado, tipoContraEstado, compararConLeidas, compararConDisco, TRAMOS_DIFERENCIA, controlarCruce, enMuestra, MUESTRA_CADA };
 });

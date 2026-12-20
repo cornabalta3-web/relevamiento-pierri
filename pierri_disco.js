@@ -4,8 +4,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION_REGLAS = 'disco-8';
+  const VERSION_REGLAS = 'disco-9';
   const SIGUEN_VALIENDO = Object.freeze({
+    'disco-8': () => true,
     'disco-7': () => true,
     'disco-6': reg => !puedeSerEmplazado(reg) && !(reg.resolucion && !reg.resolucion.ordena),
     'disco-5': reg => !reg.resolucion && !puedeSerEmplazado(reg),
@@ -567,13 +568,7 @@
     if (u) {
       const texto = pags.slice(u.desde, u.hasta + 1).join(' ');
       const lect = X.extraerDeTexto(texto, null);
-      const expLeido = lect.extraido.expediente ? S.canonExpediente(lect.extraido.expediente) : null;
-      const r = { desde: u.desde, hasta: u.hasta, ordena: !!u.ordena, fin: contar(u.hasta + 1, n), k: contar(u.desde, n),
-        lectura: lect.suficiente && !(expLeido && reg.expediente && expLeido !== reg.expediente) ? 'completa' : 'incompleta',
-        tipo: tipoCorto(lect.extraido.tipo_documento), con_fecha: fechaLeida(lect.extraido.posesion) };
-      if (hEvaluable(r)) r.posesion = posesionLeida(lect.extraido.posesion, pags, u.desde, u.hasta, X);
-      if (r.lectura === 'completa') r.dominio = dominioLeido(lect.extraido.dominio, pags, u.desde, u.hasta);
-      if (expLeido && reg.expediente && expLeido !== reg.expediente) r.exp_distinto = true;
+      const r = leerResolucion({ desde: u.desde, hasta: u.hasta, ordena: !!u.ordena, fin: contar(u.hasta + 1, n), k: contar(u.desde, n) }, lect, pags, reg, X, S);
       if (corte.unidades.length > 1) r.candidatas = corte.unidades.length;
       if (u.dudosa) r.dudosa = true;
       const f = typeof d.planilla === 'function' && reg.expediente ? d.planilla(reg.expediente) : null;
@@ -589,6 +584,21 @@
     if (corte.cedulas.length) reg.cedulas = corte.cedulas.map(c => [c.desde, c.hasta, c.transcribe ? 1 : 0]);
     const docs = corte.marcas.filter(m => m & M.DOC_FECHA).length;
     if (docs) reg.doc_fecha = docs;
+  }
+  function leerResolucion(r, lect, pags, reg, X, S) {
+    const expLeido = lect.extraido.expediente && S ? S.canonExpediente(lect.extraido.expediente) : null;
+    for (const k of ['posesion', 'dominio', 'exp_distinto', 'ref_posterior', 'dominio_falla']) delete r[k];
+    r.lectura = lect.suficiente && !(expLeido && reg.expediente && expLeido !== reg.expediente) ? 'completa' : 'incompleta';
+    r.tipo = tipoCorto(lect.extraido.tipo_documento); r.con_fecha = fechaLeida(lect.extraido.posesion);
+    if (hEvaluable(r)) {
+      r.posesion = posesionLeida(lect.extraido.posesion, pags, r.desde, r.hasta, X);
+      const fr = lect.extraido.resolucion && lect.extraido.resolucion.fecha, ref = lect.extraido.posesion && lect.extraido.posesion.fecha_referencia;
+      if (fechaValida(fr) && fechaValida(ref) && ref > fr) r.ref_posterior = true;
+    }
+    if (r.lectura === 'completa') r.dominio = dominioLeido(lect.extraido.dominio, pags, r.desde, r.hasta);
+    if (expLeido && reg.expediente && expLeido !== reg.expediente) r.exp_distinto = true;
+    r.releida = VERSION_REGLAS;
+    return r;
   }
   const tipoCorto = t => (t ? String(t).replace(/^RESOLUCION_/, '').replace(/^CEDULA_NOTIFICACION$/, 'CEDULA') : null);
   const fechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(String(f || '')) && !Number.isNaN(Date.parse(f));
@@ -620,7 +630,7 @@
     return { matriculas, cuentas, titulares, afectacion, pagina };
   }
   const faltaDominio = reg => !!(reg && reg.estado === 'ok' && reg.v !== VERSION_REGLAS && vigente(reg) && reg.resolucion
-    && reg.resolucion.lectura === 'completa' && (reg.resolucion.dominio === undefined || (reg.resolucion.dominio === null && reg.resolucion.dominio_falla === 'lectura')));
+    && reg.resolucion.releida !== VERSION_REGLAS);
   function planDominio(reg) {
     const r = reg && reg.resolucion, paginas = paginasDe(reg);
     if (!r) return { necesarias: [], archivos: [], todos: false };
@@ -656,19 +666,23 @@
       } finally { if (doc) { try { await doc.destroy(); } catch (x) { /* ya cerrado */ } } }
     }
     if (!falla && plan.todos && offset !== (reg.paginas || 0)) falla = 'distinto';
-    let dominio = null;
+    let res = null;
     if (!falla) {
       const texto = textos.slice(r.desde, r.hasta + 1).join(' ');
       const lect = X.extraerDeTexto(texto, null), exp = lect.extraido.expediente && deps.S ? deps.S.canonExpediente(lect.extraido.expediente) : null;
-      if (!lect.suficiente || (exp && reg.expediente && exp !== reg.expediente)) falla = 'distinto';
-      else dominio = dominioLeido(lect.extraido.dominio, textos, r.desde, r.hasta);
+      if ((exp && reg.expediente && exp !== reg.expediente) || (r.lectura === 'completa' && !lect.suficiente && (!lect.extraido.tipo_documento || tipoCorto(lect.extraido.tipo_documento) === r.tipo))) falla = 'distinto';
+      else {
+        res = leerResolucion(Object.assign({}, r), lect, textos, reg, X, deps.S);
+        if (deps.X.ordenaInscripcion) res.ordena = !!r.ordena || deps.X.ordenaInscripcion(texto);
+      }
     }
     textos.length = 0;   // el texto no sale de acá
-    const res = Object.assign({}, r, { dominio });
-    if (falla) res.dominio_falla = falla; else delete res.dominio_falla;
+    if (!res) res = Object.assign({}, r, { dominio: r.dominio === undefined ? null : r.dominio, dominio_falla: falla, releida: VERSION_REGLAS });
     return Object.assign({}, reg, { resolucion: res, ms: Object.assign({}, reg.ms, { dominio: Math.round(ahora() - t0) }) });
   }
-  const sinDominio = (reg, falla) => Object.assign({}, reg, { resolucion: Object.assign({}, reg.resolucion, { dominio: null, dominio_falla: falla }) });
+  const sinDominio = (reg, falla) => Object.assign({}, reg, { resolucion: Object.assign({}, reg.resolucion,
+    { dominio: reg.resolucion.dominio === undefined ? null : reg.resolucion.dominio, dominio_falla: falla },
+    falla === 'lectura' ? {} : { releida: VERSION_REGLAS }) });
   function dominiosDe(registros) {
     const mapa = new Map();
     for (const r of registros || []) {
@@ -781,7 +795,7 @@
       const f = fechaDeLectura(res.posesion, P); if (!f) continue;
       let antes = 0; for (let k = 0; k < i; k++) antes += ok[k].paginas || 0;
       const pagina = Number.isInteger(res.posesion.pagina) ? res.posesion.pagina : null;
-      out.push({ expediente, fecha: f.fecha, precision: f.precision, origen: f.origen, tipo: res.tipo || null, global: pagina != null ? antes + pagina : null,
+      out.push({ expediente, fecha: f.fecha, precision: f.precision, origen: f.origen, tipo: res.tipo || null, ref_posterior: !!res.ref_posterior, global: pagina != null ? antes + pagina : null,
         desde: Number.isInteger(res.desde) ? antes + res.desde : null, hasta: Number.isInteger(res.hasta) ? antes + res.hasta : null, v: ok[i].v || null, ruta: ok[i].ruta, pagina });
     }
     return out;

@@ -903,6 +903,11 @@
       const e = SIA.canonExpediente(r.derivado.expediente), f = e && porExp.get(e); if (!f) continue;
       // Lo que dice la planilla del trámite de una resolución leída, para su ficha ("Lo que se sabe de este expediente").
       r.en_planilla = { fecha_ingreso: f.fecha_ingreso || null, antiguedad: f.antiguedad == null ? null : f.antiguedad, estado: f.estado || null, etapa: f.etapa || null };
+      // El tipo leído contra el estado del trámite (A08): a revisar, sin cambiar el resultado. Lo revisado a mano no vuelve.
+      const tc = SIA.tipoContraEstado && SIA.tipoContraEstado(r.derivado.tipo_documento, f.estado);
+      if (tc && !(r.derivado.revision && r.derivado.revision.revisado) && !(r.derivado.motivos_revision || []).includes(tc)) {
+        r.derivado.motivos_revision = (r.derivado.motivos_revision || []).concat(tc); r.derivado.revisar = true;
+      }
       // Manda la lectura si fija la posesión (con tipo, o sin tipo pero con fecha: si no, contaría dos veces). La que
       // desestima, cancela o suspende, una de trámite, una cédula o una sin leer del todo no dicen la posesión: queda la
       // estimación, que avisa que ese PDF ya está cargado, y la lectura no cuenta entre las evaluables. La que desestima,
@@ -1947,7 +1952,7 @@
    * temporizador es uno suelto por archivo, que corta al proceso si pdf.js se traba.
    */
   // La dirección del proceso del disco: armar_web.js le agrega la huella de su versión (?v=...).
-  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=knkobabohafc';
+  const TRABAJADOR_DISCO = 'pierri_disco_worker.js?v=ongkklkmipjm';
   const BASE_DISCO = 'pierri_disco';
   const MUESTRA_DISCO = 200;            // «Muestra rápida»: expedientes
   const TESTIGOS_DISCO = 5;             // archivos fijos (ruta y tamaño) para reconocer la misma carpeta
@@ -5014,7 +5019,7 @@
       for (const x of window.PierriDisco.resultadosLeidos([...DISCO.registros.values()], window.PierriCore)) {
         const e = S.canonExpediente(x.expediente); if (!e || exp[e]) continue;
         const o = { f: x.fecha, p: x.precision, o: x.origen };
-        if (x.tipo) o.t = x.tipo; if (x.global != null) o.g = x.global; if (x.desde != null) o.d = x.desde; if (x.hasta != null) o.h = x.hasta; if (x.v) o.v = x.v;
+        if (x.tipo) o.t = x.tipo; if (x.global != null) o.g = x.global; if (x.desde != null) o.d = x.desde; if (x.hasta != null) o.h = x.hasta; if (x.v) o.v = x.v; if (x.ref_posterior) o.r = 1;
         exp[e] = o;
       }
       return { exp, firma: firmaResultados(exp), n: Object.keys(exp).length };

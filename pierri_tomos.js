@@ -162,7 +162,7 @@
     return { inicio: !cedula && inicio >= 0, cedula, soloNumero: !cedula && inicio >= 0 && visto < 0 };
   }
   function esCedula(t) { return inicioOCedula(t).cedula; }
-  const RE_ORDENAR_MAYUSCULAS = /\bORDENAR\b/g;
+  const RE_ORDENAR_MAYUSCULAS = /\b[O0]R[DO0][EÉ]NAR\b/g;
   const RE_INSCRIPCION_DESPUES = /^[\s\S]{0,1200}?(?:Registro\s+Personal\s+de\s+Poseedores|\bR\.?\s?P\.?\s?P\b|inscripci[oó]n[\s\S]{0,200}?Registro|\btom[ae]n?\s+raz[oó]n[\s\S]{0,80}?(?:\bRegistro\b|\bR\.?\s?P\.?\s?P\b))/i;
   const RE_VERBO_DE_ARTICULO = /(?:RESUELVE\s*:|\bART(?:[IÍ]CULO|\.)\s*(?:\d+\s*[°ºo]?|PRIMERO|SEGUNDO|TERCERO|CUARTO)\s*[.\-–—:]*)\s*(ORDENAR|DESESTIMAR)\b/gi;
   function verbosDeArticulos(s) {
@@ -423,6 +423,9 @@
     }
     if (!e.posesion.antiguedad_anios && !e.posesion.fecha_inicio_declarada && (posT.antiguedad_anios || posT.fecha_inicio_declarada))
       Object.assign(e.posesion, posT);
+    if (posT.antiguedad_anios || posT.fecha_inicio_declarada)
+      e._posesion_texto = { antiguedad_anios: posT.antiguedad_anios == null ? null : posT.antiguedad_anios, antiguedad_meses: posT.antiguedad_meses || 0,
+        fecha_referencia: posT.fecha_referencia || null, fecha_inicio_declarada: posT.fecha_inicio_declarada || null, frase: posT.texto_original || 'lectura por texto' };
     return e;
   }
   function cuerpoImagenes(imagenes, modelo, sistema, usuario, maxTokens, opciones) {
