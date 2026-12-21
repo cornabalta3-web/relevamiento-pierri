@@ -163,7 +163,7 @@
     if (pd.getUTCFullYear() < 1900 || pd.getTime() > hoyU) return null;
     const r = registroDePlanilla(f, cfg, tabla, meta), d = r.derivado, pl = r.planilla, ent = n => (Number.isInteger(n) && n >= 0 ? n : null);
     Object.assign(d, { tipo_documento: 'RESOLUCION_' + (x.t || 'INSCRIPCION'), posee_desde: P.fmtFecha(pd), posee_desde_precision: ['fecha', 'mes', 'anio'].includes(x.p) ? x.p : 'fecha',
-      posee_desde_origen: x.o === 'antiguedad_y_referencia' ? x.o : 'fecha_inicio_declarada', posesion_criterio: 'DISCO_SIPO', elegibilidad: P.evaluarElegibilidad(pd, cfg) });
+      posee_desde_origen: x.o === 'antiguedad_y_referencia' ? x.o : 'fecha_inicio_declarada', posesion_criterio: x.ia ? 'DISCO_SIPO_IA' : 'DISCO_SIPO', elegibilidad: P.evaluarElegibilidad(pd, cfg) });
     delete d.sin_estimar;
     const fi = P.parseFecha(f.fecha_ingreso), fr = P.parseFecha(f.resolucion_fecha);
     d.motivos_revision = d.motivos_revision || [];
@@ -171,10 +171,43 @@
     if (fr && pd > fr) d.motivos_revision.push(`posesion_vs_resolucion: posee desde ${P.fmtFecha(pd)} pero la resolución es del ${P.fmtFecha(fr)} (planilla)`);
     { const tc = tipoContraEstado(x.t || 'INSCRIPCION', f.estado); if (tc) d.motivos_revision.push(tc); }
     if (x.r) d.motivos_revision.push('fecha_referencia_vs_resolucion: la antigüedad se cuenta a una fecha posterior a la de la resolución (disco)');
+    const ci = !x.ia && x.c && typeof x.c === 'object' ? controlDelDisco(d, x.c, cfg) : null;
+    if (ci && !ci.coincide) d.motivos_revision.push('texto e IA no coinciden en ' + ci.diferencias.map(z => z.campo).join(', '));
     if (d.motivos_revision.length) d.revisar = true;
-    return { hash: 'disco:' + f.expediente, archivo: null, fuente: 'disco', extraido: null, derivado: d,
-      disco: { global: ent(x.g), desde: ent(x.d), hasta: ent(x.h), v: x.v || null },
+    return { hash: 'disco:' + f.expediente, archivo: null, fuente: 'disco', extraido: null, derivado: d, control_ia: ci || undefined,
+      disco: Object.assign({ global: ent(x.g), desde: ent(x.d), hasta: ent(x.h), v: x.v || null }, x.ia ? { ia: true } : {}),
       en_planilla: { fecha_ingreso: pl.fecha_ingreso || null, antiguedad: pl.antiguedad, estado: pl.estado, etapa: pl.etapa, con_resolucion: pl.con_resolucion } };
+  }
+
+  function controlDelDisco(d, c, cfg) {
+    const pc = /^\d{4}-\d{2}-\d{2}$/.test(String(c.f)) ? P.parseFecha(c.f) : null;
+    const di = Object.assign({}, d, { posee_desde: pc ? P.fmtFecha(pc) : null, posee_desde_precision: ['fecha', 'mes', 'anio'].includes(c.p) ? c.p : 'fecha',
+      elegibilidad: P.evaluarElegibilidad(pc, cfg), revisar: false });
+    const clase = x => P.clasificar(x).replace('_BORDE', '');
+    const lado = x => ({ posee_desde: x.posee_desde || null, precision: x.posee_desde_precision || null, clasificacion: P.clasificar(x), expediente: x.expediente || null,
+      tipo_documento: x.tipo_documento || null, cuenta: (x.geo && x.geo.cuenta_normalizada) || null });
+    const diferencias = [];
+    if (String(d.posee_desde || '').slice(0, 7) !== String(di.posee_desde || '').slice(0, 7)) diferencias.push({ campo: 'posee_desde', a: d.posee_desde || '', b: di.posee_desde || '' });
+    if (clase(Object.assign({}, d, { revisar: false })) !== clase(di)) diferencias.push({ campo: 'clasificacion', a: P.clasificar(d), b: P.clasificar(di) });
+    return { en: c.e || null, coincide: !diferencias.length, diferencias, texto: lado(d), ia: Object.assign(lado(di), { pagina: Number.isInteger(c.g) ? c.g : null }), disco: true };
+  }
+
+  function registroDeDdjj(f, x, cfg, tabla, meta) {
+    const pd = x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.f)) ? P.parseFecha(x.f) : null;
+    if (!pd) return null;
+    const hoy = new Date(), hoyU = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate());
+    if (pd.getUTCFullYear() < 1900 || pd.getTime() > hoyU) return null;
+    const r = registroDePlanilla(f, cfg, tabla, meta), d = r.derivado, ent = n => (Number.isInteger(n) && n >= 0 ? n : null);
+    const estimaba = { posee_desde: d.posee_desde, clasificacion: P.clasificar(d) };
+    Object.assign(d, { posee_desde: P.fmtFecha(pd), posee_desde_precision: ['fecha', 'mes', 'anio'].includes(x.p) ? x.p : 'anio', posee_desde_origen: 'ddjj',
+      posesion_criterio: 'DDJJ_DISCO', elegibilidad: P.evaluarElegibilidad(pd, cfg) });
+    delete d.sin_estimar;
+    const c = P.clasificar(d);
+    estimaba.coincide = estimaba.clasificacion === 'SIN_DATO' ? null : c.startsWith('ELEGIBLE') === estimaba.clasificacion.startsWith('ELEGIBLE');
+    const fi = P.parseFecha(f.fecha_ingreso);
+    if (fi && pd > fi) { d.motivos_revision.push(`posesion_vs_ingreso: declara poseer desde ${P.fmtFecha(pd)} pero el trámite ingresó el ${P.fmtFecha(fi)} (planilla)`); d.revisar = true; }
+    r.ddjj = { global: ent(x.g), pagina: ent(x.j), regla: x.k || null, v: x.v || null, estimaba };
+    return r;
   }
 
   const MUESTRA_CADA = 200;
@@ -264,5 +297,5 @@
     }
   }
 
-  return { TIPO, canonExpediente, CAMPOS, filasSIA, registroDePlanilla, registroDelDisco, tramiteCerrado, tipoContraEstado, compararConLeidas, compararConDisco, TRAMOS_DIFERENCIA, controlarCruce, enMuestra, MUESTRA_CADA };
+  return { TIPO, canonExpediente, CAMPOS, filasSIA, registroDePlanilla, registroDelDisco, registroDeDdjj, tramiteCerrado, tipoContraEstado, compararConLeidas, compararConDisco, TRAMOS_DIFERENCIA, controlarCruce, enMuestra, MUESTRA_CADA };
 });

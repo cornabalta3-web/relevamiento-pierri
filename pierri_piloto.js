@@ -432,8 +432,113 @@
   }
   const fallasTexto = f => { const o = Object.entries(f).filter(([, n]) => n).map(([k, n]) => `${FALLAS[k] || 'otra falla'}: ${milesI(n)}`); return o.length ? ' · ' + o.join(' · ') : ''; };
 
+
+  const VERSION_IAD = 'iadisco-1';
+  const TOPE_USD_IAD = 15;
+  const PARALELO_IAD = 3;              // pedidos a la vez: pocos (la API limita por minuto y la página dibuja cada página)
+  const MAX_TOKENS_IAD = 3000;         // sin pensamiento alcanza; y baja lo más que puede costar cada pedido (el tope)
+  const PENSAMIENTO_IAD = 'apagado';
+  const SALIDA_IAD = [250, 1200];      // lo que se espera que conteste cada pedido, sin pensamiento: [mínimo, máximo]
+  const TIPOS_SIN_POSESION_IAD = ['SUSPENDE', 'DESESTIMA', 'CANCELA', 'TRAMITE', 'CEDULA'];
+  const NOMBRE_IAD = { lee: 'Resoluciones encontradas que el texto no leyó enteras', ctl: 'Doble lectura de las leídas enteras por texto' };
+  function colaIADisco(registros, d) {
+    const { D, P } = deps(d), lee = [], ctl = [];
+    for (const g of D.porExpediente(registros || [])) {
+      const res = g.resolucion;
+      if (!g.ok || !res || !g.expediente || !Number.isInteger(res.desde) || !Number.isInteger(res.hasta)) continue;
+      const ok = g.archivos.filter(r => r.estado === 'ok');
+      const paginas = ok.map(r => r.paginas || 0);
+      let antes = 0; for (let k = 0; k < res.archivo; k++) antes += paginas[k];
+      const a = antes + res.desde, b = antes + res.hasta;
+      const base = { clave: g.expediente, expediente: g.expediente, rutas: ok.map(r => r.ruta), paginas, total: paginas.reduce((x, y) => x + y, 0),
+        enviar: rango(a, b, TOPE_RES), res: [a, b], orden: fnv1a('iadisco|' + g.expediente) };
+      if (res.lectura === 'completa') {
+        if (!D.hEvaluable(res) || !res.posesion) continue;
+        const f = D.fechaDeLectura(res.posesion, P); if (!f) continue;
+        ctl.push(Object.assign(base, { id: 'ctl|' + g.expediente, tipo: 'ctl', clase: 'control', textoFecha: f.fecha }));
+      } else {
+        if (res.tipo && TIPOS_SIN_POSESION_IAD.includes(res.tipo)) continue;
+        lee.push(Object.assign(base, { id: 'lee|' + g.expediente, tipo: 'lee', clase: 'res', tipoTexto: res.tipo || null }));
+      }
+    }
+    const orden = (x, y) => x.orden - y.orden || (x.id < y.id ? -1 : 1);
+    return lee.sort(orden).concat(ctl.sort(orden)).map(it => { delete it.orden; return it; });
+  }
+  function costoMaximoIAD(it, modelo, instrucciones) {
+    let p = precioDe(modelo); if (!p) return Infinity;
+    const entrada = it.enviar.length * (TOKENS_IMAGEN + 30) + (instrucciones || 3000);
+    if (p.largo && entrada > p.largo.desde) p = p.largo;
+    return (entrada * Math.max(p.entrada, p.cache_escritura) + MAX_TOKENS_IAD * p.salida) / 1e6;
+  }
+  function estimarIADisco(items, modelo, instrucciones, pedidos) {
+    const P = pedidos || {}, p = precioDe(modelo), por = { lee: { expedientes: 0, paginas: 0, faltan: 0, faltanPaginas: 0 }, ctl: { expedientes: 0, paginas: 0, faltan: 0, faltanPaginas: 0 } };
+    let usdMin = 0, usdMax = 0, faltan = 0, faltanPaginas = 0;
+    const instr = instrucciones || 3000;
+    for (const it of items || []) {
+      const x = por[it.tipo], n = it.enviar.length;
+      x.expedientes++; x.paginas += n;
+      if (hechoP(P[it.id])) continue;
+      x.faltan++; x.faltanPaginas += n; faltan++; faltanPaginas += n;
+      if (!p) continue;
+      usdMin += ((n * TOKENS_IMAGEN * 0.6) * p.entrada + instr * p.cache_lectura + SALIDA_IAD[0] * p.salida) / 1e6;
+      usdMax += ((n * (TOKENS_IMAGEN + 30)) * p.entrada + instr * p.cache_escritura + SALIDA_IAD[1] * p.salida) / 1e6;
+    }
+    return { por, expedientes: (items || []).length, faltan, faltanPaginas, usdMin, usdMax, conPrecio: !!p, modelo: p ? p.nombre : null, tope: TOPE_USD_IAD };
+  }
+  function interpretarIADisco(data, item, d) {
+    const { D, P } = deps(d);
+    const x = interpretar('res', data, item, d);
+    if (x.falla) return x;
+    const L = x.lectura || {};
+    if (L.hay_resolucion === false) return { lectura: { hay: false }, util: false };
+    const f = L.posesion ? D.fechaDeLectura(L.posesion, P) : null;
+    const o = { hay: true, f: L.fecha || null, p: L.precision || null, o: f ? f.origen : null, g: Number.isInteger(L.pagina) ? L.pagina : null, r: L.paginas_res || null, t: L.tipo || null };
+    if (traeDatoPersonal(o)) return { falla: 'dato_personal' };
+    return { lectura: o, util: !!o.f };
+  }
+  function coincideIAD(textoFecha, iaFecha, ladoDe) {
+    if (!textoFecha || !iaFecha) return false;
+    if (String(textoFecha).slice(0, 7) !== String(iaFecha).slice(0, 7)) return false;
+    return !ladoDe || ladoDe(textoFecha) === ladoDe(iaFecha);
+  }
+  function informeIADisco(items, pedidos, ctx) {
+    const C = ctx || {}, P = pedidos || {};
+    const nuevo = () => ({ expedientes: 0, mandados: 0, paginas: 0, entrada: 0, salida: 0, usd: 0, con_fecha: 0, sin_resolucion: 0, sin_fecha: 0, coinciden: 0, no_coinciden: 0,
+      fallas: { invalida: 0, se_nego: 0, cortada: 0, rechazada: 0, sin_respuesta: 0, dato_personal: 0 } });
+    const por = { lee: nuevo(), ctl: nuevo() }, tot = nuevo();
+    for (const it of items || []) {
+      const c = por[it.tipo], x = P[it.id];
+      c.expedientes++; tot.expedientes++;
+      if (!hechoP(x)) continue;
+      for (const o of [c, tot]) {
+        o.mandados++; o.paginas += it.enviar.length; o.usd += Number(x.usd) || 0;
+        const u = x.u || [];
+        o.entrada += (u[0] || 0) + (u[2] || 0) + (u[3] || 0); o.salida += u[1] || 0;
+        if (x.estado === 'falla') { if (o.fallas[x.falla] != null) o.fallas[x.falla]++; continue; }
+        const L = x.lectura || {};
+        if (L.hay === false) o.sin_resolucion++; else if (L.f) o.con_fecha++; else o.sin_fecha++;
+        if (it.tipo === 'ctl' && L.f) { if (coincideIAD(it.textoFecha, L.f, C.ladoDe)) o.coinciden++; else o.no_coinciden++; }
+      }
+    }
+    const enCola = new Set((items || []).map(it => it.id));
+    let fuera = 0; for (const [id, x] of Object.entries(P)) if (!enCola.has(id)) fuera += Number(x && x.usd) || 0;
+    return { por, total: tot, gastado: tot.usd + fuera, tope: TOPE_USD_IAD, modelo: (precioDe(C.modelo || MODELO_PILOTO) || {}).nombre || null,
+      pasaron: C.pasaron == null ? null : C.pasaron, cambian: C.cambian == null ? null : C.cambian };
+  }
+  function lineasIADisco(inf) {
+    const L = [], l = inf.por.lee, c = inf.por.ctl, t = inf.total;
+    L.push(`- Solo las páginas de la resolución encontrada (clase 1 de la autorización) · modelo: ${inf.modelo || 'sin precio'}, esfuerzo bajo, sin pensamiento · tope: ${usd(inf.tope)}`);
+    L.push(`- ${NOMBRE_IAD.lee}: ${milesI(l.mandados)} de ${milesI(l.expedientes)} · con la fecha de posesión ${milesI(l.con_fecha)} · la resolución no estaba en esas páginas ${milesI(l.sin_resolucion)} · leída sin fecha ${milesI(l.sin_fecha)}` + fallasTexto(l.fallas));
+    L.push(`- ${NOMBRE_IAD.ctl}: ${milesI(c.mandados)} de ${milesI(c.expedientes)} · coinciden con el texto (fecha y resultado por el criterio) ${milesI(c.coinciden)} · no coinciden ${milesI(c.no_coinciden)} · la IA sin fecha ${milesI(c.sin_fecha + c.sin_resolucion)}` + fallasTexto(c.fallas));
+    if (inf.pasaron != null) L.push(`- En las cifras: pasaron de estimado a leído con IA ${milesI(inf.pasaron)} · cambiaron de lado del corte ${milesI(inf.cambian || 0)}`);
+    L.push(`- Total: ${milesI(t.paginas)} páginas · entrada ${milesI(t.entrada)} tokens · salida ${milesI(t.salida)} · ${usd(inf.gastado)}, con lo que cobró la API`);
+    L.push('- Lo leído con IA queda «leído, sin controlar»; lo que coincide en la doble lectura, «controlado con IA»; lo que no, con dudas.');
+    return L;
+  }
+
   return { muestraPiloto, ventanaFinal, estimarPiloto, costoMaximo, costoDeUso, escalaImagen, tokensImagen, interpretar, casosJ, informePiloto, lineasInforme,
     precioDe, fechaDeIA, pensamientoDe, indiciosDe, traeDatoPersonal, pedidosDe, indicioDeDocumento, requisitosDe,
+    colaIADisco, costoMaximoIAD, estimarIADisco, interpretarIADisco, coincideIAD, informeIADisco, lineasIADisco,
     MODELO_COMPARA,
     SUFIJO_COMPARA,
     REQUISITOS,
@@ -458,5 +563,11 @@
     CALIDAD_JPEG,
     MAX_TOKENS,
     PRECIOS_MODELO,
-    FALLAS };
+    FALLAS,
+    VERSION_IAD,
+    TOPE_USD_IAD,
+    PARALELO_IAD,
+    MAX_TOKENS_IAD,
+    PENSAMIENTO_IAD,
+    NOMBRE_IAD };
 });

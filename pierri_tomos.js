@@ -445,6 +445,10 @@
     + 'resolución: leé solo la resolución original, no una cédula ni una nota que la transcriba o la nombre. Agregá al JSON tres claves: '
     + '"_hay_resolucion" (true o false), "_paginas_resolucion" ([primera, última], los números de imagen) y "_pagina_posesion" (el número de '
     + 'imagen donde dice desde cuándo se posee, o null). Si en estas imágenes no está la resolución, devolvé solo {"_hay_resolucion": false}.';
+  const AGREGADO_UBICADA = 'Las imágenes son las páginas donde la lectura por texto ubicó la resolución de este expediente, en orden. Leé solo la '
+    + 'resolución original, no una cédula ni una nota que la transcriba. Agregá al JSON tres claves: "_hay_resolucion" (true o false), '
+    + '"_paginas_resolucion" ([primera, última], los números de imagen) y "_pagina_posesion" (el número de imagen donde dice desde cuándo se '
+    + 'posee, o null). Si en estas imágenes no está la resolución, devolvé solo {"_hay_resolucion": false}.';
   const PEDIDO_DDJJ = Object.freeze({
     sistema: 'Leés páginas escaneadas de un expediente administrativo de la Provincia de Córdoba, de un trámite de regularización '
       + 'dominial. Buscás la declaración jurada de posesión que firma quien inicia el trámite. Contestás solo con un objeto JSON, sin '
@@ -462,6 +466,7 @@
   return { textoDeItems, MODELO_POR_DEFECTO, cuerpoModelo, respuestaModelo, tokensDe, motivoModelo, fusionar, nombreControlDe,
     cuerpoImagenes, parametrosModelo, MODELO_DISCO,
     AGREGADO_VENTANA,
+    AGREGADO_UBICADA,
     PEDIDO_DDJJ,
     RE_INICIO, RE_EXP, RE_EXP_TEMPRANO, RE_FIN, RE_FIN_FUERTE, RE_RESOLUTIVA, RE_ORDEN_INSCRIPCION, RE_ORDENAR,
     puntajeResolucion, esTomo, expedienteDelNombre, cortarTomo, mejorDe, unaPorExpediente,

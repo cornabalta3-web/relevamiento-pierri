@@ -33,6 +33,9 @@
  *        las páginas de la resolución (plan de planDominio) y de cada uno solo esas páginas. Cada archivo avisa
  *        { tipo: 'leido', id }; al final, { tipo: 'registro', id, registro } (el mismo, con resolucion.dominio) o
  *        { tipo: 'lectura', id, error }
+ *   { tipo: 'ddjj', id, ruta, registro, plan, archivos: [{ nombre, archivo, k?, desde?, locales? }] }
+ *        la declaración jurada leída por texto: se abren solo su página y la siguiente (plan de planDdjj); al final,
+ *        { tipo: 'registro', id, registro } (el mismo, con ddjj_leida) o { tipo: 'lectura', id, error }
  *   { tipo: 'listado', id, bytes }       → { tipo: 'listado', id, listado }       el listado de SIPO, leído acá y no en la
  *                                                                                  página (como las planillas de Excel)
  *   { tipo: 'parte', id, campo, lista }  una parte de una lista larga (campo: 'registros' o 'documentos') del pedido id que
@@ -48,7 +51,7 @@
 // solo canonExpediente y enMuestra, que no lo necesitan.
 self.PierriCore = self.PierriCore || {};
 // armar_web.js les agrega la huella de su versión (?v=...): el navegador no puede mezclar un proceso nuevo con reglas viejas.
-const MODULOS_DISCO = ["pierri_texto.js?v=boiggmgnkecj","pierri_tomos.js?v=olcogaemdmjl","pierri_sia.js?v=bhabhcbfpljp","pierri_disco.js?v=nbjmfpffljoc","pierri_documentos.js?v=lnbfakdpjpoi"];
+const MODULOS_DISCO = ["pierri_texto.js?v=ofakblalljli","pierri_tomos.js?v=lbjcldjnbelj","pierri_sia.js?v=gfkgldeackam","pierri_disco.js?v=ikaoeolniaph","pierri_documentos.js?v=lnbfakdpjpoi"];
 importScripts('vendor/pdflib/pdf-lib.min.js', ...MODULOS_DISCO);
 
 let PDFJS = null, PLANILLA = null, LISTADO = null, LIMITE = null;
@@ -140,6 +143,23 @@ async function leerDominio(m) {
   responder({ tipo: 'registro', id: m.id, registro });
 }
 
+/**
+ * La declaración jurada de un expediente ya mirado, leída por texto: se vuelven a abrir solo su página y la siguiente. El
+ * texto se usa acá y se tira: vuelve el mismo registro con ddjj_leida (la fecha declarada y su página, o por qué no).
+ */
+async function leerDdjj(m) {
+  const deps = { pdfjsLib: await pdfjs(), T: self.PierriTomos, X: self.PierriTexto, S: self.PierriSIA };
+  const archivos = (m.archivos || []).map(a => Object.assign({}, a, { archivo: undefined, async leer() {
+    const bytes = new Uint8Array(await a.archivo.arrayBuffer());
+    responder({ tipo: 'leido', id: m.id });
+    return { bytes };
+  } }));
+  let registro;
+  try { registro = await self.PierriDisco.completarDdjj({ registro: m.registro, archivos, plan: m.plan }, deps); }
+  catch (e) { return responder({ tipo: 'lectura', id: m.id, error: nombreError(e) }); }
+  responder({ tipo: 'registro', id: m.id, registro });
+}
+
 // Las listas largas (registros, documentos) llegan de a partes antes del pedido: se juntan acá, en el orden en que llegan.
 const PARTES = new Map();
 function juntarPartes(m) {
@@ -175,6 +195,7 @@ self.addEventListener('message', async e => {
     else if (m.tipo === 'carpeta') await diagnosticarCarpeta(m);
     else if (m.tipo === 'documentos') await leerDocumentos(m);
     else if (m.tipo === 'dominio') await leerDominio(m);
+    else if (m.tipo === 'ddjj') await leerDdjj(m);
     else if (m.tipo === 'listado') {
       if (!self.XLSX) importScripts('vendor/xlsx/xlsx.full.min.js');
       responder({ tipo: 'listado', id: m.id, listado: self.PierriDisco.leerListadoSipo(m.bytes, self.XLSX) });

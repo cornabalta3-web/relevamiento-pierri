@@ -381,7 +381,99 @@
     return { extraido: e, faltan, suficiente: criticosFaltantes.length === 0, cobertura: (totales.length - faltan.length) / totales.length };
   }
 
-  return { extraerDeTexto, ordenaInscripcion, antiguedad, antiguedadTodas, aNumero, suspendeTramite, esCedulaTexto, marcasNotificacion, marcasEmplazamiento,
+  const POS_DJ = /pose(?:o|e|emos|en|yendo|ido|sion|sor|edor)|ocup(?:o|a|amos|an|ando|acion)|habit(?:o|a|amos|an|ando)|\bviv(?:o|e|imos|en)\b|resid(?:o|e|imos|en)\b/;
+  const ANTECESOR_DJ = /cedente|antecesor|causante|vendedor|transmitente|anterior(?:es)? posee?dor|(?:su|mi) (?:padre|madre|abuel)/;
+  const NACIMIENTO_DJ = /naci(?:do|da|miento)|nac\./;
+  const DOMICILIO_DJ = /domicili|constitu/;
+  const VUELVE_DJ = /\.\s|\by (?:pose|ocup|habit)|\b(?:poseo|ocupo|habito|vivo|resido|declaro)\b/;
+  function deOtro(trozo, re) {
+    let ult = -1; for (const m of trozo.matchAll(new RegExp(re.source, 'g'))) ult = m.index + m[0].length;
+    return ult >= 0 && !VUELVE_DJ.test(trozo.slice(ult));
+  }
+  const MESES_DJ = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre';
+  const CENTENAS_DJ = { novecientos: 900, ochocientos: 800 };
+  function anioEnLetras(s) {
+    const p = String(s).trim().split(/\s+/);
+    let i = 0, n = 0;
+    if (p[i] === 'dos' && p[i + 1] === 'mil') { n = 2000; i += 2; } else if (p[i] === 'mil') { n = 1000; i++; } else return null;
+    if (CENTENAS_DJ[p[i]]) n += CENTENAS_DJ[p[i++]];
+    const resto = p.slice(i).join(' ');
+    if (resto) { const r = aNumero(resto); if (r == null || r >= 100) return null; n += r; }
+    return n;
+  }
+  function normalDj(t) {
+    let s = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
+    s = s.replace(/\ba(?:fi|ni|ii|n)o(s?)\b/g, 'ano$1');
+    s = s.replace(/\b[12l][9o0][0-9ol]{2}\b/g, m => /[lo]/.test(m) ? m.replace(/l/g, '1').replace(/o/g, '0') : m);
+    s = s.replace(/\b(ano|de|del|desde) ((?:dos )?mil(?: (?:novecientos|ochocientos))?(?: (?:[a-z]+)(?: y [a-z]+)?)?)\b/g, (m, a, x) => {
+      const w = x.split(' ');
+      for (let k = w.length; k > 0; k--) { const n = anioEnLetras(w.slice(0, k).join(' ')); if (n && n >= 1800 && n <= 2099) return `${a} ${n}${k < w.length ? ' ' + w.slice(k).join(' ') : ''}`; }
+      return m;
+    });
+    const mes = x => String(MESES_DJ.split('|').indexOf(x) + 1 - (MESES_DJ.split('|').indexOf(x) >= 9 ? 1 : 0)).padStart(2, '0');
+    const dd = x => { const n = /^\d+$/.test(x) ? Number(x) : aNumero(x); return n && n <= 31 ? String(n).padStart(2, '0') : null; };
+    s = s.replace(new RegExp(`a los (\\d{1,2}|[a-z]+(?: y [a-z]+)?) dias? del mes de (${MESES_DJ}),? (?:del? )?(?:ano )?(\\d{4})`, 'g'), (m, d, me, a) => (dd(d) ? `fecha: ${dd(d)}/${mes(me)}/${a}` : m));
+    s = s.replace(new RegExp(`\\b(\\d{1,2}) de (${MESES_DJ}),? (?:del? )?(?:ano )?(\\d{4})\\b`, 'g'), (m, d, me, a) => (dd(d) ? `${dd(d)}/${mes(me)}/${a}` : m));
+    s = s.replace(/\b(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})\b/g, (m, d, me, a) => `${d.padStart(2, '0')}/${me.padStart(2, '0')}/${a}`);
+    return s;
+  }
+  const isoDj = (d, m, a) => { const D = Number(d), M = Number(m), A = Number(a); if (!D || !M || !A || M > 12 || D > 31) return null; return `${A}-${String(M).padStart(2, '0')}-${String(D).padStart(2, '0')}`; };
+  function restarDj(iso, anios, meses) {
+    const [a, m, d] = iso.split('-').map(Number), f = new Date(Date.UTC(a, m - 1, d));
+    f.setUTCFullYear(f.getUTCFullYear() - anios);
+    if (meses) f.setUTCMonth(f.getUTCMonth() - meses);
+    return f.toISOString().slice(0, 10);
+  }
+  const NUM_DJ = '(\\d{1,3}|[a-z]+(?: y [a-z]+)?)';
+  const RE_DJ = [
+    ['desde_fecha', /desde (?:el (?:dia )?|la fecha (?:del? )?|el dia )?(\d{2})\/(\d{2})\/(\d{4})/g],
+    ['desde_mes', new RegExp(`desde (?:el mes de |el |principios de |fines de |mediados de )?(${MESES_DJ}),? (?:del? )?(?:ano )?(\\d{4})\\b`, 'g')],
+    ['desde_anio', /desde (?:el |los |(?:fines|principios|mediados|comienzos|finales) )?(?:del? )?(?:ano |anos )?(\d{4})\b(?!\/)/g],
+    ['hace_anios', new RegExp(`(?:desde hace|hace|por (?:un )?(?:periodo|lapso|termino|plazo) (?:de )?|durante|antiguedad (?:es )?de) (?:mas de |aproximadamente |unos |alrededor de |mas o menos )?${NUM_DJ} (?:\\(\\d{1,3}\\) )?anos?(?: y ${NUM_DJ} (?:\\(\\d{1,2}\\) )?mes(?:es)?)?`, 'g')],
+    ['hace_anios', new RegExp(`\\b${NUM_DJ} (?:\\(\\d{1,3}\\) )?anos? de (?:posesion|ocupacion|antiguedad)`, 'g')],
+  ];
+  function posesionDeclarada(textos, op) {
+    const pags = (Array.isArray(textos) ? textos : [textos]).map(normalDj), s = pags.join(' ');
+    const inicio = []; { let k = 0; for (const p of pags) { inicio.push(k); k += p.length + 1; } }
+    const paginaDe = i => { let p = 0; for (let k = 0; k < inicio.length; k++) if (inicio[k] <= i) p = k; return p; };
+    let fechaDj = null;
+    for (const m of s.matchAll(/(?:lugar y fecha|fecha|cordoba)\s*:?,?\s*(?:[a-z .]{0,40}?,\s*)?(\d{2})\/(\d{2})\/(\d{4})/g)) if (!/desde (?:la )?$/.test(s.slice(Math.max(0, m.index - 10), m.index))) fechaDj = isoDj(m[1], m[2], m[3]) || fechaDj;
+    const hoy = (op && op.hoy) || new Date().toISOString().slice(0, 10);
+    const cand = [];
+    let sinRef = false;
+    for (const [regla, re] of RE_DJ) {
+      re.lastIndex = 0;
+      for (const m of s.matchAll(re)) {
+        const antes = s.slice(Math.max(0, m.index - 200), m.index).replace(/declaracion jurada de posesion/g, ' '), cerca = antes.slice(-80);
+        const conPosesion = POS_DJ.test(antes) || /posesion|ocupacion/.test(m[0]);
+        if (!conPosesion || deOtro(cerca, ANTECESOR_DJ) || deOtro(antes.slice(-40), NACIMIENTO_DJ) || deOtro(antes.slice(-40), DOMICILIO_DJ)) continue;
+        let c = null;
+        if (regla === 'desde_fecha') { const f = isoDj(m[1], m[2], m[3]); if (f) c = { f, p: 'fecha', o: 'fecha_inicio_declarada', pos: { fecha_inicio_declarada: f } }; }
+        else if (regla === 'desde_mes') { const me = MESES_DJ.split('|').indexOf(m[1]); const n = me + 1 - (me >= 9 ? 1 : 0); const f = isoDj(1, n, m[2]); if (f) c = { f, p: 'mes', o: 'fecha_inicio_declarada', pos: { fecha_inicio_declarada: f } }; }
+        else if (regla === 'desde_anio') { const a = Number(m[1]); if (a >= 1800 && a <= 2099) c = { f: `${a}-01-01`, p: 'anio', o: 'fecha_inicio_declarada', pos: { fecha_inicio_declarada: `${a}-01-01` } }; }
+        else {
+          const anios = aNumero(m[1]), meses = m[2] ? aNumero(m[2]) || 0 : 0;
+          if (anios == null || anios < 1 || anios > 100) continue;
+          const sig = s.slice(m.index + m[0].length, m.index + m[0].length + 40).match(/^[ ,;]*(?:al|a la fecha(?: del?)?|a la de hoy,?)\s*(\d{2})\/(\d{2})\/(\d{4})/);
+          const ref = (sig && isoDj(sig[1], sig[2], sig[3])) || fechaDj;
+          if (!ref) { sinRef = true; continue; }
+          c = { f: restarDj(ref, anios, meses), p: meses ? 'mes' : 'anio', o: 'antiguedad_y_referencia', pos: { antiguedad_anios: anios, antiguedad_meses: meses, fecha_referencia: ref } };
+        }
+        if (c) cand.push(Object.assign(c, { regla, i: m.index }));
+      }
+    }
+    if (!cand.length) return { falla: sinRef ? 'sin_referencia' : 'sin_frase' };
+    const anio = c => c.f.slice(0, 4);
+    if (new Set(cand.map(anio)).size > 1) return { falla: 'distintas' };
+    const orden = { fecha: 0, mes: 1, anio: 2 };
+    const fechas = new Set(cand.filter(c => c.p === 'fecha').map(c => c.f));
+    if (fechas.size > 1) return { falla: 'distintas' };
+    const x = cand.slice().sort((a, b) => orden[a.p] - orden[b.p] || a.i - b.i)[0];
+    if (Number(anio(x)) < 1900 || x.f > hoy || (fechaDj && x.o === 'fecha_inicio_declarada' && x.f > fechaDj)) return { falla: 'imposible' };
+    return { f: x.f, p: x.p, o: x.o, regla: x.regla, pagina: paginaDe(x.i), pos: x.pos };
+  }
+
+  return { extraerDeTexto, ordenaInscripcion, posesionDeclarada, normalDj, antiguedad, antiguedadTodas, aNumero, suspendeTramite, esCedulaTexto, marcasNotificacion, marcasEmplazamiento,
     CEDULA_TITULO,
     CEDULA_FUERTES,
     CEDULA_DE_QUIEN_NOTIFICA,
